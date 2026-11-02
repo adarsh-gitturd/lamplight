@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "bible", "runtimeExecutable": "node", "runtimeArgs": ["/home/adarshwilson/Coding/Bible/src/serve.js"], "port": 8791 }
+  ]
+}

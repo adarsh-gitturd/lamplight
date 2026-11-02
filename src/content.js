@@ -1,0 +1,557 @@
+/* Editorial content written for this app. Scripture is never stored here:
+   every reference below is looked up in the reader's chosen translation. */
+
+const GUIDE_GROUPS = [
+  { id: 'walk', name: 'Your walk with God' },
+  { id: 'jesus', name: 'Following Jesus' },
+  { id: 'battle', name: 'Battles within' },
+  { id: 'hard', name: 'When life is hard' },
+  { id: 'life', name: 'Life with others' },
+];
+
+const GUIDES = [
+  {
+    id: 'closer-to-god', group: 'walk', title: 'Getting closer to God',
+    line: 'Nearness to God is something he offers, and something you can practise.',
+    key: 'JAS.4.8',
+    intro: 'Scripture describes knowing God as a relationship, with all the time, honesty and attention a relationship takes. These passages start with his invitation, then show how people who wanted him actually lived.',
+    readings: [
+      { ref: 'PSA.63', title: 'Thirst for God', why: 'David, in the wilderness, writes what longing for God sounds like. Read it as a prayer of your own.' },
+      { ref: 'JAS.4.1-10', title: 'Draw near', why: 'James is blunt about divided loyalty and just as plain about the promise: come near and he will come near to you.' },
+      { ref: 'PSA.139', title: 'Fully known', why: 'You cannot get close to God by hiding. This psalm ends by asking him to search everything.' },
+      { ref: 'JHN.15.1-17', title: 'Remain in me', why: 'Jesus describes closeness as staying connected, the way a branch stays in a vine.' },
+      { ref: 'ISA.55', title: 'Come, all who are thirsty', why: 'God calls you to come without paying anything. Closeness starts with his invitation, not your effort.' },
+      { ref: 'ROM.8.14-39', title: 'Nothing can separate us', why: 'Paul grounds nearness in adoption. You call God Father, and nothing can pull you out of his love.' },
+      { ref: 'HEB.10.19-25', title: 'Enter with confidence', why: 'Because of Jesus, the way into God\'s presence is open, and you are told to use it.' },
+    ],
+    practice: [
+      'Pick a set time and place each day, even ten minutes. Consistency matters more than length.',
+      'Read one passage slowly. Stop at the line that catches you and talk to God about it.',
+      'Tell him the truth about how you are, including when you feel nothing.',
+      'End your day by naming one place you saw him at work.',
+    ],
+    prayer: 'Father, I want to know you, and not just know about you. Draw me near. Show me what stands between us, and give me a heart that keeps coming back to you. Amen.',
+  },
+  {
+    id: 'better-faith', group: 'walk', title: 'Having stronger faith',
+    line: 'Faith grows by trusting God with something real.',
+    key: 'HEB.11.1',
+    intro: 'Biblical faith is trust in a person, tested in real circumstances. The Bible is honest that faith comes alongside doubt, and that even a small amount placed in God is enough to begin with.',
+    readings: [
+      { ref: 'HEB.11', title: 'The hall of faith', why: 'A long roll call of flawed people who trusted God before they could see the outcome.' },
+      { ref: 'MRK.9.14-29', title: 'Help my unbelief', why: 'A desperate father\'s honest prayer. Jesus works with his mixed faith and does not send him away.' },
+      { ref: 'ROM.10.5-17', title: 'Faith comes by hearing', why: 'Paul explains where faith comes from: the message about Christ. Time in Scripture feeds it.' },
+      { ref: 'MAT.14.22-33', title: 'Walking on the water', why: 'Peter steps out, sinks, and is caught. Faith here is keeping your eyes on Jesus.' },
+      { ref: 'GEN.22.1-19', title: 'Abraham\'s test', why: 'The hardest test of faith in the Old Testament, resolved by God himself providing.' },
+      { ref: 'JAS.1.2-18', title: 'Trials and maturity', why: 'James treats the testing of faith as the thing that produces endurance.' },
+      { ref: 'JAS.2.14-26', title: 'Faith that acts', why: 'Real trust moves your hands and feet. Faith with no action is dead.' },
+    ],
+    practice: [
+      'Name one specific worry and hand it to God in prayer every day this week.',
+      'Keep a short record of answered prayers and read it when you doubt.',
+      'Take one step of obedience you have been putting off.',
+      'Bring your questions to a mature believer instead of carrying them alone.',
+    ],
+    prayer: 'Lord, I believe. Help my unbelief. Teach me to trust you with what I cannot see and to take the next step you have put in front of me. Amen.',
+  },
+  {
+    id: 'prayer', group: 'walk', title: 'Learning to pray',
+    line: 'Jesus\' disciples asked him to teach them this, so you can ask too.',
+    key: 'PHP.4.6',
+    intro: 'Prayer is simply talking with God. Scripture gives you words to borrow when you have none: praise, confession, lament, and plain asking.',
+    readings: [
+      { ref: 'MAT.6.5-15', title: 'The Lord\'s Prayer', why: 'Jesus gives a pattern: God\'s name, his kingdom, daily needs, forgiveness, protection.' },
+      { ref: 'LUK.11.1-13', title: 'Keep asking', why: 'Jesus tells you to ask, seek and knock, because you are talking to a good Father.' },
+      { ref: 'LUK.18.1-14', title: 'Persistence and humility', why: 'Two parables: keep praying, and come honestly, without pretending.' },
+      { ref: 'PSA.51', title: 'A prayer of confession', why: 'What to say after you have failed badly.' },
+      { ref: 'JHN.17', title: 'Jesus prays for you', why: 'The longest recorded prayer of Jesus, and it includes everyone who would later believe.' },
+      { ref: 'PHP.4.4-9', title: 'Prayer instead of anxiety', why: 'Paul links thankful prayer with a peace that guards the heart and mind.' },
+      { ref: 'ROM.8.26-30', title: 'When you have no words', why: 'The Spirit helps you when you do not know what to pray.' },
+    ],
+    practice: [
+      'Pray through the Lord\'s Prayer one line at a time, in your own words.',
+      'Pray one psalm out loud each morning this week.',
+      'Keep a short list of people and needs, and pray it by name.',
+    ],
+    prayer: 'Father, teach me to pray. Make talking with you as natural as breathing, and help me bring everything to you. Amen.',
+  },
+  {
+    id: 'hearing-god', group: 'walk', title: 'Knowing God\'s will',
+    line: 'Most of God\'s will is already written down.',
+    key: 'PRO.3.5-6',
+    intro: 'People often want a specific answer about a job, a relationship or a move. Scripture mostly answers a different question first: what kind of person God is shaping you to be. Guidance tends to follow from that.',
+    readings: [
+      { ref: 'PRO.3.1-12', title: 'Trust and direction', why: 'Trust the Lord in everything and he will make your paths straight.' },
+      { ref: 'ROM.12.1-2', title: 'A renewed mind', why: 'Discerning God\'s will comes from a mind being changed.' },
+      { ref: 'PSA.119.97-112', title: 'A lamp for my feet', why: 'God\'s word gives enough light for the next step.' },
+      { ref: 'JAS.1.2-8', title: 'Ask for wisdom', why: 'God gives wisdom generously to those who ask without double-mindedness.' },
+      { ref: 'JHN.10.1-18', title: 'My sheep hear my voice', why: 'Jesus the Good Shepherd leads his own, and they learn to know his voice.' },
+      { ref: '1TH.5.12-24', title: 'God\'s will for you', why: 'Paul names it directly: rejoice, pray, give thanks, and test everything.' },
+    ],
+    practice: [
+      'List what Scripture already says about your decision.',
+      'Ask two wise believers for honest counsel.',
+      'Pray, decide, and walk forward without waiting for certainty.',
+    ],
+    prayer: 'Lord, I want your will more than my own plan. Give me wisdom, make my motives clean, and guide my next step. Amen.',
+  },
+  {
+    id: 'closer-to-jesus', group: 'jesus', title: 'Becoming closer to Jesus',
+    line: 'Spend time with him in the Gospels, and keep doing what he says.',
+    key: 'JHN.15.5',
+    intro: 'The first disciples got to know Jesus by being with him. You meet him the same way, in the pages that record his life, and by obeying what you read.',
+    readings: [
+      { ref: 'JHN.1.1-18', title: 'Who he is', why: 'John opens with the Word who was with God, was God, and became flesh.' },
+      { ref: 'MRK.1.14-39', title: 'Come, follow me', why: 'Jesus calls ordinary fishermen and then shows them a day in his life.' },
+      { ref: 'LUK.10.38-42', title: 'Sitting at his feet', why: 'Martha works, Mary listens, and Jesus says which matters most.' },
+      { ref: 'JHN.14', title: 'I will not leave you', why: 'On his last night Jesus promises the Father\'s house, the Spirit and his own presence.' },
+      { ref: 'JHN.15.1-17', title: 'Abide in me', why: 'Fruit comes from staying connected to him. He calls his followers friends.' },
+      { ref: 'PHP.3.7-16', title: 'Knowing Christ', why: 'Paul counts everything as loss next to knowing Jesus, and keeps pressing on.' },
+      { ref: 'JHN.21.15-19', title: 'Do you love me?', why: 'After Peter\'s failure, Jesus restores him with one repeated question.' },
+    ],
+    practice: [
+      'Read through one Gospel, a chapter a day. Ask what each scene shows about Jesus.',
+      'Picture yourself in the scene and speak to him about what you notice.',
+      'Pick one thing he said and do it today.',
+    ],
+    prayer: 'Jesus, I want to walk with you. Let me know you as you are. Keep me close, and make me someone who does what you say. Amen.',
+  },
+  {
+    id: 'ways-of-jesus', group: 'jesus', title: 'The ways of Jesus',
+    line: 'How he treated people, handled pressure, and lived with the Father.',
+    key: 'MAT.11.29',
+    intro: 'Jesus calls people to learn from him. These passages show the pattern of his life: time alone with the Father, compassion for the overlooked, truth without cruelty, and a willingness to serve.',
+    readings: [
+      { ref: 'MAT.5.1-12', title: 'The Beatitudes', why: 'Who Jesus calls blessed, and it is rarely who the world would pick.' },
+      { ref: 'MAT.5.38-48', title: 'Love your enemies', why: 'His answer to insult and injustice.' },
+      { ref: 'MRK.1.35-45', title: 'Solitude and compassion', why: 'He rises early to pray, then touches a man no one else would touch.' },
+      { ref: 'JHN.8.1-11', title: 'Truth and mercy', why: 'He protects a shamed woman from her accusers and also tells her to sin no more.' },
+      { ref: 'LUK.15', title: 'Seeking the lost', why: 'Three parables that show why Jesus spent time with outsiders.' },
+      { ref: 'JHN.13.1-17', title: 'Washing feet', why: 'The master does the servant\'s job and tells his followers to do the same.' },
+      { ref: 'MAT.26.36-46', title: 'Not my will', why: 'In Gethsemane he is honest about his anguish and surrenders to the Father.' },
+      { ref: 'LUK.23.26-46', title: 'Father, forgive them', why: 'Even on the cross he forgives and cares for those around him.' },
+    ],
+    practice: [
+      'Before reacting this week, ask what Jesus would actually do here.',
+      'Look for one overlooked person and treat them with honour.',
+      'Do one job of service that nobody will thank you for.',
+    ],
+    prayer: 'Jesus, teach me your way. Make me gentle and humble in heart, brave with the truth, and quick to serve. Amen.',
+  },
+  {
+    id: 'sermon-on-mount', group: 'jesus', title: 'The Sermon on the Mount',
+    line: 'Jesus\' fullest teaching on how his people live.',
+    key: 'MAT.7.24',
+    intro: 'Three chapters that reshape anger, desire, money, worry, prayer and judgment. Read them slowly, a section at a time, and try to live one line at a time.',
+    readings: [
+      { ref: 'MAT.5.1-16', title: 'Blessing, salt and light', why: 'The character of Jesus\' followers and their effect on the world.' },
+      { ref: 'MAT.5.17-37', title: 'The heart of the law', why: 'Anger, lust and honesty, traced back to the heart.' },
+      { ref: 'MAT.5.38-48', title: 'Enemy love', why: 'Going past what is fair.' },
+      { ref: 'MAT.6.1-18', title: 'Giving, praying, fasting', why: 'Do it for God, not for an audience.' },
+      { ref: 'MAT.6.19-34', title: 'Money and worry', why: 'You cannot serve two masters. Seek the kingdom first.' },
+      { ref: 'MAT.7', title: 'Two roads, two houses', why: 'Judging, asking, the narrow gate, and building on the rock.' },
+    ],
+    practice: [
+      'Choose one teaching to live on for a week before moving to the next.',
+      'Ask a friend which section they find hardest and talk about why.',
+    ],
+    prayer: 'Lord, I do not want only to hear your words. Make me someone who puts them into practice. Amen.',
+  },
+  {
+    id: 'grace-salvation', group: 'jesus', title: 'Grace and salvation',
+    line: 'What Jesus did and what it means for you.',
+    key: 'EPH.2.8-9',
+    intro: 'The centre of the Christian message is what God has done in Jesus: rescue from sin and death as a gift. If you are new to this, or have never been sure, begin here.',
+    readings: [
+      { ref: 'JHN.3.1-21', title: 'You must be born again', why: 'Jesus explains new birth to a religious leader, including the Bible\'s most quoted verse.' },
+      { ref: 'ISA.53', title: 'The suffering servant', why: 'Written centuries before the cross: he was pierced for our transgressions.' },
+      { ref: 'ROM.3.21-31', title: 'Justified by faith', why: 'Everyone has sinned, and everyone can be put right as a gift.' },
+      { ref: 'ROM.5.1-11', title: 'Peace with God', why: 'Christ died for us while we were still sinners.' },
+      { ref: 'EPH.2.1-10', title: 'Saved by grace', why: 'From dead in sin to alive in Christ, with no room to boast.' },
+      { ref: 'LUK.15.11-32', title: 'The prodigal son', why: 'A picture of the Father running to meet someone who came home.' },
+      { ref: '1CO.15.1-28', title: 'He is risen', why: 'Paul lays out the gospel and why the resurrection changes everything.' },
+    ],
+    practice: [
+      'If you have never done so, tell God plainly that you turn from sin and trust Jesus.',
+      'Tell a Christian you know about that decision.',
+      'Find a church that teaches the Bible and get to know people there.',
+    ],
+    prayer: 'God, I have sinned and I cannot save myself. I believe Jesus died for me and rose again. I turn to you and trust him. Make me yours. Amen.',
+  },
+  {
+    id: 'overcoming-lust', group: 'battle', title: 'Overcoming lust',
+    line: 'Honest, practical help for a fight many people hide.',
+    key: '1CO.10.13',
+    intro: 'This struggle is common and it thrives in secrecy. Scripture treats sexual desire as God\'s good gift and lust as a misuse of it. It offers grace for your failures, a new identity in Christ, and very practical advice: flee, renew your mind, walk by the Spirit, and do not fight alone. If compulsive behaviour or past harm is part of your story, a pastor or a qualified counsellor is a real help, and asking for one is a good step.',
+    readings: [
+      { ref: 'MAT.5.27-30', title: 'Jesus goes to the heart', why: 'He treats the look and the thought seriously, and calls for drastic action.' },
+      { ref: 'GEN.39', title: 'Joseph runs', why: 'Faithful when no one would ever know. He does not negotiate; he leaves.' },
+      { ref: '1CO.6.12-20', title: 'Your body belongs to God', why: 'Flee sexual immorality. You were bought at a price, and your body is a temple of the Spirit.' },
+      { ref: 'ROM.6.1-14', title: 'Dead to sin, alive to God', why: 'Sin is no longer your master. The fight begins with who you are in Christ.' },
+      { ref: 'GAL.5.16-25', title: 'Walk by the Spirit', why: 'The Spirit, not willpower alone, is how the desires of the flesh are overcome.' },
+      { ref: 'PSA.51', title: 'After you fall', why: 'David\'s prayer after his own sexual sin. Grace and a clean heart are available to you.' },
+      { ref: '1TH.4.1-8', title: 'God\'s will: your holiness', why: 'Learn to control your body in a holy way, unlike those who do not know God.' },
+      { ref: '2SA.11.1-12.13', title: 'How David fell', why: 'A long look, an idle moment, and a cover-up. It shows how small steps lead to ruin.' },
+      { ref: 'PRO.5', title: 'A father\'s warning', why: 'A clear view of where temptation leads, and of delight in the good God gives.' },
+    ],
+    practice: [
+      'Tell one trusted, mature believer the truth this week. Secrets lose power once spoken.',
+      'Remove the access points: filters on devices, phone outside the bedroom, deleted apps.',
+      'Learn your triggers. Tired, lonely, stressed and bored are the usual ones.',
+      'When temptation comes, leave the room or change what you are doing right away, and pray.',
+      'If you fall, confess quickly and get back up. Shame pulls you back; grace moves you forward.',
+      'Memorise 1 Corinthians 10:13 and Psalm 119:9-11.',
+    ],
+    prayer: 'Lord, you see this struggle. I bring it into your light. Forgive me, cleanse my heart, renew my mind. Teach me to see people as you see them, and give me the strength to run. Amen.',
+  },
+  {
+    id: 'temptation', group: 'battle', title: 'Resisting temptation',
+    line: 'Every temptation comes with a way out.',
+    key: 'JAS.1.14-15',
+    intro: 'Temptation itself is not sin. Jesus was tempted too. Scripture shows how temptation works and gives you the same weapons he used.',
+    readings: [
+      { ref: 'MAT.4.1-11', title: 'Jesus in the wilderness', why: 'He answers each temptation with Scripture.' },
+      { ref: 'GEN.3', title: 'The first temptation', why: 'The pattern has not changed: doubt God\'s word, then doubt his goodness.' },
+      { ref: '1CO.10.1-13', title: 'A way of escape', why: 'God is faithful and provides a way through.' },
+      { ref: 'EPH.6.10-20', title: 'The armour of God', why: 'A real fight, and the equipment God provides for it.' },
+      { ref: 'HEB.4.12-16', title: 'A high priest who understands', why: 'Jesus was tempted in every way, so come for mercy and help.' },
+      { ref: 'JAS.1.12-18', title: 'Where temptation comes from', why: 'Desire, then sin, then death. God gives only good gifts.' },
+    ],
+    practice: [
+      'Identify the one temptation that comes back the most.',
+      'Choose a verse to answer it with, and memorise it.',
+      'Plan your way out before the moment comes.',
+    ],
+    prayer: 'Lead me not into temptation, Lord, and deliver me from evil. Show me the way out and give me the will to take it. Amen.',
+  },
+  {
+    id: 'anger', group: 'battle', title: 'Controlling anger',
+    line: 'Be slow to anger, as God is.',
+    key: 'JAS.1.19-20',
+    intro: 'Anger is not always wrong, but it is rarely safe. These passages expose where it comes from and show a better way to respond.',
+    readings: [
+      { ref: 'MAT.5.21-26', title: 'Anger and murder', why: 'Jesus traces violence back to contempt in the heart.' },
+      { ref: 'EPH.4.25-32', title: 'Do not let the sun go down', why: 'Deal with anger quickly so it does not give the devil a foothold.' },
+      { ref: 'JAS.1.19-27', title: 'Quick to listen', why: 'Human anger does not produce God\'s righteousness.' },
+      { ref: 'PRO.15', title: 'A gentle answer', why: 'Wisdom on words, tempers and turning anger away.' },
+      { ref: 'GEN.4.1-16', title: 'Cain', why: 'God warns him that sin is crouching at the door.' },
+      { ref: 'ROM.12.9-21', title: 'Overcome evil with good', why: 'Leave vengeance to God and answer harm with kindness.' },
+    ],
+    practice: [
+      'Stop before you reply. Wait until you can speak gently.',
+      'Ask what is under the anger: hurt, fear, or pride.',
+      'Apologise first and specifically when you have sinned in anger.',
+    ],
+    prayer: 'Father, you are slow to anger and rich in love. Make me like you. Guard my mouth and heal what lies beneath my anger. Amen.',
+  },
+  {
+    id: 'pride', group: 'battle', title: 'Humility over pride',
+    line: 'God opposes the proud and gives grace to the humble.',
+    key: 'PHP.2.3',
+    intro: 'Pride is the oldest sin and the hardest to see in yourself. Scripture keeps setting it beside the example of Jesus.',
+    readings: [
+      { ref: 'PHP.2.1-11', title: 'The mind of Christ', why: 'He emptied himself and took the form of a servant.' },
+      { ref: 'DAN.4', title: 'Nebuchadnezzar humbled', why: 'A king learns who really rules.' },
+      { ref: 'LUK.18.9-14', title: 'The Pharisee and the tax collector', why: 'One prayer sends a man home right with God.' },
+      { ref: '1PE.5.1-11', title: 'Clothe yourselves with humility', why: 'Humble yourself and cast your cares on him.' },
+      { ref: 'MIC.6.1-8', title: 'Walk humbly', why: 'What the Lord requires of you.' },
+    ],
+    practice: [
+      'Celebrate someone else\'s success out loud.',
+      'Ask someone close to you where you are hard to correct.',
+      'Serve in a place where you will not be noticed.',
+    ],
+    prayer: 'Lord, I am not the centre. Take away my need to be seen, and teach me the humility of Jesus. Amen.',
+  },
+  {
+    id: 'anxiety', group: 'hard', title: 'Anxiety and worry',
+    line: 'Cast your cares on him, because he cares for you.',
+    key: '1PE.5.7',
+    intro: 'God does not scold anxious people. He invites them to bring everything to him. These passages can steady you. If anxiety is overwhelming, talking to a doctor or counsellor is also a wise step.',
+    readings: [
+      { ref: 'MAT.6.25-34', title: 'Do not worry', why: 'Look at the birds and the flowers. Your Father knows what you need.' },
+      { ref: 'PHP.4.4-9', title: 'The peace of God', why: 'Prayer with thanksgiving, and a peace that guards you.' },
+      { ref: 'PSA.46', title: 'God is our refuge', why: 'Be still, even when the earth gives way.' },
+      { ref: 'PSA.94.16-23', title: 'When anxiety is great', why: 'God\'s consolation brings joy to the soul.' },
+      { ref: 'ISA.41.8-20', title: 'Do not fear', why: 'I am with you, I will strengthen you, I will uphold you.' },
+      { ref: 'MRK.4.35-41', title: 'Calming the storm', why: 'Jesus is in the boat with his frightened disciples.' },
+    ],
+    practice: [
+      'Write down what you are worried about, then pray through the list.',
+      'Thank God for three specific things before you ask for anything.',
+      'Focus on today, as Jesus tells you to.',
+    ],
+    prayer: 'Father, I give you what I cannot carry. Quiet my mind. Help me trust that you know and that you care. Amen.',
+  },
+  {
+    id: 'grief', group: 'hard', title: 'Grief and loss',
+    line: 'The Lord is close to the brokenhearted.',
+    key: 'PSA.34.18',
+    intro: 'The Bible has room for tears. It gives you words of lament, shows Jesus weeping at a grave, and holds out a hope that does not cancel the pain.',
+    readings: [
+      { ref: 'JHN.11.1-44', title: 'Jesus wept', why: 'He weeps with his friends, then calls Lazarus out of the tomb.' },
+      { ref: 'PSA.22', title: 'Why have you forsaken me?', why: 'The honest cry Jesus himself prayed on the cross.' },
+      { ref: 'LAM.3.1-33', title: 'His mercies are new', why: 'Hope spoken from the middle of ruin.' },
+      { ref: '1TH.4.13-18', title: 'Not without hope', why: 'Christians grieve, but with a real hope.' },
+      { ref: 'REV.21.1-7', title: 'No more tears', why: 'Where it all ends: God wipes away every tear.' },
+    ],
+    practice: [
+      'Do not rush yourself. Lament is a form of prayer.',
+      'Let a few trusted people sit with you.',
+      'Read a psalm aloud when your own words run out.',
+    ],
+    prayer: 'God of all comfort, this hurts. Be near to me. Hold what I cannot hold, and keep hope alive in me. Amen.',
+  },
+  {
+    id: 'suffering', group: 'hard', title: 'Suffering and hard times',
+    line: 'God is at work even when you cannot see how.',
+    key: 'ROM.8.28',
+    intro: 'Scripture never pretends life is easy. These passages do not explain everything away, but they show God present in suffering and using it.',
+    readings: [
+      { ref: 'JOB.38', title: 'God answers Job', why: 'God does not give reasons. He gives himself.' },
+      { ref: 'ROM.5.1-5', title: 'Suffering produces hope', why: 'Endurance, character, hope.' },
+      { ref: 'ROM.8.18-39', title: 'More than conquerors', why: 'Present suffering set against future glory and unbreakable love.' },
+      { ref: '2CO.12.1-10', title: 'Strength in weakness', why: 'Paul\'s thorn stays, and grace proves sufficient.' },
+      { ref: '1PE.4.12-19', title: 'Do not be surprised', why: 'Suffering is part of following Christ.' },
+      { ref: 'PSA.23', title: 'The valley of the shadow', why: 'The Shepherd stays with you through the dark valley.' },
+    ],
+    practice: [
+      'Tell God honestly how hard this is.',
+      'Ask for help from your church or friends.',
+      'Write down how God has carried you before.',
+    ],
+    prayer: 'Lord, I do not understand this. Stay with me in it. Let your grace be enough for today. Amen.',
+  },
+  {
+    id: 'loneliness', group: 'hard', title: 'Loneliness and depression',
+    line: 'You are not alone, and your heaviness is not a sign of failure.',
+    key: 'DEU.31.8',
+    intro: 'Elijah, David and Jeremiah all went through deep darkness. God met them gently. If you are in a dark place, please also reach out to someone you trust or a professional. If you are thinking of harming yourself, contact a local crisis line or emergency service now.',
+    readings: [
+      { ref: '1KI.19.1-18', title: 'Elijah under the tree', why: 'God gives his exhausted prophet food and sleep before anything else.' },
+      { ref: 'PSA.42', title: 'Why so downcast, my soul?', why: 'A believer talks to their own soul in the dark.' },
+      { ref: 'PSA.88', title: 'A prayer from the dark', why: 'A psalm that ends without resolution, and it is still in the Bible.' },
+      { ref: 'PSA.34', title: 'Near the brokenhearted', why: 'God hears those who cry out.' },
+      { ref: 'MAT.11.25-30', title: 'Come to me, all who are weary', why: 'Jesus offers rest to the burdened.' },
+      { ref: 'HEB.13.1-6', title: 'Never will I leave you', why: 'A promise repeated from the Old Testament.' },
+    ],
+    practice: [
+      'Reach out to one person today, even with a short message.',
+      'Look after the basics: sleep, food, walking outside.',
+      'Show up to a place with people, even when you do not feel like it.',
+    ],
+    prayer: 'Lord, I feel alone and heavy. Stay close. Send me the people I need, and give me enough strength for today. Amen.',
+  },
+  {
+    id: 'forgiveness', group: 'life', title: 'Forgiving others',
+    line: 'Forgive as you have been forgiven.',
+    key: 'COL.3.13',
+    intro: 'Forgiveness does not pretend the hurt was small. It hands the debt over to God. These passages show why, and how far it reaches.',
+    readings: [
+      { ref: 'MAT.18.21-35', title: 'Seventy-seven times', why: 'The parable of the servant forgiven a huge debt.' },
+      { ref: 'GEN.45.1-15', title: 'Joseph forgives', why: 'His brothers meant harm, and he sees God\'s hand.' },
+      { ref: 'EPH.4.25-5.2', title: 'Be kind to one another', why: 'Forgive as God in Christ forgave you.' },
+      { ref: 'LUK.6.27-38', title: 'Mercy to enemies', why: 'Be merciful as your Father is merciful.' },
+      { ref: 'PSA.103', title: 'As far as east from west', why: 'How God has forgiven you.' },
+    ],
+    practice: [
+      'Name the person and the hurt before God.',
+      'Choose to release the debt, even when feelings lag behind.',
+      'Forgiving does not always mean trusting again. Set wise boundaries.',
+    ],
+    prayer: 'Father, you have forgiven me so much. Help me release what I am holding against others, and heal what it did to me. Amen.',
+  },
+  {
+    id: 'love-relationships', group: 'life', title: 'Love and relationships',
+    line: 'What love actually looks like.',
+    key: '1CO.13.4-5',
+    intro: 'Scripture defines love by what it does: patient, sacrificial, faithful. These readings speak to friendship, marriage and everyday kindness.',
+    readings: [
+      { ref: '1CO.13', title: 'The love chapter', why: 'Without love, nothing else counts.' },
+      { ref: 'EPH.5.15-33', title: 'Marriage and Christ', why: 'Mutual submission and sacrificial love.' },
+      { ref: '1JN.4.7-21', title: 'God is love', why: 'We love because he first loved us.' },
+      { ref: 'ROM.12.9-21', title: 'Love in action', why: 'A practical list for life with other people.' },
+      { ref: 'RUT.1', title: 'Where you go, I will go', why: 'Ruth\'s loyalty to Naomi.' },
+      { ref: 'SNG.2', title: 'The goodness of love', why: 'The Bible celebrates love between husband and wife.' },
+    ],
+    practice: [
+      'Replace "love" with your own name in 1 Corinthians 13:4-7 and see where you fall short.',
+      'Do one specific kind act for someone close to you this week.',
+    ],
+    prayer: 'God of love, love others through me. Make me patient, kind and faithful, in the small things first. Amen.',
+  },
+  {
+    id: 'money', group: 'life', title: 'Money and contentment',
+    line: 'You cannot serve both God and money.',
+    key: 'HEB.13.5',
+    intro: 'Jesus spoke about money often. These passages deal with contentment, generosity, work and trust.',
+    readings: [
+      { ref: 'MAT.6.19-34', title: 'Treasure in heaven', why: 'Where your treasure is, your heart goes.' },
+      { ref: 'LUK.12.13-34', title: 'The rich fool', why: 'Life is not measured by possessions.' },
+      { ref: '1TI.6.3-19', title: 'Godliness with contentment', why: 'The love of money is a root of all kinds of evil.' },
+      { ref: '2CO.9.6-15', title: 'A cheerful giver', why: 'Generosity flows from God\'s generosity.' },
+      { ref: 'PHP.4.10-20', title: 'The secret of contentment', why: 'Paul learned to be content in plenty and in want.' },
+    ],
+    practice: [
+      'Set an amount to give regularly, and start this month.',
+      'Thank God for what you have before thinking about what you want.',
+    ],
+    prayer: 'Lord, you are my provider. Free me from the love of money and make me generous. Amen.',
+  },
+  {
+    id: 'purpose', group: 'life', title: 'Purpose and calling',
+    line: 'You were made by God and sent by him.',
+    key: 'EPH.2.10',
+    intro: 'Your purpose starts with whose you are. These passages speak about why you exist, and how to spend your one life.',
+    readings: [
+      { ref: 'ECC.12', title: 'The whole duty of man', why: 'After searching everything, the Teacher lands here.' },
+      { ref: 'MAT.28.16-20', title: 'Go and make disciples', why: 'The mission Jesus left his church.' },
+      { ref: 'COL.3.1-17', title: 'Do everything in his name', why: 'Ordinary life lived for Christ.' },
+      { ref: 'ROM.12', title: 'Living sacrifices', why: 'Give yourself to God and use the gifts he gave you.' },
+      { ref: 'JER.1.1-10', title: 'Before you were born', why: 'God knew and called a reluctant young man.' },
+      { ref: 'MIC.6.1-8', title: 'What the Lord requires', why: 'Act justly, love mercy, walk humbly.' },
+    ],
+    practice: [
+      'Ask what needs are in front of you that you are able to meet.',
+      'Ask people who know you what gifts they see in you.',
+      'Do today\'s work as if for the Lord.',
+    ],
+    prayer: 'Here I am, Lord. Use my life for your purposes. Show me my part and make me faithful in it. Amen.',
+  },
+];
+
+/* Chapters worth knowing, by what they do in the Bible's story. */
+const KEY_CHAPTERS = [
+  { ref: 'GEN.1', title: 'Creation', why: 'God makes everything and calls it good.' },
+  { ref: 'GEN.3', title: 'The fall', why: 'Sin enters the world, and the first promise of rescue.' },
+  { ref: 'GEN.12', title: 'The call of Abraham', why: 'God begins his plan to bless all nations.' },
+  { ref: 'EXO.14', title: 'The Red Sea', why: 'The great act of rescue in the Old Testament.' },
+  { ref: 'EXO.20', title: 'The Ten Commandments', why: 'God gives his people the covenant.' },
+  { ref: 'DEU.6', title: 'The Shema', why: 'Love the Lord with all your heart.' },
+  { ref: 'JOS.1', title: 'Be strong and courageous', why: 'God commissions Joshua.' },
+  { ref: '2SA.7', title: 'The covenant with David', why: 'God promises a king who will reign forever.' },
+  { ref: 'PSA.1', title: 'The two paths', why: 'The doorway to the Psalms.' },
+  { ref: 'PSA.23', title: 'The Lord is my shepherd', why: 'The best-loved psalm.' },
+  { ref: 'PSA.51', title: 'A clean heart', why: 'The Bible\'s great prayer of repentance.' },
+  { ref: 'PSA.119', title: 'Delight in the word', why: 'The longest chapter in the Bible.' },
+  { ref: 'PRO.3', title: 'Trust in the Lord', why: 'The foundation of wisdom.' },
+  { ref: 'ISA.6', title: 'Holy, holy, holy', why: 'Isaiah sees the Lord.' },
+  { ref: 'ISA.53', title: 'The suffering servant', why: 'The clearest prophecy of the cross.' },
+  { ref: 'JER.31', title: 'The new covenant', why: 'God promises to write his law on hearts.' },
+  { ref: 'EZK.37', title: 'The valley of dry bones', why: 'God can bring the dead to life.' },
+  { ref: 'DAN.3', title: 'The fiery furnace', why: 'Faithfulness under pressure.' },
+  { ref: 'MAT.5', title: 'The Sermon on the Mount', why: 'The Beatitudes and the heart of the law.' },
+  { ref: 'MAT.28', title: 'The Great Commission', why: 'Resurrection and mission.' },
+  { ref: 'LUK.2', title: 'The birth of Jesus', why: 'The Christmas story.' },
+  { ref: 'LUK.15', title: 'The lost son', why: 'The Father\'s heart.' },
+  { ref: 'JHN.1', title: 'The Word became flesh', why: 'Who Jesus is.' },
+  { ref: 'JHN.3', title: 'Born again', why: 'For God so loved the world.' },
+  { ref: 'JHN.15', title: 'The vine', why: 'Remain in me.' },
+  { ref: 'JHN.19', title: 'The crucifixion', why: 'It is finished.' },
+  { ref: 'JHN.20', title: 'The resurrection', why: 'The empty tomb.' },
+  { ref: 'ACT.2', title: 'Pentecost', why: 'The Spirit comes and the church begins.' },
+  { ref: 'ROM.8', title: 'Life in the Spirit', why: 'No condemnation, and no separation.' },
+  { ref: 'ROM.12', title: 'A living sacrifice', why: 'How the gospel changes daily life.' },
+  { ref: '1CO.13', title: 'The way of love', why: 'The greatest of these is love.' },
+  { ref: '1CO.15', title: 'The resurrection hope', why: 'The gospel summed up.' },
+  { ref: 'GAL.5', title: 'Fruit of the Spirit', why: 'Freedom in Christ.' },
+  { ref: 'EPH.2', title: 'Saved by grace', why: 'From death to life.' },
+  { ref: 'EPH.6', title: 'The armour of God', why: 'Standing firm.' },
+  { ref: 'PHP.2', title: 'The humility of Christ', why: 'He emptied himself.' },
+  { ref: 'HEB.11', title: 'The hall of faith', why: 'Those who trusted God.' },
+  { ref: 'JAS.1', title: 'Trials and wisdom', why: 'Be doers of the word.' },
+  { ref: '1JN.4', title: 'God is love', why: 'Perfect love drives out fear.' },
+  { ref: 'REV.21', title: 'All things new', why: 'The end of the story.' },
+];
+
+const PARABLES = [
+  ['The sower', 'MAT.13.1-23'], ['The wheat and the weeds', 'MAT.13.24-30'], ['The mustard seed', 'MAT.13.31-32'],
+  ['The hidden treasure', 'MAT.13.44-46'], ['The lost sheep', 'LUK.15.1-7'], ['The unforgiving servant', 'MAT.18.21-35'],
+  ['The workers in the vineyard', 'MAT.20.1-16'], ['The two sons', 'MAT.21.28-32'], ['The wedding banquet', 'MAT.22.1-14'],
+  ['The ten virgins', 'MAT.25.1-13'], ['The talents', 'MAT.25.14-30'], ['The sheep and the goats', 'MAT.25.31-46'],
+  ['The good Samaritan', 'LUK.10.25-37'], ['The friend at midnight', 'LUK.11.5-13'], ['The rich fool', 'LUK.12.13-21'],
+  ['The great banquet', 'LUK.14.15-24'], ['The prodigal son', 'LUK.15.11-32'], ['The shrewd manager', 'LUK.16.1-13'],
+  ['The rich man and Lazarus', 'LUK.16.19-31'], ['The persistent widow', 'LUK.18.1-8'], ['The Pharisee and the tax collector', 'LUK.18.9-14'],
+];
+
+const MIRACLES = [
+  ['Water into wine', 'JHN.2.1-11'], ['Healing the paralysed man', 'MRK.2.1-12'], ['Calming the storm', 'MRK.4.35-41'],
+  ['Feeding the five thousand', 'JHN.6.1-15'], ['Walking on water', 'MAT.14.22-33'], ['Healing a leper', 'MRK.1.40-45'],
+  ['The centurion\'s servant', 'LUK.7.1-10'], ['Raising the widow\'s son', 'LUK.7.11-17'], ['Jairus\'s daughter', 'MRK.5.21-43'],
+  ['The man born blind', 'JHN.9'], ['Blind Bartimaeus', 'MRK.10.46-52'], ['Raising Lazarus', 'JHN.11.1-44'],
+];
+
+/* One verse per day. Indexed by day of the year, so it changes at midnight
+   on the reader's own device and is the same for everyone that day. */
+const DAILY = ('JHN.3.16 PSA.23.1 PHP.4.13 ROM.8.28 JER.29.11 PRO.3.5-6 ISA.41.10 MAT.11.28 PHP.4.6-7 ROM.12.2 GAL.2.20 PSA.46.10 '
+  + 'HEB.11.1 JOS.1.9 2CO.5.17 EPH.2.8-9 1PE.5.7 ROM.5.8 JHN.14.6 PSA.119.105 MAT.6.33 ISA.40.31 PSA.27.1 2TI.1.7 ROM.15.13 '
+  + '1CO.10.13 GAL.5.22-23 COL.3.23 MIC.6.8 LAM.3.22-23 PSA.34.18 JHN.15.5 ROM.6.23 MAT.5.16 JAS.1.5 1JN.1.9 HEB.12.1-2 PSA.37.4 '
+  + 'DEU.31.6 ISA.26.3 PRO.18.10 EPH.3.20 PSA.139.14 ZEP.3.17 MAT.22.37-39 JHN.16.33 ROM.10.9 2CO.12.9 PSA.51.10 1CO.13.13 '
+  + 'PHP.1.6 HEB.13.8 NAM.1.7 PSA.121.1-2 MRK.10.45 JHN.8.32 COL.3.13 PSA.16.11 ROM.8.1 ROM.8.38-39 PRO.4.23 1TH.5.16-18 '
+  + 'PSA.103.11-12 ISA.53.5 JHN.1.14 EPH.4.32 HEB.4.16 JAS.4.8 MAT.7.7 PSA.91.1-2 2CH.7.14 1JN.4.19 ROM.12.12 PSA.118.24 '
+  + 'ISA.43.2 JHN.10.10 COL.1.17 GAL.6.9 EPH.6.10 2TI.3.16 HEB.10.24-25 1PE.2.9 PSA.73.26 PSA.86.15 PRO.16.3 ECC.3.1 '
+  + 'MAT.5.8 LUK.1.37 JHN.11.25 ACT.1.8 ROM.1.16 1CO.6.19-20 2CO.4.16-18 PHP.2.3-4 PHP.3.13-14 COL.2.6-7 PSA.46.1 2TH.3.3 '
+  + 'TIT.2.11-12 JAS.1.2-3 1PE.1.3 2PE.3.9 1JN.3.1 REV.3.20 REV.21.4 PSA.1.1-2 PSA.19.14 PSA.25.4-5 PSA.28.7 PSA.30.5 '
+  + 'PSA.32.8 PSA.33.4 PSA.40.1-2 PSA.42.11 PSA.55.22 PSA.56.3 PSA.62.1-2 PSA.63.1 PSA.84.10 PSA.90.12 PSA.100.4-5 '
+  + 'PSA.107.1 PSA.119.9-11 PSA.127.1 PSA.143.8 PSA.145.18 PSA.147.3 PRO.1.7 PRO.11.25 PRO.15.1 PRO.17.17 PRO.22.6 '
+  + 'PRO.27.17 ISA.6.8 ISA.9.6 ISA.30.15 ISA.55.8-9 ISA.58.11 JER.17.7-8 JER.33.3 EZK.36.26 DAN.2.21 HOS.6.6 JOL.2.13 '
+  + 'HAB.3.17-18 ZEC.4.6 MAL.3.10 MAT.4.19 MAT.5.44 MAT.6.21 MAT.16.24 MAT.18.20 MAT.28.19-20 MRK.8.36 MRK.9.23 '
+  + 'MRK.11.24 LUK.6.31 LUK.9.23 LUK.12.34 LUK.18.27 JHN.4.24 JHN.6.35 JHN.8.12 JHN.13.34-35 JHN.14.1 JHN.14.27 '
+  + 'JHN.15.13 ACT.4.12 ACT.20.35 ROM.3.23 ROM.5.1 ROM.8.18 ROM.8.31 ROM.13.8 1CO.2.9 1CO.15.58 2CO.1.3-4 2CO.5.7 '
+  + 'GAL.5.1 GAL.5.16 EPH.1.7 EPH.2.10 EPH.5.1-2 COL.3.2 COL.3.15 1TI.4.12 2TI.2.15 HEB.4.12 HEB.13.5 JAS.1.17 JAS.1.22 '
+  + 'JAS.5.16 1PE.3.15 1PE.4.8 1JN.2.15 1JN.4.18 JUD.1.24-25 REV.1.8 GEN.1.1 GEN.1.27 EXO.14.14 NUM.6.24-26 DEU.6.5 '
+  + 'JOS.24.15 1SA.16.7 2SA.22.31 1KI.8.23 NEH.8.10 JOB.19.25 EST.4.14').split(' ');
+
+/* Public-domain paintings in site/art: title, artist, date, focal point. */
+const ART = {
+  rainy: ['Rainy Season in the Tropics', 'Frederic Edwin Church', '1866', '38% 40%'],
+  sierra: ['Among the Sierra Nevada, California', 'Albert Bierstadt', '1868', '60% 42%'],
+  monk: ['The Monk by the Sea', 'Caspar David Friedrich', 'c. 1809', '50% 60%'],
+  morning: ['Morning in the Riesengebirge', 'Caspar David Friedrich', 'c. 1811', '60% 56%'],
+  wanderer: ['Wanderer above the Sea of Fog', 'Caspar David Friedrich', 'c. 1817', '50% 50%'],
+  ninth: ['The Ninth Wave', 'Ivan Aivazovsky', '1850', '60% 46%'],
+  starry: ['The Starry Night', 'Vincent van Gogh', '1889', '60% 28%'],
+  jerusalem: ['Jerusalem from the Mount of Olives', 'Frederic Edwin Church', '1870', '50% 40%'],
+  plains: ['The Plains of Heaven', 'John Martin', 'c. 1851', '56% 44%'],
+  wrath: ['The Great Day of His Wrath', 'John Martin', 'c. 1851', '50% 40%'],
+  belshazzar: ['Belshazzar\'s Feast', 'John Martin', '1820', '50% 62%'],
+  babel: ['The Tower of Babel', 'Pieter Bruegel the Elder', '1563', '52% 36%'],
+  adam: ['The Creation of Adam', 'Michelangelo', 'c. 1511', '52% 40%'],
+  eden: ['The Garden of Eden', 'Thomas Cole', '1828', '50% 44%'],
+  moses: ['Moses with the Ten Commandments', 'Rembrandt', '1659', '50% 34%'],
+  storm: ['The Storm on the Sea of Galilee', 'Rembrandt', '1633', '36% 60%'],
+  prodigal: ['The Return of the Prodigal Son', 'Rembrandt', 'c. 1668', '40% 62%'],
+  gold: ['Belshazzar\'s Feast', 'Rembrandt', 'c. 1636', '50% 24%'],
+  philosopher: ['The Philosopher in Meditation', 'Rembrandt', '1632', '30% 40%'],
+  emmaus: ['Supper at Emmaus', 'Caravaggio', '1601', '50% 36%'],
+  thomas: ['The Incredulity of Saint Thomas', 'Caravaggio', 'c. 1602', '50% 40%'],
+  damascus: ['Conversion on the Way to Damascus', 'Caravaggio', 'c. 1601', '50% 56%'],
+  lastsupper: ['The Last Supper', 'Leonardo da Vinci', 'c. 1498', '50% 54%'],
+  ghent: ['Adoration of the Mystic Lamb', 'Jan and Hubert van Eyck', '1432', '50% 44%'],
+  magdalen: ['The Repentant Magdalen', 'Georges de La Tour', 'c. 1640', '58% 42%'],
+  jonah: ['Jonah and the Whale', 'Pieter Lastman', '1621', '56% 44%'],
+  gethsemane: ['Christ in Gethsemane', 'Carl Bloch', '1873', '50% 58%'],
+  sermon: ['The Sermon on the Mount', 'Carl Bloch', '1877', '60% 26%'],
+  pentecost: ['Pentecost', 'El Greco', 'c. 1600', '50% 48%'],
+  cross: ['What Our Lord Saw from the Cross', 'James Tissot', 'c. 1890', '50% 50%'],
+  sower: ['The Sower', 'Vincent van Gogh', '1888', '50% 44%'],
+  samaritan: ['The Good Samaritan, after Delacroix', 'Vincent van Gogh', '1890', '50% 42%'],
+  transfig: ['The Transfiguration', 'Raphael', 'c. 1520', '50% 34%'],
+  magi: ['The Magi Journeying', 'James Tissot', 'c. 1890', '60% 52%'],
+};
+const SECTION_ART = {
+  'Law': 'moses', 'History': 'jerusalem', 'Poetry & Wisdom': 'sierra', 'Major Prophets': 'belshazzar', 'Minor Prophets': 'jonah',
+  'Gospels': 'storm', 'Acts': 'pentecost', "Paul's Letters": 'damascus', 'General Letters': 'ghent', 'Revelation': 'plains',
+};
+const BOOK_ART = {
+  GEN: 'adam', RUT: 'sower', JOB: 'ninth', PRO: 'philosopher', ECC: 'monk', SNG: 'eden', DAN: 'gold', LAM: 'wrath',
+  MAT: 'sermon', MRK: 'storm', LUK: 'prodigal', JHN: 'lastsupper', HEB: 'thomas', JAS: 'samaritan', PSA: 'morning',
+};
+const PERSON_ART = { abraham: 'jerusalem', moses: 'moses', david: 'morning', jesus: 'transfig', paul: 'damascus', peter: 'storm', jonah: 'jonah', 'adam-and-eve': 'eden', nebuchadnezzar: 'gold', belshazzar: 'gold', babylon: 'babel', 'mary-magdalene': 'magdalen', thomas: 'thomas' };
+const GUIDE_ART = {
+  'closer-to-god': 'morning', 'better-faith': 'storm', prayer: 'gethsemane', 'hearing-god': 'wanderer',
+  'closer-to-jesus': 'emmaus', 'ways-of-jesus': 'lastsupper', 'sermon-on-mount': 'sermon', 'grace-salvation': 'ghent',
+  'overcoming-lust': 'magdalen', temptation: 'eden', anger: 'wrath', pride: 'babel',
+  anxiety: 'ninth', grief: 'plains', suffering: 'cross', loneliness: 'monk',
+  forgiveness: 'prodigal', 'love-relationships': 'samaritan', money: 'gold', purpose: 'sower',
+};

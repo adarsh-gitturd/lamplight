@@ -1,0 +1,56 @@
+// Serves site/ on localhost with the document skeleton that publishing adds.
+// Also backs Help answers (free model keys in .env) and Contact messages
+// (saved to messages.jsonl).
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..', 'site');
+const inbox = path.join(__dirname, '..', 'messages.jsonl');
+try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* no .env yet */ }
+const port = +process.env.PORT || 8791;
+const origins = [`http://localhost:${port}`, `http://127.0.0.1:${port}`];
+const types = { '.html': 'text/html;charset=utf-8', '.webp': 'image/webp', '.json': 'application/json' };
+const head = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+  + '<style>:root{color-scheme:light;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
+
+const reply = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+
+function readBody(req) {
+  return new Promise((ok, bad) => {
+    let s = '';
+    req.on('data', d => { s += d; if (s.length > 64000) { bad(new Error('too large')); req.destroy(); } });
+    req.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { bad(e); } });
+  });
+}
+
+async function api(req, res) {
+  // only this app's own pages may spend the key or write to the inbox
+  if (!origins.includes(req.headers.origin)) return reply(res, 403, { code: 'forbidden' });
+  let body;
+  try { body = await readBody(req); } catch { return reply(res, 400, { code: 'invalid_request' }); }
+  if (req.url === '/api/contact') {
+    fs.appendFile(inbox, JSON.stringify({ ...body, at: new Date().toISOString() }) + '\n', e => reply(res, e ? 500 : 200, { ok: !e }));
+    return;
+  }
+  if (req.url === '/api/ask') {
+    const { askFree, validPrompt } = await import('../functions/_lib/llm.mjs');
+    if (!validPrompt(body.prompt)) return reply(res, 400, { code: 'invalid_request' });
+    const answer = await askFree(body.prompt, process.env);
+    return answer ? reply(res, 200, answer) : reply(res, 503, { code: 'unavailable' });
+  }
+  reply(res, 404, { code: 'not_found' });
+}
+
+http.createServer((req, res) => {
+  if (req.method === 'POST') return api(req, res);
+  const url = decodeURIComponent(req.url.split('?')[0]);
+  const rel = url === '/' ? 'index.html' : url.slice(1);
+  const file = path.join(root, rel);
+  if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': types[path.extname(rel)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    res.end(rel === 'index.html' ? head + data + '</body></html>' : data);
+  });
+}).listen(port, '127.0.0.1', () => {
+  const ai = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY || process.env.LLM_BASE_URL;
+  console.log(`Lamplight: http://localhost:${port}${ai ? '' : ' (no AI key in .env, Help will use the topic guides)'}`);
+});

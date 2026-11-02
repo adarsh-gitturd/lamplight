@@ -1,0 +1,9 @@
+{
+  "name": "lamplight",
+  "private": true,
+  "scripts": {
+    "start": "node src/serve.js",
+    "build": "python3 src/build.py",
+    "deploy": "python3 src/build.py && npx wrangler pages deploy"
+  }
+}
