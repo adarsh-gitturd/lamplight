@@ -702,6 +702,11 @@ body:not(.over) .foot { display: none; }
 .qz-score span { font-size: 1.6rem; color: var(--soft); }
 .qz-end .askrow { margin-top: 16px; }
 .qz-home { margin-top: -10px; }
+.qz-ai { background: linear-gradient(150deg, color-mix(in srgb, var(--leaf) 84%, var(--glow2)), var(--leaf)); }
+.qz-aiform { flex: 1 1 22rem; display: grid; gap: 8px; }
+.qz-aiform .askrow { flex-wrap: nowrap; margin-top: 0; }
+.qz-aiform .field { min-width: 0; }
+.qz-aiform .btn { flex: none; }
 .qz-hostcta { background: linear-gradient(150deg, color-mix(in srgb, var(--leaf) 84%, var(--glow2)), var(--leaf)); }
 .reads { display: grid; gap: 2px; }
 .read-a { display: grid; padding: 6px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
