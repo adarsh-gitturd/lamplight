@@ -1,0 +1,148 @@
+// Quiz Pass questions, the same shape as QUIZ in src/quiz.js. Only sent to the
+// page by functions/api/quiz.js (and src/serve.js) once a key checks out.
+export const PREMIUM_QUIZ = {
+  beginnings: {
+    advanced: [
+      ['Where did Abram\'s family live before setting out toward Canaan?', ['Ur of the Chaldeans', 'Haran', 'Damascus', 'Goshen'], 'GEN.11.31', 'ur'],
+      ['Who was the mother of Ishmael?', ['Hagar', 'Keturah', 'Leah', 'Bilhah'], 'GEN.16.15', 'hagar'],
+      ['Which brother suggested selling Joseph instead of killing him?', ['Judah', 'Reuben', 'Simeon', 'Benjamin'], 'GEN.37.26-27', 'judah'],
+      ['Which Egyptian official bought Joseph as a slave?', ['Potiphar', 'Pharaoh Neco', 'Shishak', 'Laban'], 'GEN.39.1', 'potiphar'],
+      ['Whom did Joseph marry in Egypt?', ['Asenath', 'Zipporah', 'Tamar', 'Dinah'], 'GEN.41.45', 'asenath'],
+      ['How old was Abraham when Isaac was born?', ['100', '75', '90', '120'], 'GEN.21.5', 'hundred'],
+    ],
+    scholar: [
+      ['Which king of Salem brought out bread and wine and blessed Abram?', ['Melchizedek', 'Abimelech', 'Chedorlaomer', 'Bera'], 'GEN.14.18-19', 'melchizedek'],
+      ['Which of Jacob\'s sons were born to Rachel?', ['Joseph and Benjamin', 'Reuben and Simeon', 'Dan and Naphtali', 'Gad and Asher'], 'GEN.35.24', 'benjamin'],
+      ['What did Hagar call the LORD who spoke to her in the desert?', ['The God who sees me', 'The LORD will provide', 'The LORD is peace', 'The Everlasting God'], 'GEN.16.13', 'sees'],
+      ['What did Abraham name the place where God provided the ram?', ['The LORD Will Provide', 'Bethel', 'Peniel', 'Beersheba'], 'GEN.22.14', 'provide'],
+      ['Who lived longest of anyone in Genesis?', ['Methuselah', 'Adam', 'Noah', 'Enoch'], 'GEN.5.27', 'methuselah'],
+      ['What did Jacob name the place where he wrestled with God?', ['Peniel', 'Bethel', 'Mahanaim', 'Shechem'], 'GEN.32.30', 'peniel'],
+    ],
+  },
+  exodus: {
+    advanced: [
+      ['Who was Moses\' father-in-law, the priest of Midian?', ['Jethro', 'Laban', 'Eli', 'Balaam'], 'EXO.3.1', 'jethro'],
+      ['What did Moses lift up on a pole so that bitten people could live?', ['A bronze snake', 'A golden calf', 'The ark', 'A staff of almond wood'], 'NUM.21.9', 'bronze'],
+      ['Whose donkey spoke to him on the road?', ['Balaam', 'Balak', 'Korah', 'Achan'], 'NUM.22.28', 'balaam'],
+      ['Which two spies urged Israel to trust God and enter the land?', ['Joshua and Caleb', 'Moses and Aaron', 'Nadab and Abihu', 'Eldad and Medad'], 'NUM.14.6-7', 'caleb'],
+      ['Who hid the Israelite spies in Jericho?', ['Rahab', 'Deborah', 'Miriam', 'Ruth'], 'JOS.2.1', 'rahab'],
+      ['What did Moses do at Meribah that kept him out of the promised land?', ['Struck the rock instead of speaking to it', 'Broke the stone tablets', 'Killed an Egyptian', 'Doubted the spies'], 'NUM.20.11-12', 'struck'],
+    ],
+    scholar: [
+      ['Which two Hebrew midwives feared God and spared the baby boys?', ['Shiphrah and Puah', 'Miriam and Elisheba', 'Zipporah and Hagar', 'Naomi and Orpah'], 'EXO.1.15-17', 'shiphrah'],
+      ['Who held up Moses\' hands during the battle with Amalek?', ['Aaron and Hur', 'Joshua and Caleb', 'Eleazar and Ithamar', 'Nadab and Abihu'], 'EXO.17.12', 'hur'],
+      ['Who led a rebellion and was swallowed up by the earth?', ['Korah', 'Achan', 'Zimri', 'Nadab'], 'NUM.16.32', 'korah'],
+      ['Who was the mother of Moses and Aaron?', ['Jochebed', 'Miriam', 'Zipporah', 'Elisheba'], 'EXO.6.20', 'jochebed'],
+      ['Who took devoted things from Jericho and brought trouble on Israel?', ['Achan', 'Korah', 'Gehazi', 'Eli'], 'JOS.7.1', 'achan'],
+      ['Whom did God fill with skill to make the tabernacle\'s furnishings?', ['Bezalel', 'Hiram', 'Eleazar', 'Phinehas'], 'EXO.31.2-3', 'bezalel'],
+    ],
+  },
+  kings: {
+    advanced: [
+      ['Which prophet confronted David over Bathsheba, saying "You are the man"?', ['Nathan', 'Gad', 'Samuel', 'Elijah'], '2SA.12.7', 'nathan'],
+      ['Which son of David rebelled and was caught by his head in a tree?', ['Absalom', 'Amnon', 'Adonijah', 'Solomon'], '2SA.18.9', 'absalom'],
+      ['Who became king of the ten northern tribes when the kingdom split?', ['Jeroboam', 'Rehoboam', 'Omri', 'Ahab'], '1KI.12.20', 'jeroboam'],
+      ['Which queen killed the LORD\'s prophets in Elijah\'s day?', ['Jezebel', 'Athaliah', 'Michal', 'Vashti'], '1KI.18.4', 'jezebel'],
+      ['Which prophet made an iron axe head float?', ['Elisha', 'Elijah', 'Isaiah', 'Amos'], '2KI.6.5-6', 'float'],
+      ['Which Aramean commander was healed of leprosy in the Jordan?', ['Naaman', 'Hazael', 'Ben-hadad', 'Rezin'], '2KI.5.14', 'naaman'],
+    ],
+    scholar: [
+      ['In which king\'s reign was the Book of the Law found in the temple?', ['Josiah', 'Hezekiah', 'Jehoshaphat', 'Uzziah'], '2KI.22.8-11', 'book of the law'],
+      ['Which left-handed judge killed King Eglon of Moab?', ['Ehud', 'Othniel', 'Shamgar', 'Tola'], 'JDG.3.15', 'ehud'],
+      ['Who killed the commander Sisera with a tent peg?', ['Jael', 'Deborah', 'Delilah', 'Abigail'], 'JDG.4.21', 'jael'],
+      ['Who talked David out of taking revenge on her husband Nabal?', ['Abigail', 'Bathsheba', 'Michal', 'Abishag'], '1SA.25.32-33', 'abigail'],
+      ['Which king of Judah was struck with leprosy for burning incense in the temple?', ['Uzziah', 'Hezekiah', 'Asa', 'Manasseh'], '2CH.26.19', 'uzziah'],
+      ['Which queen came to test Solomon with hard questions?', ['The queen of Sheba', 'Jezebel', 'Vashti', 'Athaliah'], '1KI.10.1', 'sheba'],
+    ],
+  },
+  prophets: {
+    advanced: [
+      ['Which prophet wrote, "He has shown you, O man, what is good"?', ['Micah', 'Amos', 'Hosea', 'Isaiah'], 'MIC.6.8', 'good'],
+      ['Where was Jonah trying to run away to?', ['Tarshish', 'Nineveh', 'Joppa', 'Egypt'], 'JON.1.3', 'tarshish'],
+      ['In Isaiah\'s vision, who called out "Holy, holy, holy"?', ['Seraphim', 'Cherubim', 'The elders', 'Archangels'], 'ISA.6.2-3', 'seraphim'],
+      ['Which prophet was one of the sheep breeders of Tekoa?', ['Amos', 'Micah', 'Obadiah', 'Nahum'], 'AMO.1.1', 'tekoa'],
+      ['What name was Daniel given in Babylon?', ['Belteshazzar', 'Belshazzar', 'Abednego', 'Mordecai'], 'DAN.1.7', 'belteshazzar'],
+      ['Which cousin raised Esther as his own daughter?', ['Mordecai', 'Haman', 'Hegai', 'Xerxes'], 'EST.2.7', 'mordecai'],
+    ],
+    scholar: [
+      ['Which prophet\'s vision was entirely about Edom?', ['Obadiah', 'Nahum', 'Haggai', 'Zephaniah'], 'OBA.1.1', 'edom'],
+      ['Which prophet foretold that a ruler of Israel would come from Bethlehem?', ['Micah', 'Isaiah', 'Zechariah', 'Malachi'], 'MIC.5.2', 'bethlehem'],
+      ['Which prophet said God would pour out His Spirit on all people?', ['Joel', 'Haggai', 'Habakkuk', 'Zephaniah'], 'JOL.2.28', 'spirit'],
+      ['Which prophet was told, "The righteous will live by his faith"?', ['Habakkuk', 'Jeremiah', 'Malachi', 'Nahum'], 'HAB.2.4', 'faith'],
+      ['Where did Jeremiah buy a field as a sign that Israel would return?', ['Anathoth', 'Bethlehem', 'Shiloh', 'Tekoa'], 'JER.32.9', 'anathoth'],
+      ['Which two prophets urged the returned exiles to finish the temple?', ['Haggai and Zechariah', 'Ezra and Nehemiah', 'Joel and Amos', 'Nahum and Obadiah'], 'EZR.5.1', 'haggai'],
+    ],
+  },
+  poetry: {
+    advanced: [
+      ['Which psalm prays, "Create in me a clean heart, O God"?', ['Psalm 51', 'Psalm 32', 'Psalm 23', 'Psalm 90'], 'PSA.51.10', 'clean'],
+      ['Who were Job\'s three friends?', ['Eliphaz, Bildad and Zophar', 'Shadrach, Meshach and Abednego', 'Elihu, Baruch and Ezra', 'Hananiah, Mishael and Azariah'], 'JOB.2.11', 'zophar'],
+      ['Which psalm begins, "My God, my God, why have You forsaken me?"', ['Psalm 22', 'Psalm 23', 'Psalm 51', 'Psalm 110'], 'PSA.22.1', 'forsaken'],
+      ['How does Proverbs 31 value a wife of noble character?', ['Far more precious than rubies', 'Worth her weight in gold', 'Better than a great field', 'Like a crown of silver'], 'PRO.31.10', 'rubies'],
+      ['What does the Teacher in Ecclesiastes call everything under the sun?', ['Futile', 'Good', 'Holy', 'Eternal'], 'ECC.1.2', 'futil'],
+      ['From where did the LORD finally answer Job?', ['Out of the whirlwind', 'In a dream', 'Through a prophet', 'From a burning bush'], 'JOB.38.1', 'whirlwind'],
+    ],
+    scholar: [
+      ['Whose sayings make up Proverbs 30?', ['Agur', 'Lemuel', 'Asaph', 'Heman'], 'PRO.30.1', 'agur'],
+      ['Which king\'s mother taught him the sayings of Proverbs 31?', ['Lemuel', 'Agur', 'Hezekiah', 'Solomon'], 'PRO.31.1', 'lemuel'],
+      ['Which young man spoke to Job after the three friends fell silent?', ['Elihu', 'Eliphaz', 'Baruch', 'Elkanah'], 'JOB.32.2', 'elihu'],
+      ['Which sea creature does God describe to Job in chapter 41?', ['Leviathan', 'Behemoth', 'Rahab', 'The great dragon'], 'JOB.41.1', 'leviathan'],
+      ['According to Psalm 14, what does the fool say in his heart?', ['There is no God', 'I am wise', 'I am rich', 'The LORD sees me'], 'PSA.14.1', 'no god'],
+      ['How does Ecclesiastes sum up "the whole duty of man"?', ['Fear God and keep His commandments', 'Eat, drink and be merry', 'Seek wisdom above all', 'Work while it is day'], 'ECC.12.13', 'commandments'],
+    ],
+  },
+  jesus: {
+    advanced: [
+      ['Which Pharisee and ruler came to Jesus at night?', ['Nicodemus', 'Joseph of Arimathea', 'Jairus', 'Gamaliel'], 'JHN.3.1-2', 'nicodemus'],
+      ['Who was made to carry Jesus\' cross?', ['Simon of Cyrene', 'Simon Peter', 'Joseph of Arimathea', 'Barabbas'], 'MRK.15.21', 'cyrene'],
+      ['Which three disciples saw Jesus transfigured?', ['Peter, James and John', 'Peter, Andrew and Philip', 'James, John and Thomas', 'Matthew, Thomas and Judas'], 'MAT.17.1', 'james'],
+      ['Which high priest led the trial of Jesus?', ['Caiaphas', 'Eli', 'Zadok', 'Ananias'], 'MAT.26.57', 'caiaphas'],
+      ['Which village were two disciples walking to when the risen Jesus joined them?', ['Emmaus', 'Bethany', 'Nain', 'Cana'], 'LUK.24.13', 'emmaus'],
+      ['Which synagogue leader begged Jesus to heal his dying daughter?', ['Jairus', 'Zacchaeus', 'Simon', 'Nicodemus'], 'MRK.5.22-23', 'jairus'],
+    ],
+    scholar: [
+      ['Which tax collector left his booth when Jesus said "Follow Me"?', ['Matthew', 'Zacchaeus', 'Bartholomew', 'Thaddaeus'], 'MAT.9.9', 'matthew'],
+      ['What was the place called where Jesus was crucified?', ['Golgotha', 'Gethsemane', 'Gabbatha', 'Bethesda'], 'MAT.27.33', 'golgotha'],
+      ['Who took the baby Jesus in his arms in the temple and praised God?', ['Simeon', 'Zechariah', 'Joseph', 'Eli'], 'LUK.2.25-28', 'simeon'],
+      ['Which prisoner did Pilate release instead of Jesus?', ['Barabbas', 'Malchus', 'Judas', 'Simon'], 'MAT.27.26', 'barabbas'],
+      ['Whose ear did Peter cut off when Jesus was arrested?', ['Malchus', 'Caiaphas', 'Annas', 'Cleopas'], 'JHN.18.10', 'malchus'],
+      ['At which pool did Jesus heal a man who had been ill for 38 years?', ['Bethesda', 'Siloam', 'Gihon', 'Kidron'], 'JHN.5.2-5', 'bethesda'],
+    ],
+  },
+  teaching: {
+    advanced: [
+      ['In the parable of the talents, what did the servant with one talent do?', ['Hid it in the ground', 'Doubled it', 'Gave it to the poor', 'Spent it'], 'MAT.25.18', 'ground'],
+      ['What did the foolish virgins fail to bring?', ['Oil for their lamps', 'Their invitations', 'Wedding clothes', 'Water'], 'MAT.25.3', 'oil'],
+      ['A camel can go through the eye of a needle more easily than whom?', ['A rich man entering the kingdom of God', 'A Pharisee who prays', 'A sinner who repents', 'A child who believes'], 'MAT.19.24', 'rich'],
+      ['In which parable does a man leave ninety-nine to look for one?', ['The lost sheep', 'The good shepherd', 'The sower', 'The wedding banquet'], 'LUK.15.4', 'ninety-nine'],
+      ['"I am the true vine, and My Father is the…"', ['Keeper of the vineyard', 'Root', 'Branch', 'Harvest'], 'JHN.15.1', 'vineyard'],
+      ['In Jesus\' story, who prayed, "God, have mercy on me, a sinner"?', ['A tax collector', 'A Pharisee', 'A Samaritan', 'A widow'], 'LUK.18.13', 'tax collector'],
+    ],
+    scholar: [
+      ['What was the name of the beggar at the rich man\'s gate?', ['Lazarus', 'Bartimaeus', 'Simon', 'Jairus'], 'LUK.16.20', 'lazarus'],
+      ['Who kept coming to the unjust judge until he gave her justice?', ['A widow', 'A tax collector', 'A shepherd', 'A merchant'], 'LUK.18.3', 'widow'],
+      ['What were the workers hired at the last hour paid?', ['A denarius, the same as the first', 'Nothing', 'Half a day\'s wage', 'Double'], 'MAT.20.9-10', 'denarius'],
+      ['What did Jesus tell Nicodemus a person must be to see the kingdom of God?', ['Born again', 'Baptized by John', 'Circumcised', 'A teacher of Israel'], 'JHN.3.3', 'born again'],
+      ['What does the King say about serving "the least of these"?', ['You did it for Me', 'It was not needed', 'You will be repaid twice', 'You did it for yourselves'], 'MAT.25.40', 'for me'],
+      ['Why was one guest thrown out of the wedding banquet?', ['He was not dressed in wedding clothes', 'He came late', 'He brought no gift', 'He sat in the best seat'], 'MAT.22.11-13', 'wedding clothes'],
+    ],
+  },
+  church: {
+    advanced: [
+      ['Which couple lied about the price of their land?', ['Ananias and Sapphira', 'Aquila and Priscilla', 'Philemon and Apphia', 'Felix and Drusilla'], 'ACT.5.1-2', 'sapphira'],
+      ['Whom did Philip meet on the desert road, reading Isaiah?', ['An Ethiopian official', 'A Roman soldier', 'A Greek philosopher', 'A tax collector'], 'ACT.8.27-28', 'ethiopian'],
+      ['Which young man fell from a window during Paul\'s long sermon?', ['Eutychus', 'Timothy', 'Onesimus', 'Tychicus'], 'ACT.20.9', 'eutychus'],
+      ['Which tentmaking couple did Paul stay and work with in Corinth?', ['Aquila and Priscilla', 'Ananias and Sapphira', 'Lois and Eunice', 'Andronicus and Junia'], 'ACT.18.2-3', 'aquila'],
+      ['Paul asked Philemon to welcome back which runaway?', ['Onesimus', 'Epaphras', 'Demas', 'Tychicus'], 'PHM.1.10', 'onesimus'],
+      ['Where did Paul preach about an altar "to an unknown god"?', ['Athens', 'Corinth', 'Ephesus', 'Rome'], 'ACT.17.22-23', 'athens'],
+    ],
+    scholar: [
+      ['On which island was Paul shipwrecked?', ['Malta', 'Crete', 'Cyprus', 'Patmos'], 'ACT.28.1', 'malta'],
+      ['Who was chosen to replace Judas among the apostles?', ['Matthias', 'Barsabbas', 'Silas', 'Stephen'], 'ACT.1.26', 'matthias'],
+      ['Which seller of purple cloth believed in Philippi?', ['Lydia', 'Dorcas', 'Priscilla', 'Phoebe'], 'ACT.16.14', 'lydia'],
+      ['Which disciple in Joppa did Peter raise from the dead?', ['Tabitha', 'Lydia', 'Rhoda', 'Mary'], 'ACT.9.40', 'tabitha'],
+      ['Which servant girl ran to the door when Peter escaped from prison?', ['Rhoda', 'Damaris', 'Lydia', 'Eunice'], 'ACT.12.13', 'rhoda'],
+      ['Which letter says the love of money is a root of all kinds of evil?', ['1 Timothy', 'Romans', 'Galatians', 'Titus'], '1TI.6.10', 'money'],
+    ],
+  },
+};

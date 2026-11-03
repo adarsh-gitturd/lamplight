@@ -1,6 +1,6 @@
 // Serves site/ on localhost with the document skeleton that publishing adds.
-// Also backs Help answers (free model keys in .env) and Contact messages
-// (saved to messages.jsonl).
+// Also backs Help answers (free model keys in .env), Contact messages
+// (saved to messages.jsonl) and the paid plans (QUIZ_TEST_KEY in .env unlocks them all here).
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'site');
 const inbox = path.join(__dirname, '..', 'messages.jsonl');
@@ -36,11 +36,20 @@ async function api(req, res) {
     const answer = await askFree(body.prompt, process.env);
     return answer ? reply(res, 200, answer) : reply(res, 503, { code: 'unavailable' });
   }
+  if (req.url === '/api/quiz') {
+    const { quizPass } = await import('../functions/_lib/pass.mjs');
+    const [status, out] = await quizPass(body, process.env);
+    return reply(res, status, out);
+  }
   reply(res, 404, { code: 'not_found' });
 }
 
-http.createServer((req, res) => {
+http.createServer(async (req, res) => {
   if (req.method === 'POST') return api(req, res);
+  if (req.url === '/api/shop') {
+    const { shopInfo } = await import('../functions/_lib/pass.mjs');
+    return reply(res, 200, shopInfo(process.env));
+  }
   const url = decodeURIComponent(req.url.split('?')[0]);
   const rel = url === '/' ? 'index.html' : url.slice(1);
   const file = path.join(root, rel);

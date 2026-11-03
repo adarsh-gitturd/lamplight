@@ -1,19 +1,21 @@
 """Inline the CSS and JS into site/index.html, the page that gets published."""
+import json
 import pathlib
 import shutil
 
 src = pathlib.Path(__file__).parent
 css = (src / 'style.css').read_text(encoding='utf-8')
-js = (src / 'content.js').read_text(encoding='utf-8') + '\n' + (src / 'topics.js').read_text(encoding='utf-8') + '\n' + (src / 'qa.js').read_text(encoding='utf-8') + '\n' + (src / 'app.js').read_text(encoding='utf-8')
+js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ('content.js', 'topics.js', 'qa.js', 'quiz.js', 'plans.js', 'shop.js', 'app.js'))
 fonts = ('https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400'
          '&family=Alegreya+Sans+SC:wght@500&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400'
          '&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Libre+Caslon+Display'
          '&family=Libre+Caslon+Text:ital,wght@0,400;1,400'
          '&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400;1,7..72,500&display=swap')
+font_links = f'''<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{fonts}">'''
 html = f'''<title>Lamplight Study Bible</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{fonts}">
+{font_links}
 <style>
 {css}
 </style>
@@ -39,3 +41,34 @@ dist.mkdir(exist_ok=True)
 (dist / 'index.html').write_text(page, encoding='utf-8')
 for name in ('art', 'data'):
     shutil.copytree(site / name, dist / name, dirs_exist_ok=True)
+
+# www/ is the copy inside the Android and iOS apps. It is dist/ with the fonts
+# bundled, so the apps look right with no connection.
+www = src.parent / 'www'
+faces = []
+packages = src.parent / 'node_modules' / '@fontsource'
+for package, family, weights in (
+    ('alegreya-sans', 'Alegreya Sans', ('400', '500', '700', '400-italic')),
+    ('alegreya-sans-sc', 'Alegreya Sans SC', ('500',)),
+    ('atkinson-hyperlegible', 'Atkinson Hyperlegible', ('400', '700', '400-italic')),
+    ('eb-garamond', 'EB Garamond', ('400', '500', '400-italic', '500-italic')),
+    ('libre-caslon-display', 'Libre Caslon Display', ('400',)),
+    ('libre-caslon-text', 'Libre Caslon Text', ('400', '400-italic')),
+    ('literata', 'Literata', ('400', '500', '400-italic', '500-italic')),
+):
+    unicode = json.loads((packages / package / 'unicode.json').read_text())
+    for subset in ('latin', 'latin-ext', 'greek'):
+        for w in weights:
+            weight, _, italic = w.partition('-')
+            style = italic or 'normal'
+            name = f'{package}-{subset}-{weight}-{style}.woff2'
+            if subset not in unicode or not (packages / package / 'files' / name).exists():
+                continue
+            (www / 'fonts').mkdir(parents=True, exist_ok=True)
+            shutil.copy(packages / package / 'files' / name, www / 'fonts' / name)
+            faces.append(f"@font-face{{font-family:'{family}';font-style:{style};font-weight:{weight};font-display:swap;"
+                         f"src:url({name}) format('woff2');unicode-range:{unicode[subset]}}}")
+(www / 'fonts' / 'fonts.css').write_text('\n'.join(faces) + '\n', encoding='utf-8')
+(www / 'index.html').write_text(page.replace(font_links, '<link rel="stylesheet" href="fonts/fonts.css">'), encoding='utf-8')
+for name in ('art', 'data'):
+    shutil.copytree(site / name, www / name, dirs_exist_ok=True)

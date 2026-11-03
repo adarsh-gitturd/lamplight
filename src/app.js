@@ -51,7 +51,7 @@ const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? { .
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
 const DEF = { font: '', size: 1.16, lh: 1.72 };
 const S = load('lamp.set', { tr: 'BSB', theme: '', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
-let U = load('lamp.user', { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], at: 0 });
+let U = load('lamp.user', { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', at: 0 });
 const saveSet = () => put('lamp.set', S);
 let syncRef = null, syncTimer = 0, dbH = null, userH = null, userId = '';
 function saveUser() {
@@ -82,6 +82,14 @@ async function initSync() {
     } else if (U.at) saveUser();
   } catch { /* stays on this device */ }
 }
+
+/* inside the Android and iOS apps the page is local, so the API is the public site */
+const API = window.Capacitor?.isNativePlatform?.() ? 'https://lamplight-dto.pages.dev' : '';
+/* Android's web view has no speechSynthesis, so the apps use the device's own voice */
+const TTS = window.Capacitor?.nativePromise ? {
+  speak: o => Capacitor.nativePromise('TextToSpeech', 'speak', o),
+  stop: () => Capacitor.nativePromise('TextToSpeech', 'stop', {}).catch(() => {}),
+} : null;
 
 /* data */
 let BOOKS = [], BM = {};
@@ -219,7 +227,7 @@ function route(scroll = true, tok) {
   stopSpeak();
   $$('[data-nav]').forEach(b => {
     const n = b.dataset.nav;
-    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')));
+    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')));
   });
   // the bar settles in one step on a page change; only scrolling fades it
   const bd = document.body;
@@ -240,6 +248,10 @@ function route(scroll = true, tok) {
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
   if (tok === 'qa') return vQA();
+  if (tok === 'quiz') return vQuiz();
+  if (a === 'quiz') return vQuizPlay(b);
+  if (tok === 'host') return vHost();
+  if (tok === 'support') return vSupport();
   if (tok === 'contact') return vContact();
   if (a === 'intro') return vIntro(b);
   if (tok === 'read') { go(U.last || 'JHN.1', false); return; }
@@ -300,6 +312,7 @@ function vToday() {
     </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
+    <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
     <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${shelfHTML()}</section>
   </div>`;
   passage(ref).then(v => { const e = $('#votd'); if (e) e.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
@@ -391,7 +404,7 @@ async function vRead(tok) {
           ${[['side', '<span class="wide">Beside</span><span class="narrow">On tap</span>'], ['under', 'Beneath'], ['off', 'Off']].map(([m, l]) => `<button data-mode="${m}" class="${S.mode === m ? 'on' : ''}">${l}</button>`).join('')}
         </div>
         <button class="icon notesbtn" data-act="openstudy" aria-label="Open study notes" title="Study notes">${IC.notes}</button>
-        ${'speechSynthesis' in window ? `<button class="icon" id="listen" data-act="listen" aria-label="Listen to this chapter" title="Listen">${IC.play}</button>` : ''}
+        ${TTS || 'speechSynthesis' in window ? `<button class="icon" id="listen" data-act="listen" aria-label="Listen to this chapter" title="Listen">${IC.play}</button>` : ''}
       </div>
       ${bmk ? '<div class="ribbon" aria-hidden="true"></div>' : ''}
       <div class="banner"><img src="art/${slug}.webp" alt="${esc(ART[slug][0])} by ${esc(ART[slug][1])}" style="object-position:${ART[slug][3]}" decoding="async"></div>
@@ -510,7 +523,7 @@ function selectVerse(n) {
 let speaking = false;
 function stopSpeak() {
   if (!speaking) return;
-  speaking = false; speechSynthesis.cancel();
+  speaking = false; TTS ? TTS.stop() : speechSynthesis.cancel();
   $$('.v.speak').forEach(e => e.classList.remove('speak'));
   const l = $('#listen'); if (l) { l.innerHTML = IC.play; l.classList.remove('on'); }
 }
@@ -524,11 +537,13 @@ function listen() {
     if (!speaking) return;
     $$('.v.speak').forEach(e => e.classList.remove('speak'));
     if (i >= vs.length) return stopSpeak();
-    const u = new SpeechSynthesisUtterance(plain(vs[i]));
-    u.rate = .95;
     const e = $('#v' + vs[i][0]);
     e?.classList.add('speak'); e?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    u.onend = () => { i++; next(); };
+    const done = () => { i++; next(); };
+    if (TTS) { TTS.speak({ text: plain(vs[i]), rate: .95 }).then(done, stopSpeak); return; }
+    const u = new SpeechSynthesisUtterance(plain(vs[i]));
+    u.rate = .95;
+    u.onend = done;
     speechSynthesis.speak(u);
   };
   next();
@@ -678,7 +693,9 @@ function vGuide(id) {
   </div><aside class="aside">
     <div><h3>Put it into practice</h3><ul>${g.practice.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
     <div><h3>A prayer</h3><p class="pray">${esc(g.prayer)}</p></div>
+    <div class="reads" data-reads="${g.group}" hidden></div>
   </aside></div></div>`;
+  showReads();
   passage(g.key).then(v => { const e = $('#keyv'); if (e) e.firstChild.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
 }
 async function expand(btn) {
@@ -719,30 +736,25 @@ async function vIntro(id) {
 /* plans */
 const allCh = ids => ids.flatMap(id => BM[id].v.map((_, i) => `${id}.${i + 1}`));
 function chunks(list, days) { const o = []; for (let d = 0; d < days; d++) o.push(list.slice(Math.floor(d * list.length / days), Math.floor((d + 1) * list.length / days))); return o; }
-const PLANS = {
-  year: { art: 'sierra', name: 'The whole Bible in a year', d: 'About three chapters a day, reading Old and New Testaments side by side.' },
-  nt90: { art: 'transfig', name: 'New Testament in 90 days', d: 'Three chapters a day, from Matthew to Revelation.' },
-  gospels: { art: 'magi', name: 'The Gospels in 30 days', d: 'The life of Jesus, three chapters a day.' },
-  wisdom: { art: 'philosopher', name: 'Psalms and Proverbs in 60 days', d: 'Three chapters a day of prayer and wisdom.' },
-};
+const trackBooks = t => t.split(',').flatMap(r => { const [a, b = a] = r.split('-'); return BOOKS.slice(BOOKS.indexOf(BM[a]), BOOKS.indexOf(BM[b]) + 1).map(x => x.id); });
 const planCache = {};
 function planDays(id) {
   if (planCache[id]) return planCache[id];
-  const ot = BOOKS.filter(b => b.ot).map(b => b.id), nt = BOOKS.filter(b => !b.ot).map(b => b.id);
-  let r;
-  if (id === 'year') { const a = chunks(allCh(ot), 365), b = chunks(allCh(nt), 365); r = a.map((x, i) => [...x, ...b[i]]); }
-  if (id === 'nt90') r = chunks(allCh(nt), 90);
-  if (id === 'gospels') r = chunks(allCh(['MAT', 'MRK', 'LUK', 'JHN']), 30);
-  if (id === 'wisdom') r = chunks(allCh(['PSA', 'PRO']), 60);
-  return (planCache[id] = r);
+  const p = PLANS[id], parts = p.tracks.map(t => chunks(allCh(trackBooks(t)), p.days));
+  return (planCache[id] = parts[0].map((_, i) => parts.flatMap(x => x[i])));
 }
 function vPlans() {
-  const active = U.plan, done = active ? U.planDone[active] || {} : {};
+  const active = PLANS[U.plan] ? U.plan : null, done = active ? U.planDone[active] || {} : {};
+  const tile = ([id, p]) => {
+    const n = Object.keys(U.planDone[id] || {}).length, t = planDays(id).length, locked = p.supporter && !has('supporter') && active !== id;
+    return `<div class="tile wide plan-t">${artImg(p.art, false)}<h3>${esc(p.name)}</h3><p>${esc(p.d)}${n ? ` ${n} of ${t} days done.` : ''}</p>${locked
+      ? '<button class="btn" data-go="support">Supporter plan</button>'
+      : `<button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button>`}</div>`;
+  };
+  const extra = Object.entries(PLANS).filter(([id, p]) => p.supporter && (SELLS || has('supporter') || active === id));
   let h = `${pageHead('wanderer', 'Reading plans', 'Pick one and work through it at your own pace. A missed day stays where you left it.')}<div class="wrap pagebody">`;
-  h += `<section class="block plans">${Object.entries(PLANS).map(([id, p]) => {
-    const n = Object.keys(U.planDone[id] || {}).length, t = planDays(id).length;
-    return `<div class="tile wide plan-t">${artImg(p.art, false)}<h3>${esc(p.name)}</h3><p>${esc(p.d)}${n ? ` ${n} of ${t} days done.` : ''}</p><button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button></div>`;
-  }).join('')}</section>`;
+  h += `<section class="block plans">${Object.entries(PLANS).filter(([, p]) => !p.supporter).map(tile).join('')}</section>`;
+  if (extra.length) h += `<section class="block"><h2 class="group-h">Supporter plans</h2><p class="qz-lead">${has('supporter') ? 'Thank you for supporting Lamplight.' : 'Shorter plans through single parts of the Bible, included with the supporter plan.'}</p><div class="plans">${extra.map(tile).join('')}</div></section>`;
   if (active) {
     const days = planDays(active);
     h += `<section class="block"><div class="sect-h"><h2>${esc(PLANS[active].name)}</h2></div><div class="days">${days.map((d, i) => `<div class="day"><input type="checkbox" data-pday="${i}" ${done[i] ? 'checked' : ''} aria-label="Day ${i + 1} done"><span class="dn">Day ${i + 1}</span><button data-go="${d[0]}">${esc(rangeLabel(d))}</button></div>`).join('')}</div></section>`;
@@ -779,6 +791,8 @@ function vAbout() {
   <h2>How Help works</h2>
   <p>Help sends what you write to a free AI model, which writes the guidance and chooses the passages. If no model is available, Help puts an answer together from the topic guides instead, and says so. This app then looks up each passage in the Bible text here, so the words you read are always real Scripture, and any reference that does not exist is removed. The guidance itself is AI writing and can be wrong, so weigh it against Scripture. Your past questions stay with you and you can delete them.</p>
   <p>Have a question or a suggestion? <button class="rf" data-go="contact">Contact us</button>.</p>
+  ${SELLS || PLAY ? `<h2>Supporting Lamplight</h2>
+  <p>Reading, notes, topics, Help and the free quizzes stay free. Gifts, the Quiz Pass, the supporter plan, the church licence and printable study packs pay for the rest. ${SELLS ? 'Payments are handled by Gumroad, which sends the receipt and license key; Lamplight never sees card details. Book links on topic pages may be affiliate links.' : 'The Quiz Pass is bought through Google Play.'} <button class="rf" data-go="support">See the ways to help</button>.</p>` : ''}
   <h2>Translations</h2>
   <p>The default text is the Berean Standard Bible, a modern English translation dedicated to the public domain. You can also read the King James Version and the World English Bible, and compare all three verse by verse.</p>
   <p>The NIV and ESV are copyrighted, so their text cannot be included here. Every chapter and verse links to them on Bible Gateway.</p>
@@ -852,7 +866,7 @@ async function callAI(prompt, signal) {
   // inside a Claude viewer the page cannot reach any other service
   const sample = window.claude?.use ? await claude.use('sample') : null;
   if (sample) return { answer: await sample.json(prompt, { modelTier: 'default', cache: false, signal }), via: 'Claude' };
-  const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }), signal }).catch(e => { throw { code: e.name === 'AbortError' ? 'cancelled' : 'unavailable' }; });
+  const r = await fetch(API + '/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt }), signal }).catch(e => { throw { code: e.name === 'AbortError' ? 'cancelled' : 'unavailable' }; });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.text) throw { code: d.code || 'unavailable' };
   return { answer: parseReply(d.text), via: d.via };
@@ -1021,8 +1035,10 @@ function vQA() {
   <section class="block"><div class="sect-h"><h2>Answers from modern teachers</h2></div>
     <p class="qa-lead">The work of more recent preachers is still under copyright, so it can't be reproduced here. Their ministries publish it free on their own sites.</p>
     <div class="modern">${MODERN.map(([who, name, line, url]) => `<a class="mod" href="${url}" target="_blank" rel="noopener"><b>${esc(who)}</b><span>${esc(name)}</span><small>${esc(line)}</small></a>`).join('')}</div></section>
+  <section class="block reads" data-reads="bibles" hidden></section>
   <section class="block"><h2 class="group-h">Still have a question?</h2><p class="qa-lead">Bring your own situation to Help for an answer drawn from Scripture.</p><p style="margin-top:12px"><button class="btn solid" data-go="help">Go to Help</button></p></section>
   <section class="block"><h2 class="group-h">About these preachers</h2><div class="alpha">${used.map(k => `<p class="qa-bio"><b>${esc(PREACHERS[k].name)}</b> (${esc(PREACHERS[k].dates)}). ${esc(PREACHERS[k].note)}</p>`).join('')}</div></section></div>`;
+  showReads();
 }
 function qaFilter(by) {
   if (by !== undefined) { qaBy = by; $$('[data-qaby]').forEach(b => b.classList.toggle('on', b.dataset.qaby === by)); }
@@ -1034,6 +1050,308 @@ function qaFilter(by) {
     sec.hidden = !any;
   });
   $('#qfn').textContent = `${n} question${n === 1 ? '' : 's'}`;
+}
+
+/* paid plans. The website sells them through Gumroad, which emails a license key.
+   The store apps may only sell digital things through store billing, so the Android
+   app sells the Quiz Pass through Google Play and nothing else, and the iOS app sells nothing. */
+const SELLS = !API;
+const PLAY = !!API && window.Capacitor?.getPlatform?.() === 'android' && !!window.Capacitor?.isPluginAvailable?.('NativePurchases');
+const PLAY_ID = 'quiz_pass';
+const NP = (m, o = {}) => Capacitor.nativePromise('NativePurchases', m, o);
+const CAN_PASS = SELLS || PLAY;
+const RANK = { '': 0, pass: 1, supporter: 2, church: 3 };
+const PLAN_INFO = {
+  pass: { name: 'Quiz Pass', term: 'One payment', gets: ['Advanced and Scholar quizzes in every topic', 'New questions as they are added'] },
+  supporter: { name: 'Supporter plan', term: 'Monthly, cancel any time', gets: ['Everything in the Quiz Pass', `${SUPPORTER_TOPICS.length} supporter question packs at every level`, `${Object.values(PLANS).filter(p => p.supporter).length} more reading plans`, 'New packs as they are added'] },
+  church: { name: 'Church licence', term: 'Yearly, for one church or group', gets: ['Everything in the supporter plan', 'Host mode at every level, with every pack', 'One key for all of your leaders'] },
+};
+let PASS = null, EXTRA = null, TIER = '', SHOP = null, QZ = null, HOST = null, passLoading = null, playPrice = '';
+const has = t => RANK[TIER] >= RANK[t];
+
+function passCall(body) {
+  return fetch(API + '/api/quiz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    .then(async r => [r.status, await r.json().catch(() => ({}))]);
+}
+function unlocked(d) { PASS = d.quiz; EXTRA = d.extra || null; TIER = d.plan || 'pass'; }
+function loadPass() {
+  if (PASS || !CAN_PASS || !(U.pass || U.play)) return Promise.resolve(PASS);
+  return passLoading ||= (async () => {
+    try {
+      const [st, d] = await passCall(U.play ? { play: U.play } : { key: U.pass });
+      if (st === 200 && d.quiz) unlocked(d);
+      // refunded, or a membership that has ended
+      else if (st === 403) { U.pass = ''; U.play = ''; saveUser(); }
+    } catch { /* offline: the free quizzes still work */ }
+    passLoading = null;
+    return PASS;
+  })();
+}
+async function loadShop() {
+  if (!SHOP) try { SHOP = await fetch(API + '/api/shop').then(r => r.json()); } catch { SHOP = null; }
+  return SHOP || {};
+}
+
+/* affiliate book links, shown once BOOK_LINK is set */
+async function showReads() {
+  const link = (await loadShop()).books;
+  if (!link) return;
+  const disclose = `Book links are affiliate links: Lamplight earns a small commission if you buy, at no extra cost to you.${/amazon\./.test(link) ? ' As an Amazon Associate, Lamplight earns from qualifying purchases.' : ''}`;
+  $$('[data-reads]').forEach(box => {
+    const bibles = box.dataset.reads === 'bibles', list = bibles ? STUDY_BIBLES : READING_LIST[box.dataset.reads] || [];
+    const a = ([t, by]) => `<a class="${bibles ? 'mod' : 'read-a'}" href="${esc(link.replace('{q}', encodeURIComponent(`${t} ${by}`)))}" target="_blank" rel="noopener sponsored"><b>${esc(t)}</b><span>${esc(by)}</span></a>`;
+    box.innerHTML = bibles
+      ? `<div class="sect-h"><h2>Study Bibles and reference books</h2></div><p class="qa-lead">For going deeper than this app can: full study notes, maps and articles in print.</p><div class="modern">${list.map(a).join('')}</div><p class="src">${disclose}</p>`
+      : `<h3>Further reading</h3>${list.map(a).join('')}<p class="src">${disclose}</p>`;
+    box.hidden = false;
+  });
+}
+
+/* quizzes: Beginner and Growing are free; Advanced and Scholar are the Quiz Pass;
+   the supporter topics come with the supporter plan */
+const quizLevels = () => QUIZ_LEVELS.filter(l => CAN_PASS || !l.pass);
+const extraTopic = id => SUPPORTER_TOPICS.some(t => t.id === id);
+const levelOf = id => QUIZ_LEVELS.find(l => l.id === id);
+const topicOf = id => QUIZ_TOPICS.find(t => t.id === id) || (SELLS || EXTRA ? SUPPORTER_TOPICS.find(t => t.id === id) : null);
+const todayKey = () => new Date().toLocaleDateString('en-CA');
+function seeded(n) { return () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(list, rnd = Math.random) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const packOf = (t, l) => (extraTopic(t) ? EXTRA : levelOf(l)?.pass ? PASS : QUIZ)?.[t]?.[l] || null;
+// '' when it can be played, otherwise the plan it needs
+const lockOf = (t, l) => (extraTopic(t) && !EXTRA ? 'supporter' : levelOf(l)?.pass && !PASS ? 'pass' : '');
+const asked = qs => qs.map(([q, ans, ref]) => { const opts = shuffle(ans); return { q, opts, right: opts.indexOf(ans[0]), ref }; });
+function streak() {
+  const d = new Date(); let n = 0;
+  if (!(todayKey() in U.quiz.daily)) d.setDate(d.getDate() - 1);
+  while (d.toLocaleDateString('en-CA') in U.quiz.daily) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function vQuiz() {
+  const levels = quizLevels(), done = U.quiz.daily[todayKey()], st = streak();
+  const lockTo = need => need === 'pass' ? 'data-jumpto="qzpass"' : 'data-go="support"';
+  const levelBtn = (t, l) => {
+    const best = U.quiz.best[`${t.id}.${l.id}`], need = lockOf(t.id, l.id), n = packOf(t.id, l.id)?.length || 6;
+    return need ? `<button class="qz-lv locked" ${lockTo(need)}><b>${esc(l.name)}</b><span>${PLAN_INFO[need].name}</span></button>`
+      : `<button class="qz-lv" data-go="quiz.${t.id}.${l.id}"><b>${esc(l.name)}</b><span>${best === undefined ? `${n} questions` : `Best ${best} of ${n}`}</span></button>`;
+  };
+  const topicHTML = t => `<div class="qz-topic"><div class="qz-art">${artImg(t.art, true)}</div><div class="qz-body"><h3>${esc(t.name)}</h3><p>${esc(t.line)}</p><div class="qz-lvs">${levels.map(l => levelBtn(t, l)).join('')}</div></div></div>`;
+  view().innerHTML = `${pageHead('philosopher', 'Quizzes', 'Test what you know, topic by topic, from Beginner to Scholar. Every answer shows the verse it comes from.')}<div class="wrap pagebody">
+  <section class="block qz-daily"><div><h2 class="group-h">Today's quiz</h2><p>Five questions from across the Bible, new every day.${st ? ` You are on a ${st}-day streak.` : ''}</p></div>
+    <div class="qz-daily-go">${done === undefined ? '' : `<span class="status">Today you scored ${done} of 5</span>`}<button class="btn solid" data-go="quiz.daily">${done === undefined ? 'Start today\'s quiz' : 'Play again'}</button></div></section>
+  <section class="block"><h2 class="group-h">Mixed quizzes by level</h2><p class="qz-lead">Ten questions drawn from every topic.</p><div class="qz-levels">${levels.map(l => lockOf('', l.id)
+    ? `<button class="qz-mix locked" data-jumpto="qzpass"><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>Quiz Pass</em></button>`
+    : `<button class="qz-mix" data-go="quiz.mix.${l.id}"><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>${U.quiz.best[`mix.${l.id}`] === undefined ? 'Start' : `Best ${U.quiz.best[`mix.${l.id}`]} of 10`}</em></button>`).join('')}</div></section>
+  <section class="block"><h2 class="group-h">Quizzes by topic</h2><div class="qz-topics">${QUIZ_TOPICS.map(topicHTML).join('')}</div></section>
+  ${SELLS || EXTRA ? `<section class="block"><h2 class="group-h">Supporter packs</h2><p class="qz-lead">${EXTRA ? 'Thank you for supporting Lamplight.' : 'New topics at every level, included with the supporter plan and the church licence.'}</p><div class="qz-topics">${SUPPORTER_TOPICS.map(topicHTML).join('')}</div></section>` : ''}
+  <section class="block qz-daily qz-hostcta"><div><h2 class="group-h">Quiz night for your group</h2><p>Run a quiz for a youth group, a class or a room. Put it on a screen, play in teams and keep score as you go.</p></div><div class="qz-daily-go"><button class="btn solid" data-go="host">Host a quiz</button></div></section>
+  ${CAN_PASS ? `<section class="block qz-pass" id="qzpass">${passHTML()}</section>` : ''}</div>`;
+  if (!CAN_PASS) return;
+  if ((U.pass || U.play) && !PASS) loadPass().then(p => { if (p && current === 'quiz') vQuiz(); });
+  const fill = () => { const e = $('#qzpass'); if (e && current === 'quiz') e.innerHTML = passHTML(); };
+  if (SELLS && !SHOP && !PASS) loadShop().then(fill);
+  if (PLAY && !playPrice && !PASS) NP('getProducts', { productIdentifiers: [PLAY_ID], productType: 'inapp' }).then(r => { playPrice = r.products?.[0]?.priceString || ''; fill(); }).catch(() => {});
+}
+function keyHTML() {
+  return `<label class="kick" for="passkey">Already bought a plan? Enter the license key from your receipt</label>
+  <div class="askrow qz-key"><input id="passkey" class="field" autocomplete="off" spellcheck="false" maxlength="100" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"><button class="btn" data-act="unlockpass">Unlock</button><span class="status" id="passst" role="status"></span></div>`;
+}
+function passHTML() {
+  if (PASS) return `<h2 class="group-h">${PLAN_INFO[TIER].name}</h2><p class="qz-lead">Your ${PLAN_INFO[TIER].name.toLowerCase()} is active on this device. Thank you for helping to keep Lamplight free.</p>`;
+  const extra = QUIZ_TOPICS.length * QUIZ_LEVELS.filter(l => l.pass).length * 6;
+  const lead = `<h2 class="group-h">Quiz Pass</h2><p class="qz-lead">Unlock the Advanced and Scholar quizzes in every topic: ${extra} more questions, and new ones as they are added. It is one payment with no subscription, and it helps keep the rest of Lamplight free.</p>`;
+  if (PLAY) return `${lead}<div class="askrow"><button class="btn solid" data-act="playbuy">Get the Quiz Pass${playPrice ? ` · ${esc(playPrice)}` : ''}</button><button class="btn" data-act="playrestore">Restore a purchase</button><span class="status" id="passst" role="status"></span></div>`;
+  const p = SHOP?.pass;
+  return `${lead}<div class="askrow">${p ? `<a class="btn solid" href="${esc(p.url)}" target="_blank" rel="noopener">Get the Quiz Pass${p.price ? ` · ${esc(p.price)}` : ''}</a>` : SHOP ? '<span class="status">The Quiz Pass is not on sale yet.</span>' : ''}<button class="btn" data-go="support">Compare plans</button></div>${keyHTML()}`;
+}
+async function unlockPass() {
+  const key = $('#passkey').value.trim(), st = $('#passst');
+  if (!key) { st.textContent = 'Enter your license key first.'; return; }
+  st.textContent = 'Checking…';
+  try {
+    const [code, d] = await passCall({ key });
+    if (code === 200 && d.quiz) { unlocked(d); U.pass = key; U.play = ''; saveUser(); toast(`${PLAN_INFO[TIER].name} unlocked`); return route(false); }
+    st.textContent = code === 403 ? 'That key did not work. Check it against your receipt.' : 'The key could not be checked right now. Try again in a minute.';
+  } catch { st.textContent = 'The key could not be checked. Check your connection.'; }
+}
+async function claimPlay(token) {
+  const [code, d] = await passCall({ play: token });
+  if (code === 200 && d.quiz) { unlocked(d); U.play = token; U.pass = ''; saveUser(); toast('Quiz Pass unlocked'); route(false); return true; }
+  throw new Error(code === 403 ? 'refused' : 'unavailable');
+}
+async function playBuy(restore) {
+  const st = $('#passst');
+  st.textContent = restore ? 'Looking for your purchase…' : '';
+  try {
+    if (restore) {
+      const { purchases = [] } = await NP('getPurchases', { productType: 'inapp' });
+      const p = purchases.find(x => x.productIdentifier === PLAY_ID && x.purchaseToken);
+      if (!p) { st.textContent = 'No Quiz Pass purchase was found for this Google account.'; return; }
+      await claimPlay(p.purchaseToken);
+    } else {
+      const t = await NP('purchaseProduct', { productIdentifier: PLAY_ID, productType: 'inapp' });
+      st.textContent = 'Checking your purchase…';
+      await claimPlay(t.purchaseToken);
+    }
+  } catch (e) {
+    const s = $('#passst'); if (!s) return;
+    // the buyer closing Google's sheet is not an error worth showing
+    s.textContent = /cancel/i.test(e?.message || '') ? '' : e?.message === 'refused' ? 'Google Play did not confirm this purchase.' : 'The purchase could not be checked right now. Try Restore a purchase in a minute.';
+  }
+}
+async function vQuizPlay(id) {
+  const [t, l] = id.split('.');
+  let qs, title, sub, art;
+  if (id === 'daily') {
+    const day = todayKey(), pool = QUIZ_TOPICS.flatMap(x => QUIZ_LEVELS.filter(v => !v.pass).flatMap(v => QUIZ[x.id][v.id]));
+    qs = shuffle(pool, seeded(+day.replace(/-/g, ''))).slice(0, 5);
+    title = 'Today\'s quiz'; sub = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); art = 'philosopher';
+  } else {
+    const lv = levelOf(l);
+    const toHub = () => { try { history.replaceState(null, '', '#quiz'); } catch { /* sandboxed */ } go('quiz', false); };
+    if (!lv || (t !== 'mix' && !topicOf(t)) || (lv.pass && !CAN_PASS)) return toHub();
+    if (lockOf(t, l)) await loadPass();
+    const need = lockOf(t, l);
+    if (need) {
+      if (need === 'supporter') return go('support', false);
+      toHub(); return setTimeout(() => $('#qzpass')?.scrollIntoView({ behavior: 'smooth' }), 50);
+    }
+    if (current !== `quiz.${id}`) return;
+    qs = t === 'mix' ? shuffle(QUIZ_TOPICS.flatMap(x => packOf(x.id, l))).slice(0, 10) : shuffle(packOf(t, l));
+    title = t === 'mix' ? `Mixed ${lv.name.toLowerCase()} quiz` : topicOf(t).name; sub = `${lv.name} · ${qs.length} questions`; art = t === 'mix' ? 'philosopher' : topicOf(t).art;
+  }
+  QZ = { id, i: 0, score: 0, missed: [], qs: asked(qs) };
+  view().innerHTML = `${pageHead(art, title, esc(sub), '<button class="back" data-go="quiz">‹ All quizzes</button>').replace('class="phead"', 'class="phead slim"')}<div class="wrap pagebody"><div class="qz" id="qz"></div></div>`;
+  renderQ();
+}
+function renderQ() {
+  const box = $('#qz'), n = QZ.qs.length;
+  if (QZ.i >= n) return quizDone();
+  const x = QZ.qs[QZ.i];
+  box.innerHTML = `<div class="qz-prog"><span>Question ${QZ.i + 1} of ${n}</span><span>${QZ.score} right</span></div><div class="qz-bar"><i style="width:${QZ.i / n * 100}%"></i></div>
+  <h2 class="qz-q">${esc(x.q)}</h2><div class="qz-opts">${x.opts.map((o, k) => `<button class="qz-opt" data-qopt="${k}">${esc(o)}</button>`).join('')}</div><div class="qz-after" id="qzafter" aria-live="polite"></div>`;
+}
+async function pickAnswer(k) {
+  const x = QZ.qs[QZ.i];
+  if (x.picked !== undefined) return;
+  x.picked = k;
+  const ok = k === x.right;
+  if (ok) QZ.score++; else QZ.missed.push(x);
+  $$('.qz-opt').forEach((b, j) => { b.disabled = true; b.classList.toggle('right', j === x.right); b.classList.toggle('wrong', j === k && !ok); });
+  const after = $('#qzafter'), last = QZ.i === QZ.qs.length - 1;
+  after.innerHTML = `<p class="qz-verdict ${ok ? 'ok' : 'no'}">${ok ? 'Right.' : `Not quite. The answer is ${esc(x.opts[x.right])}.`}</p><blockquote class="qz-verse" id="qzverse">&nbsp;</blockquote><cite class="qz-cite">${esc(refLabel(x.ref))}</cite>
+  <div class="askrow"><button class="btn solid" data-act="nextq">${last ? 'See your score' : 'Next question'}</button></div>`;
+  after.querySelector('[data-act="nextq"]').focus({ preventScroll: true });
+  const v = await passage(x.ref).catch(() => []), e = $('#qzverse');
+  if (e && QZ.qs[QZ.i] === x) e.textContent = v.map(y => y.t).join(' ') || ' ';
+}
+function quizDone() {
+  const n = QZ.qs.length, s = QZ.score, key = QZ.id === 'daily' ? '' : QZ.id;
+  if (QZ.id === 'daily') { if (!(todayKey() in U.quiz.daily)) U.quiz.daily[todayKey()] = s; }
+  else U.quiz.best[key] = Math.max(s, U.quiz.best[key] ?? 0);
+  saveUser();
+  const [t, l] = QZ.id.split('.'), lv = QUIZ_LEVELS.findIndex(v => v.id === l), up = lv >= 0 && t !== 'mix' ? quizLevels()[lv + 1] : null;
+  const note = s === n ? 'A perfect score.' : s / n >= .7 ? 'Well done.' : s / n >= .4 ? 'A good start. Read the verses below and try again.' : 'Every question here is a passage worth reading.';
+  $('#qz').innerHTML = `<div class="qz-end"><p class="kick">Your score</p><p class="qz-score">${s} <span>of ${n}</span></p><p>${note}</p>
+  <div class="askrow"><button class="btn solid" data-act="qzagain">${QZ.id === 'daily' ? 'Play again' : 'Try again'}</button>${up ? (lockOf(t, up.id) ? `<button class="btn" data-go="quiz">Unlock ${esc(up.name)}</button>` : `<button class="btn" data-go="quiz.${t}.${up.id}">Next level: ${esc(up.name)}</button>`) : ''}<button class="btn" data-go="quiz">All quizzes</button></div></div>
+  ${QZ.missed.length ? `<section class="block"><h2 class="group-h">Worth another look</h2>${QZ.missed.map(x => `<div class="saved"><b>${esc(x.q)}</b><span>${esc(x.opts[x.right])}</span><em><button class="rf" data-ref="${x.ref}">${esc(refLabel(x.ref))}</button></em></div>`).join('')}</section>` : ''}`;
+  $('#qz').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+/* host mode: one screen for a room, played in teams. Every level and pack needs the church licence,
+   except the free levels, so any group can try it */
+function vHost() {
+  HOST = null;
+  const church = has('church'), opt = (v, label, ok) => `<option value="${v}" ${ok ? '' : 'disabled'}>${esc(label)}${ok ? '' : ' (church licence)'}</option>`;
+  const topics = [...QUIZ_TOPICS, ...(SELLS || church ? SUPPORTER_TOPICS : [])];
+  view().innerHTML = `${pageHead('sermon', 'Host a quiz', 'For a youth group, a class or a room full of people. Put this screen on a projector or TV, read each question out and keep score by team.', '<button class="back" data-go="quiz">‹ All quizzes</button>')}<div class="wrap pagebody"><div class="cgrid">
+  <form class="ask" id="hostform" onsubmit="return false">
+    <label class="kick" for="hteams">Teams, one per line</label><textarea id="hteams" class="mynote host-teams" maxlength="400">Team 1\nTeam 2\nTeam 3</textarea>
+    <label class="kick" for="htopic">Topic</label><select id="htopic" class="field"><option value="mix">Every topic</option>${topics.map(t => opt(t.id, t.name, !extraTopic(t.id) || church)).join('')}</select>
+    <label class="kick" for="hlevel">Level</label><select id="hlevel" class="field">${quizLevels().map(l => opt(l.id, l.name, !l.pass || church)).join('')}</select>
+    <label class="kick" for="hcount">Questions</label><select id="hcount" class="field">${[10, 15, 20].map(n => `<option>${n}</option>`).join('')}</select>
+    <div class="askrow"><button type="button" class="btn solid" data-act="hoststart">Start the quiz</button><span class="status" id="hostst" role="status"></span></div>
+  </form>
+  <aside class="aside"><div><h3>How it works</h3><ul><li>Read the question and the four answers aloud. Teams write down a letter.</li><li>Show the answer, then tap each team that got it right.</li><li>The verse appears with every answer, so the quiz doubles as a Bible study.</li><li>On a keyboard or clicker, the right arrow or space bar moves on, and the number keys mark teams.</li></ul></div>
+    ${church ? '<div><h3>Church licence</h3><p>Every level and pack is open. Thank you for using Lamplight with your church.</p></div>'
+      : SELLS ? `<div><h3>Church licence</h3><p>Beginner and Growing are free for any group. The church licence opens every level and the supporter packs, for all of your leaders.</p><p style="margin-top:8px"><button class="rf" data-go="support">See the church licence</button></p></div>` : ''}</aside></div></div>`;
+}
+function hostStart(cfg) {
+  if (!cfg) {
+    const teams = [...new Set($('#hteams').value.split('\n').map(s => s.trim()).filter(Boolean))].slice(0, 12);
+    cfg = { teams, t: $('#htopic').value, l: $('#hlevel').value, n: +$('#hcount').value };
+    if (!teams.length) { $('#hostst').textContent = 'Add at least one team.'; return; }
+  }
+  const church = has('church'), lv = levelOf(cfg.l);
+  if (!lv || (lv.pass && !church) || (extraTopic(cfg.t) && !church)) { $('#hostst').textContent = 'That needs the church licence.'; return; }
+  const pool = cfg.t === 'mix' ? [...QUIZ_TOPICS, ...(church ? SUPPORTER_TOPICS : [])].flatMap(x => packOf(x.id, cfg.l) || []) : packOf(cfg.t, cfg.l) || [];
+  const t = topicOf(cfg.t);
+  HOST = { cfg, i: 0, shown: false, got: new Set(), teams: cfg.teams.map(n => ({ n, s: 0 })), qs: asked(shuffle(pool).slice(0, cfg.n)), title: `${t ? t.name : 'Every topic'} · ${lv.name}` };
+  view().innerHTML = '<div class="host" id="host"></div>';
+  scrollTo(0, 0);
+  renderHost();
+}
+function hostBoard(final) {
+  const rows = [...HOST.teams].sort((a, b) => b.s - a.s);
+  return rows.map(t => `<li${final && t.s === rows[0].s ? ' class="top"' : ''}><span>${rows.findIndex(x => x.s === t.s) + 1}</span><b>${esc(t.n)}</b><em>${t.s}</em></li>`).join('');
+}
+function renderHost() {
+  const h = HOST, box = $('#host');
+  if (!box) return;
+  const n = h.qs.length, top = `<div class="host-top"><span>${esc(h.title)}</span><span>${h.i < n ? `Question ${h.i + 1} of ${n}` : 'Final scores'}</span><span class="host-ctl"><button class="btn" data-act="hostfull">Full screen</button><button class="btn" data-act="hostquit">End</button></span></div>`;
+  if (h.i >= n) {
+    box.innerHTML = `${top}<div class="host-end"><p class="kick">Final scores</p><ol class="host-board big">${hostBoard(true)}</ol><div class="askrow"><button class="btn solid" data-act="hostagain">Play again with new questions</button><button class="btn" data-go="host">Set up a new quiz</button></div></div>`;
+    return;
+  }
+  const x = h.qs[h.i];
+  box.innerHTML = `${top}<div class="host-main"><div class="host-q"><h2>${esc(x.q)}</h2>
+    <ol class="host-opts">${x.opts.map((o, k) => `<li class="${h.shown ? (k === x.right ? 'right' : 'dim') : ''}"><b>${'ABCD'[k]}</b><span>${esc(o)}</span></li>`).join('')}</ol>
+    ${h.shown ? `<blockquote class="qz-verse" id="hostverse">&nbsp;</blockquote><cite class="qz-cite">${esc(refLabel(x.ref))}</cite>
+      <p class="kick">Which teams got it right?</p><div class="chips host-got">${h.teams.map((t, j) => `<button class="chip ${h.got.has(j) ? 'on' : ''}" data-hostgot="${j}">${h.teams.length < 10 ? `<i>${j + 1}</i>` : ''}${esc(t.n)}</button>`).join('')}</div>
+      <div class="askrow"><button class="btn solid" data-act="hostnext">${h.i === n - 1 ? 'Final scores' : 'Next question'}</button></div>`
+    : '<div class="askrow"><button class="btn solid" data-act="hostshow">Show the answer</button></div>'}</div>
+    <aside class="host-side"><h3>Scores</h3><ol class="host-board">${hostBoard()}</ol></aside></div>`;
+  if (h.shown) passage(x.ref).then(v => { const e = $('#hostverse'); if (e && HOST?.qs[HOST.i] === x) e.textContent = v.map(y => y.t).join(' '); }).catch(() => {});
+}
+function hostGot(j) {
+  const h = HOST;
+  if (!h?.shown || !h.teams[j]) return;
+  if (h.got.has(j)) { h.got.delete(j); h.teams[j].s--; } else { h.got.add(j); h.teams[j].s++; }
+  renderHost();
+}
+function hostStep() {
+  const h = HOST;
+  if (!h || h.i >= h.qs.length) return;
+  if (!h.shown) h.shown = true;
+  else { h.i++; h.shown = false; h.got = new Set(); }
+  renderHost();
+}
+
+/* the Support page: gifts, plans and printable study packs */
+const packList = () => [
+  ...GUIDE_GROUPS.map(g => ({ id: `topics-${g.id}`, name: g.name, line: `${GUIDES.filter(x => x.group === g.id).length} topic guides with every passage printed in full, questions to think through and room to write.` })),
+  ...Object.entries(PLANS).filter(([, p]) => !p.supporter).map(([id, p]) => ({ id: `plan-${id}`, name: `${p.name}: a journal`, line: `All ${p.days} days of the plan, with a box to tick and space for notes each day.` })),
+];
+function vSupport() {
+  const head = pageHead('sower', 'Support Lamplight', 'Lamplight is free, with no ads and no tracking. These are the ways to help keep it that way.');
+  if (!SELLS) {
+    view().innerHTML = `${head}<div class="wrap pagebody">${PLAY ? `<section class="block qz-pass" id="qzpass">${passHTML()}</section>` : '<p class="qa-lead">Thank you for reading with Lamplight.</p>'}</div>`;
+    if (PLAY && (U.play && !PASS)) loadPass().then(p => { if (p && current === 'support') vSupport(); });
+    return;
+  }
+  const sh = SHOP || {}, cur = TIER;
+  const buy = (it, label) => it ? `<a class="btn solid" href="${esc(it.url)}" target="_blank" rel="noopener">${label}${it.price ? ` · ${esc(it.price)}` : ''}</a>` : SHOP ? '<span class="status">Not on sale yet.</span>' : '';
+  view().innerHTML = `${head}<div class="wrap pagebody">
+  <section class="block sp-give"><div><h2 class="group-h">Give a gift</h2><p class="qz-lead">Any amount, once or every month. Gifts pay for hosting and the time it takes to add new guides, quizzes and plans.</p></div>
+    <div class="askrow">${sh.donate ? `<a class="btn solid" href="${esc(sh.donate)}" target="_blank" rel="noopener">Give to Lamplight</a>` : SHOP ? '<span class="status">Giving is not set up yet.</span>' : ''}</div></section>
+  <section class="block"><h2 class="group-h">Plans</h2><div class="sp-plans">${Object.entries(PLAN_INFO).map(([id, p]) => `<div class="sp-plan${cur === id ? ' on' : ''}"><h3>${p.name}</h3><p class="sp-term">${p.term}</p><ul>${p.gets.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+    <div class="askrow">${cur === id ? '<span class="status">Active on this device</span>' : RANK[cur] > RANK[id] ? '<span class="status">Included in your plan</span>' : buy(sh[id], `Get the ${p.name}`)}</div></div>`).join('')}</div>
+    ${keyHTML()}</section>
+  <section class="block"><h2 class="group-h">Printable study packs</h2><p class="qz-lead">PDF workbooks and journals to print at home or for a small group, made from the topic guides and reading plans in this app. Buy once and print as many copies as your group needs.</p>
+    <div class="sp-packs">${packList().map(k => `<div class="sp-pack"><h3>${esc(k.name)}</h3><p>${esc(k.line)}</p>${sh.packs ? `<a class="btn" href="${esc(sh.packs.url.replace(/\/$/, ''))}/l/lamplight-${k.id}" target="_blank" rel="noopener">Get the PDF${sh.packs.price ? ` · ${esc(sh.packs.price)}` : ''}</a>` : ''}</div>`).join('')}</div>
+    ${SHOP && !sh.packs ? '<p class="status">The study packs are not on sale yet.</p>' : ''}</section>
+  <section class="block"><h2 class="group-h">About payments</h2><p class="qa-lead">Payments, receipts and license keys are handled by Gumroad. Lamplight never sees your card details. Your key works on any device; enter it on the Quizzes page or above. If something is wrong with a purchase, <button class="rf" data-go="contact">contact us</button>.</p></section></div>`;
+  if (!SHOP) loadShop().then(() => { if (SHOP && current === 'support') vSupport(); });
+  if ((U.pass || U.play) && !PASS) loadPass().then(p => { if (p && current === 'support') vSupport(); });
 }
 
 /* contact */
@@ -1070,7 +1388,7 @@ async function sendContact() {
       await dbH.collection('messages').doc(userId).set({ items: U.sent, at: m.at });
       saveUser();
     } else {
-      const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(m) });
+      const r = await fetch(API + '/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(m) });
       if (!r.ok) throw 0;
     }
     $('#cmsg').value = ''; st.textContent = 'Sent. Thank you.';
@@ -1089,6 +1407,17 @@ const ACT = {
   stopask() { helpCtl?.abort(); },
   sendcontact: sendContact,
   reload: () => { cache.clear(); route(false); },
+  unlockpass: unlockPass,
+  nextq() { QZ.i++; renderQ(); $('#qz').scrollIntoView({ block: 'nearest' }); },
+  qzagain: () => vQuizPlay(QZ.id),
+  playbuy: () => playBuy(false),
+  playrestore: () => playBuy(true),
+  hoststart: () => hostStart(),
+  hostagain: () => hostStart(HOST.cfg),
+  hostshow: hostStep,
+  hostnext: hostStep,
+  hostquit() { HOST.i = HOST.qs.length; renderHost(); },
+  hostfull() { document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {}); },
   openpicker: () => picker(),
   pickbooks: () => picker(),
   closeov: () => { closeOv(); },
@@ -1117,6 +1446,8 @@ document.addEventListener('click', e => {
   if ((el = c('[data-act]'))) return ACT[el.dataset.act]?.();
   if ((el = c('[data-sq]'))) { $('#sq').value = el.dataset.sq; return runSearch(el.dataset.sq); }
   if ((el = c('[data-qaby]'))) { qaFilter(el.dataset.qaby); return; }
+  if ((el = c('[data-qopt]'))) return pickAnswer(+el.dataset.qopt);
+  if ((el = c('[data-hostgot]'))) return hostGot(+el.dataset.hostgot);
   if ((el = c('[data-jumpto]'))) return $('#' + el.dataset.jumpto)?.scrollIntoView({ behavior: 'smooth' });
   if ((el = c('[data-ask]'))) { $('#hq').value = el.dataset.ask; return $('#hq').focus(); }
   if ((el = c('[data-delask]'))) { U.asks.splice(+el.dataset.delask, 1); saveUser(); return vHelp(); }
@@ -1169,6 +1500,10 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('v')) { e.preventDefault(); return selectVerse(+e.target.dataset.v); }
   if (e.key === 'Enter' && e.target.classList?.contains('rf')) return refPop(e.target);
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (HOST && current === 'host' && $('#host')) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); return hostStep(); }
+    if (/^[1-9]$/.test(e.key)) return hostGot(+e.key - 1);
+  }
   if (e.key === '/') { e.preventDefault(); searchOv(); }
   if (R && BM[current.split('.')[0]] && $('#overlay').hidden) {
     if (e.key === 'ArrowLeft') go(prevCh(R.b, R.c));
@@ -1180,14 +1515,14 @@ addEventListener('popstate', () => route());
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== current) route(); });
 function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
-  const items = [['qa', 'Questions and answers'], ['people', 'People and nations'], ['plans', 'Reading plans'], ['saved', 'Saved'], ['contents', 'Contents'], ['about', 'About'], ['contact', 'Contact']];
+  const items = [['quiz', 'Quizzes'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['qa', 'Questions and answers'], ['people', 'People and nations'], ['plans', 'Reading plans'], ['saved', 'Saved'], ['contents', 'Contents'], ['about', 'About'], ['contact', 'Contact']];
   o.innerHTML = `<div class="ov"><div class="ov-top"><div class="wrap"><strong style="flex:1;font:400 1.5rem var(--display)">More</strong><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div></div><div class="wrap" style="padding-top:12px">${items.map(([g, l]) => `<button class="leader" data-go="${g}"><span class="nm">${l}</span></button>`).join('')}</div></div>`;
 }
 
 /* boot */
 (async function () {
   setTheme();
-  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['qa', 'Q&A'], ['people', 'People'], ['plans', 'Plans'], ['saved', 'Saved']];
+  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['saved', 'Saved']];
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}</nav>
@@ -1196,7 +1531,7 @@ function moreMenu() {
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button></div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
-    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button></nav></div></footer>
+    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
     <button data-nav="today">${IC.sun}Today</button><button data-nav="read">${IC.book}Read</button><button data-nav="topics">${IC.list}Topics</button><button data-nav="help">${IC.help}Help</button><button data-nav="more">${IC.more}More</button>
   </nav>
@@ -1206,6 +1541,8 @@ function moreMenu() {
   BM = Object.fromEntries(BOOKS.map(b => [b.id, b]));
   route();
   initSync();
+  // a paid plan is checked again on every visit, so a refund or an ended membership takes effect
+  if (U.pass || U.play) loadPass().then(p => { if (p && ['quiz', 'plans', 'support'].includes(current)) route(false); });
   // ready before the first click, so menu pages open with their painting in place
   const warm = () => {
     for (const k of [themeArt(), 'thomas', 'lastsupper', 'wanderer', 'philosopher', 'emmaus', 'sermon', 'ghent', 'samaritan', 'babel']) new Image().src = `art/${k}.webp`;

@@ -3,3 +3,5 @@ messages.jsonl
 .env
 dist/
 .wrangler/
+www/
+packs/

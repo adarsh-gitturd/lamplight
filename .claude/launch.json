@@ -1,6 +1,45 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "bible", "runtimeExecutable": "node", "runtimeArgs": ["/home/adarshwilson/Coding/Bible/src/serve.js"], "port": 8791 }
+    {
+      "name": "bible",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/home/adarshwilson/Coding/Bible/src/serve.js"
+      ],
+      "port": 8791
+    },
+    {
+      "name": "bible-app",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8792",
+        "-d",
+        "/home/adarshwilson/Coding/Bible/www"
+      ],
+      "port": 8792
+    },
+    {
+      "name": "bible-shop",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=8793",
+        "SUPPORT_URL=https://example.com/give",
+        "QUIZ_PASS_URL=https://example.com/pass",
+        "QUIZ_PASS_PRICE=$2.99",
+        "SUPPORTER_URL=https://example.com/supporter",
+        "SUPPORTER_PRICE=$3 a month",
+        "CHURCH_URL=https://example.com/church",
+        "CHURCH_PRICE=$49 a year",
+        "PACKS_URL=https://example.com",
+        "PACKS_PRICE=$6",
+        "BOOK_LINK=https://www.amazon.com/s?k={q}&tag=test-20",
+        "node",
+        "/home/adarshwilson/Coding/Bible/src/serve.js"
+      ],
+      "port": 8793
+    }
   ]
 }
