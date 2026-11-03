@@ -102,8 +102,11 @@ export async function quizPass(body, env) {
 // The public links and prices for the Support page. Anything not set is left out.
 export function shopInfo(env) {
   const item = (url, price) => (env[url] ? { url: env[url], price: env[price] || '' } : null);
+  // BUYMEACOFFEE is the page's name, as in buymeacoffee.com/<name>, or its whole address
+  const coffee = (env.BUYMEACOFFEE || '').trim();
   return {
     donate: env.SUPPORT_URL || '',
+    coffee: coffee && (/^https:\/\//.test(coffee) ? coffee : `https://buymeacoffee.com/${encodeURIComponent(coffee)}`),
     pass: item('QUIZ_PASS_URL', 'QUIZ_PASS_PRICE'),
     supporter: item('SUPPORTER_URL', 'SUPPORTER_PRICE'),
     church: item('CHURCH_URL', 'CHURCH_PRICE'),

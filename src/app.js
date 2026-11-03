@@ -8,6 +8,7 @@ const IC = {
   left: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',
   right: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  cup: '<svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.6.9.6 1.6 0 2.5M12 3.5c-.6.9.6 1.6 0 2.5"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>',
   sun: '<svg viewBox="0 0 24 24"><path d="M12 3c3 3 5 6 5 9.5a5 5 0 0 1-10 0C7 9 9 6 12 3Z"/><path d="M9 21h6"/></svg>',
@@ -807,6 +808,9 @@ async function vSaved() {
 }
 function vAbout() {
   view().innerHTML = `${pageHead('ghent', 'About Lamplight', 'A study Bible for reading, understanding and living God\'s word.')}<div class="wrap"><div class="prose">
+  <h2>About me</h2>
+  <p>I'm Adarsh Wilson, and I built Lamplight on my own. I'm a postgraduate student in India, studying for an MTech in Computer Science.</p>
+  <p class="contact-me">Phone: <a href="tel:+916238480533">+91 62384 80533</a><br>Email: <a href="mailto:adarshwilsona@gmail.com">adarshwilsona@gmail.com</a></p>
   <h2>What this is</h2>
   <p>Lamplight puts the whole Bible, verse-by-verse study notes and practical guidance in one place. The name comes from Psalm 119:105: your word is a lamp to my feet.</p>
   <h2>How to use it</h2>
@@ -1473,10 +1477,17 @@ const packList = () => [
   ...GUIDE_GROUPS.map(g => ({ id: `topics-${g.id}`, name: g.name, line: `${GUIDES.filter(x => x.group === g.id).length} topic guides with every passage printed in full, questions to think through and room to write.` })),
   ...Object.entries(PLANS).filter(([, p]) => !p.supporter).map(([id, p]) => ({ id: `plan-${id}`, name: `${p.name}: a journal`, line: `All ${p.days} days of the plan, with a box to tick and space for notes each day.` })),
 ];
+// gifts need no account, so they show to everyone the website sells to
+function giftHTML() {
+  const sh = SHOP || {};
+  return `<section class="block sp-give"><div><h2 class="group-h">Give a gift</h2><p class="qz-lead">Any amount, once or every month. Gifts pay for hosting and the time it takes to add new guides, quizzes and plans.</p></div>
+    <div class="askrow">${sh.coffee ? `<a class="btn solid coffee" href="${esc(sh.coffee)}" target="_blank" rel="noopener">${IC.cup}Buy me a coffee</a>` : ''}${sh.donate ? `<a class="btn ${sh.coffee ? '' : 'solid'}" href="${esc(sh.donate)}" target="_blank" rel="noopener">Give to Lamplight</a>` : SHOP && !sh.coffee ? '<span class="status">Giving is not set up yet.</span>' : ''}</div></section>`;
+}
 function vSupport() {
   const head = pageHead('sower', 'Support Lamplight', 'Lamplight is free, with no ads and no tracking. These are the ways to help keep it that way.');
   if (accounts() && !buyer()) {
-    view().innerHTML = `${head}<div class="wrap pagebody"><section class="block acct-lock"><p class="qa-lead">${ME?.minor ? 'Plans are bought by a parent or guardian, on their own account.' : 'Plans belong to your account, so they work on every device you sign in to.'}</p>${ME ? '' : '<div class="askrow"><button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button></div>'}</section></div>`;
+    view().innerHTML = `${head}<div class="wrap pagebody">${SELLS && !ME?.minor ? giftHTML() : ''}<section class="block acct-lock"><p class="qa-lead">${ME?.minor ? 'Plans are bought by a parent or guardian, on their own account.' : 'Plans belong to your account, so they work on every device you sign in to.'}</p>${ME ? '' : '<div class="askrow"><button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button></div>'}</section></div>`;
+    if (SELLS && !SHOP) loadShop().then(() => { if (SHOP && current === 'support') vSupport(); });
     return;
   }
   if (!SELLS) {
@@ -1487,15 +1498,14 @@ function vSupport() {
   const sh = SHOP || {}, cur = TIER;
   const buy = (it, label) => it ? `<a class="btn solid" href="${esc(it.url)}" target="_blank" rel="noopener">${label}${it.price ? ` · ${esc(it.price)}` : ''}</a>` : SHOP ? '<span class="status">Not on sale yet.</span>' : '';
   view().innerHTML = `${head}<div class="wrap pagebody">
-  <section class="block sp-give"><div><h2 class="group-h">Give a gift</h2><p class="qz-lead">Any amount, once or every month. Gifts pay for hosting and the time it takes to add new guides, quizzes and plans.</p></div>
-    <div class="askrow">${sh.donate ? `<a class="btn solid" href="${esc(sh.donate)}" target="_blank" rel="noopener">Give to Lamplight</a>` : SHOP ? '<span class="status">Giving is not set up yet.</span>' : ''}</div></section>
+  ${giftHTML()}
   <section class="block"><h2 class="group-h">Plans</h2><div class="sp-plans">${Object.entries(PLAN_INFO).map(([id, p]) => `<div class="sp-plan${cur === id ? ' on' : ''}"><h3>${p.name}</h3><p class="sp-term">${p.term}</p><ul>${p.gets.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
     <div class="askrow">${cur === id ? '<span class="status">Active on your account</span>' : RANK[cur] > RANK[id] ? '<span class="status">Included in your plan</span>' : buy(sh[id], `Get the ${p.name}`)}</div></div>`).join('')}</div>
     ${keyHTML()}</section>
   <section class="block"><h2 class="group-h">Printable study packs</h2><p class="qz-lead">PDF workbooks and journals to print at home or for a small group, made from the topic guides and reading plans in this app. Buy once and print as many copies as your group needs.</p>
     <div class="sp-packs">${packList().map(k => `<div class="sp-pack"><h3>${esc(k.name)}</h3><p>${esc(k.line)}</p>${sh.packs ? `<a class="btn" href="${esc(sh.packs.url.replace(/\/$/, ''))}/l/lamplight-${k.id}" target="_blank" rel="noopener">Get the PDF${sh.packs.price ? ` · ${esc(sh.packs.price)}` : ''}</a>` : ''}</div>`).join('')}</div>
     ${SHOP && !sh.packs ? '<p class="status">The study packs are not on sale yet.</p>' : ''}</section>
-  <section class="block"><h2 class="group-h">About payments</h2><p class="qa-lead">Payments, receipts and license keys are handled by Gumroad. Lamplight never sees your card details. Your key works on any device; enter it on the Quizzes page or above. If something is wrong with a purchase, <button class="rf" data-go="contact">contact us</button>.</p></section></div>`;
+  <section class="block"><h2 class="group-h">About payments</h2><p class="qa-lead">Payments, receipts and license keys are handled by Gumroad, and gifts by ${sh.coffee ? 'Buy Me a Coffee' : 'the giving page'}. Lamplight never sees your card details. Your key works on any device; enter it on the Quizzes page or above. If something is wrong with a purchase, <button class="rf" data-go="contact">contact us</button>.</p></section></div>`;
   if (!SHOP) loadShop().then(() => { if (SHOP && current === 'support') vSupport(); });
   if (!PASS) loadPass().then(p => { if (p && current === 'support') vSupport(); });
 }
@@ -1684,7 +1694,7 @@ function moreMenu() {
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}</nav>
-    <div class="bar-end"><button class="find" data-act="search" aria-label="Search">${IC.search}<span>Search the Bible</span><kbd>/</kbd></button>
+    <div class="bar-end"><nav class="nav nav-end" aria-label="About and support"><button data-nav="about">About</button>${SELLS || PLAY ? '<button data-nav="support">Support</button>' : ''}</nav><button class="find" data-act="search" aria-label="Search">${IC.search}<span>Search the Bible</span><kbd>/</kbd></button>
     <select class="trsel" id="trsel" aria-label="Translation">${Object.keys(TR).map(t => `<option value="${t}" ${S.tr === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>

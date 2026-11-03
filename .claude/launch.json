@@ -27,6 +27,7 @@
       "runtimeArgs": [
         "PORT=8793",
         "SUPPORT_URL=https://example.com/give",
+        "BUYMEACOFFEE=lamplight",
         "QUIZ_PASS_URL=https://example.com/pass",
         "QUIZ_PASS_PRICE=$2.99",
         "SUPPORTER_URL=https://example.com/supporter",
