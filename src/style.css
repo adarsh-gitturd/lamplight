@@ -470,6 +470,17 @@ input[type=range] { accent-color: var(--rubric); width: 100%; }
 .prose { max-width: 37em; font-family: var(--read); font-size: 1.1rem; line-height: var(--lh); padding-block: 18px 80px; }
 .prose p { margin-bottom: 1em; }
 .prose h2 { font-size: 1.7rem; margin: 1.3em 0 .35em; }
+/* About me: a card with the developer's contact links */
+.me { margin: 8px 0 10px; padding: 24px 26px 26px; border-radius: 16px; border: 1.5px solid var(--gilt); background: linear-gradient(135deg, color-mix(in srgb, var(--leaf) 88%, var(--gilt)), var(--leaf)); }
+.me .kick { margin-bottom: 6px; }
+.me-hi { font: 400 1.5rem/1.3 var(--display); color: var(--ink); margin-bottom: .5em !important; }
+.me-links { display: grid; gap: 10px; margin-top: 18px; max-width: 26rem; }
+.me-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule); background: var(--paper); text-decoration: none; font-family: var(--ui); font-size: .95rem; line-height: 1.3; min-width: 0; transition: border-color .15s, transform .15s; }
+.me-link:hover { border-color: var(--gilt); transform: translateY(-1px); }
+.me-link svg { flex: none; width: 38px; height: 38px; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--gilt) 20%, transparent); color: var(--gilt); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.me-link span { display: grid; min-width: 0; overflow-wrap: break-word; }
+@media (max-width: 760px) { .me { padding: 20px 16px; } .me-link { padding: 10px 12px; } }
+.me-link small { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
 .credits { columns: 2 17.5rem; column-gap: 28px; font-family: var(--ui); font-size: 1rem; line-height: calc(var(--lh) * .84); }
 .credits li { break-inside: avoid; padding: 3px 0; }
 .saved { padding-block: 12px; border-bottom: 1px solid var(--rule); width: 100%; text-align: left; display: block; }

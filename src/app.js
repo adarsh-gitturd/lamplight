@@ -8,6 +8,9 @@ const IC = {
   left: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',
   right: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  mail: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>',
+  profile: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5v6M8 7.6v.1M11.5 16.5v-6M11.5 13.2c0-1.6 1-2.7 2.5-2.7s2.5 1 2.5 2.7v3.3"/></svg>',
   cup: '<svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.6.9.6 1.6 0 2.5M12 3.5c-.6.9.6 1.6 0 2.5"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>',
@@ -806,11 +809,17 @@ async function vSaved() {
   }));
   const sv = $('#sv'); if (sv) sv.innerHTML = rows.join('');
 }
+const ME_LINKS = [
+  ['mail', 'Email', 'adarshwilsona<wbr>@gmail.com', 'mailto:adarshwilsona@gmail.com'],
+  ['phone', 'Phone', '+91 62384 80533', 'tel:+916238480533'],
+  ['profile', 'LinkedIn', 'in/adarsh-wilson', 'https://www.linkedin.com/in/adarsh-wilson'],
+];
 function vAbout() {
   view().innerHTML = `${pageHead('ghent', 'About Lamplight', 'A study Bible for reading, understanding and living God\'s word.')}<div class="wrap"><div class="prose">
-  <h2>About me</h2>
-  <p>I'm Adarsh Wilson, and I built Lamplight on my own. I'm a postgraduate student in India, studying for an MTech in Computer Science.</p>
-  <p class="contact-me">Phone: <a href="tel:+916238480533">+91 62384 80533</a><br>Email: <a href="mailto:adarshwilsona@gmail.com">adarshwilsona@gmail.com</a></p>
+  <section class="me"><p class="kick">About me</p>
+    <p class="me-hi">Hi! I'm Adarsh Wilson, the developer behind Lamplight.</p>
+    <p>I'm based in India and am currently pursuing my master's in Computer Science. If you have any inquiries, kindly reach out to me on any of the following links.</p>
+    <div class="me-links">${ME_LINKS.map(([ic, label, text, href]) => `<a class="me-link" href="${href}"${href.startsWith('https') ? ' target="_blank" rel="noopener"' : ''}>${IC[ic]}<span><small>${label}</small>${text}</span></a>`).join('')}</div></section>
   <h2>What this is</h2>
   <p>Lamplight puts the whole Bible, verse-by-verse study notes and practical guidance in one place. The name comes from Psalm 119:105: your word is a lamp to my feet.</p>
   <h2>How to use it</h2>
@@ -1480,7 +1489,7 @@ const packList = () => [
 // gifts need no account, so they show to everyone the website sells to
 function giftHTML() {
   const sh = SHOP || {};
-  return `<section class="block sp-give"><div><h2 class="group-h">Give a gift</h2><p class="qz-lead">Any amount, once or every month. Gifts pay for hosting and the time it takes to add new guides, quizzes and plans.</p></div>
+  return `<section class="block sp-give"><div><h2 class="group-h">Keep the lamp burning</h2><p class="qz-lead">Lamplight is built and kept running by one person, and it will always be free to read. If it has helped you, a small gift, once or every month, goes straight to hosting and to the hours spent writing new guides, quizzes and plans. Thank you for being part of it.</p></div>
     <div class="askrow">${sh.coffee ? `<a class="btn solid coffee" href="${esc(sh.coffee)}" target="_blank" rel="noopener">${IC.cup}Buy me a coffee</a>` : ''}${sh.donate ? `<a class="btn ${sh.coffee ? '' : 'solid'}" href="${esc(sh.donate)}" target="_blank" rel="noopener">Give to Lamplight</a>` : SHOP && !sh.coffee ? '<span class="status">Giving is not set up yet.</span>' : ''}</div></section>`;
 }
 function vSupport() {
