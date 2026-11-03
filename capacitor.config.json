@@ -2,5 +2,13 @@
   "appId": "com.adarshwilson.lamplight",
   "appName": "Lamplight",
   "webDir": "www",
-  "backgroundColor": "#12352c"
+  "backgroundColor": "#12352c",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
 }

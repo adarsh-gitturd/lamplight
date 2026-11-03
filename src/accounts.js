@@ -300,7 +300,7 @@ const WACT = {
     try {
       if (API) {
         // the apps sign in with the phone's own Google account, then hand the token to Firebase
-        const r = await Capacitor.nativePromise('FirebaseAuthentication', 'signInWithGoogle', { skipNativeAuth: true });
+        const r = await Capacitor.nativePromise('FirebaseAuthentication', 'signInWithGoogle', {});
         await FB.signInWithCredential(FBX.auth, FB.GoogleAuthProvider.credential(r.credential?.idToken));
       } else await FB.signInWithPopup(FBX.auth, new FB.GoogleAuthProvider(), FB.browserPopupRedirectResolver);
     } catch (e) { wErr(authError(e)); }

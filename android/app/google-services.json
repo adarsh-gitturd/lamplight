@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "959600442269",
+    "project_id": "bible-test-ed96c",
+    "storage_bucket": "bible-test-ed96c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:959600442269:android:eee9f500bf235ad4528d74",
+        "android_client_info": {
+          "package_name": "com.adarshwilson.lamplight"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "959600442269-2qs7q6b2vcs3faa1p4cevnkcdi7ofhin.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.adarshwilson.lamplight",
+            "certificate_hash": "01d8f2bd812715537440ea5beebe7eb33444446b"
+          }
+        },
+        {
+          "client_id": "959600442269-cvcl3roarofr9vdpnv5g9ls5l68tp50c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqT8_e1-yTqAIiVEh9cgBxy6WGunyQtXQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "959600442269-cvcl3roarofr9vdpnv5g9ls5l68tp50c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

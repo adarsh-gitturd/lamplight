@@ -10,6 +10,7 @@ After changing anything in `src/`, run `npm run app:sync` to copy it into both a
 ## Android (works on this Linux machine)
 
 - `npm run android` builds `android/app/build/outputs/apk/debug/app-debug.apk` to install on a phone.
+- `npm run emulator` builds the latest app, starts the Android emulator if it is not running, and opens Lamplight in it.
 - `npm run android:release` builds the `.aab` for Google Play. Sign it with your own
   upload key first (Android Studio > Build > Generate Signed App Bundle).
 - The Gradle wrapper is 9.2.1 so it runs on Java 25.
@@ -66,6 +67,10 @@ To go live:
 4. **Service account** (Project settings > Service accounts > Generate new private key). In Cloudflare
    Pages > Settings > Variables and Secrets, set `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT`
    (the whole JSON), then `npm run deploy`.
-5. **Google sign-in in the apps:** add the Android and iOS apps in Firebase, put `google-services.json`
-   in `android/app/` and `GoogleService-Info.plist` in `ios/App/App/`, then
-   `npm i @capacitor-firebase/authentication` and `npx cap sync`. The button appears once the plugin is in.
+5. **Google sign-in in the apps.** Android is set up: the Android app is registered in Firebase with this
+   computer's debug key, `android/app/google-services.json` is in place, and `@capacitor-firebase/authentication`
+   signs in with the phone's Google account. Before publishing on Google Play, add Play's app signing key
+   (Play Console > Setup > App signing, SHA-1 and SHA-256) with
+   `npx firebase apps:android:sha:create <android app id> <fingerprint>`, then download `google-services.json` again
+   with `npx firebase apps:sdkconfig ANDROID <android app id> -o android/app/google-services.json`.
+   iOS still needs `GoogleService-Info.plist` in `ios/App/App/`, set up on a Mac, and Sign in with Apple alongside it.
