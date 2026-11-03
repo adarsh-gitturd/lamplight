@@ -7,6 +7,7 @@ const IC = {
   type: '<svg viewBox="0 0 24 24"><path d="M4 19 9.5 5l5.5 14M6 14h7M16 19l2.8-7 2.7 7M17 17h3.2"/></svg>',
   left: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',
   right: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
   phone: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>',
@@ -222,6 +223,7 @@ function setTheme() {
   r.style.setProperty('--k', S.size / BASE);
   r.classList.toggle('bigtext', S.size / BASE > 1.15);
   r.style.setProperty('--lh', S.lh);
+  fitNav();
   const h = $('#heroart');
   if (h && !h.getAttribute('src').endsWith(`/${themeArt()}.webp`)) { const k = themeArt(); h.outerHTML = artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"'); const c = $('#herocred'); if (c) c.innerHTML = artCredit(k); }
 }
@@ -248,6 +250,7 @@ function route(scroll = true, tok) {
     const n = b.dataset.nav;
     b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')));
   });
+  $('#navmore')?.classList.toggle('on', !!$('.bar .nav .spill.on'));
   // the bar settles in one step on a page change; only scrolling fades it
   const bd = document.body;
   bd.classList.add('routing');
@@ -1568,6 +1571,7 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Copying is blocked here. Select the text instead.'); }
 }
 const ACT = {
+  navmenu: navMenu,
   back: () => { if (depth > 0) history.back(); },
   account: () => (accounts() && !ME ? welcome('home') : go('account')),
   signin: () => welcome('signin'),
@@ -1617,6 +1621,7 @@ document.addEventListener('click', e => {
   let el;
   if (!c('#pop') && !c('.rf') && !c('.fn')) hidePop();
   if (!$('#drawer').hidden && !c('#drawer') && !c('[data-act="drawer"]')) closeDrawer();
+  if (!c('#navmore')) closeNavMenu();
   if ((el = c('[data-act]'))) return ACT[el.dataset.act]?.();
   if ((el = c('[data-sq]'))) { $('#sq').value = el.dataset.sq; return runSearch(el.dataset.sq); }
   if ((el = c('[data-qaby]'))) { qaFilter(el.dataset.qaby); return; }
@@ -1690,6 +1695,35 @@ document.addEventListener('keydown', e => {
 addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 40), { passive: true });
 addEventListener('popstate', () => { synced(); route(); });
 addEventListener('hashchange', () => { if ((location.hash.slice(1) || 'today') !== current) { synced(); route(); } });
+/* the top bar: links that do not fit move, from the end, into a More menu */
+const NAV_KEEP = 4; // Today, Read, Topics and Help always stay in the bar
+function fitNav() {
+  const n = $('.bar .nav'), more = $('#navmore');
+  if (!n || !more) return;
+  const links = [...n.querySelectorAll('[data-nav]')];
+  links.forEach(b => b.classList.remove('spill'));
+  more.hidden = true;
+  if (n.offsetParent && n.scrollWidth > n.clientWidth) {
+    more.hidden = false;
+    for (let i = links.length - 1; i >= NAV_KEEP && n.scrollWidth > n.clientWidth; i--) links[i].classList.add('spill');
+  }
+  more.classList.toggle('on', !!n.querySelector('.spill.on'));
+  closeNavMenu();
+}
+function closeNavMenu() {
+  const m = $('#navmenu');
+  if (m && !m.hidden) { m.hidden = true; $('#navmore').setAttribute('aria-expanded', 'false'); }
+}
+function navMenu() {
+  const m = $('#navmenu'), more = $('#navmore');
+  if (!m.hidden) return closeNavMenu();
+  m.innerHTML = $$('.bar .nav .spill').filter(b => !b.hidden).map(b => `<button data-nav="${b.dataset.nav}" class="${b.classList.contains('on') ? 'on' : ''}">${b.textContent}</button>`).join('');
+  const r = more.getBoundingClientRect(), bar = $('.bar').getBoundingClientRect();
+  m.style.left = Math.max(8, r.left - bar.left - 12) + 'px';
+  m.hidden = false; more.setAttribute('aria-expanded', 'true');
+}
+addEventListener('resize', () => { clearTimeout(fitNav.t); fitNav.t = setTimeout(fitNav, 80); });
+
 function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
   const items = [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in or create an account']] : []), ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['qa', 'Questions and answers'], ['people', 'People and nations'], ['plans', 'Reading plans'], ['saved', 'Saved'], ['contents', 'Contents'], ['about', 'About'], ['contact', 'Contact']];
@@ -1702,7 +1736,7 @@ function moreMenu() {
   const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['stories', 'Stories'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['saved', 'Saved']];
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
-    <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}</nav>
+    <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}<button id="navmore" data-act="navmenu" aria-haspopup="true" aria-expanded="false" hidden>More${IC.down}</button></nav><div id="navmenu" class="navmenu" hidden></div>
     <div class="bar-end"><nav class="nav nav-end" aria-label="About and support"><button data-nav="about">About</button>${SELLS || PLAY ? '<button data-nav="support">Support</button>' : ''}</nav><button class="find" data-act="search" aria-label="Search">${IC.search}<span>Search the Bible</span><kbd>/</kbd></button>
     <select class="trsel" id="trsel" aria-label="Translation">${Object.keys(TR).map(t => `<option value="${t}" ${S.tr === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
@@ -1720,6 +1754,7 @@ function moreMenu() {
   initAccounts();
   applyAge();
   route();
+  document.fonts?.ready.then(fitNav);
   // a paid plan is checked again on every visit, so a refund or an ended membership takes effect, once the account is known (initAccounts)
   // ready before the first click, so menu pages open with their painting in place
   const warm = () => {

@@ -113,6 +113,7 @@ function applyAge() {
   if (g === 'aged' && !S.agedSet) { S.agedSet = 1; Object.assign(S, AGED_READING); saveSet(); setTheme(); }
   $$('[data-nav="qa"]').forEach(b => { b.hidden = g === 'child'; });
   $$('[data-nav="stories"]').forEach(b => { b.hidden = g !== 'child'; });
+  fitNav();
   const a = $('#acctbtn');
   if (a) { a.classList.toggle('in', !!ME); a.setAttribute('aria-label', ME ? 'Your account' : 'Sign in'); a.innerHTML = ME?.name ? `<span>${esc(ME.name.trim()[0].toUpperCase())}</span>` : USER_IC; }
 }

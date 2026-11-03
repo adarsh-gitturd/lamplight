@@ -145,6 +145,13 @@ img { display: block; }
 .nav button:hover { opacity: 1; }
 .nav button.on { opacity: 1; }
 .nav button.on::after, .nav button:hover::after { transform: scaleX(1); }
+.nav .spill { display: none; }
+#navmore { display: inline-flex; align-items: center; gap: 3px; }
+#navmore[hidden] { display: none; }
+#navmore svg { width: .9em; height: .9em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.navmenu { position: absolute; top: calc(100% - 2px); z-index: 31; display: grid; min-width: 12rem; padding: 6px; border-radius: 12px; background: var(--leaf); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 16px 32px -14px rgba(0, 0, 0, .55); }
+.navmenu button { text-align: left; padding: 9px 12px; border-radius: 8px; font-family: var(--sc); font-weight: 500; letter-spacing: .04em; text-transform: lowercase; }
+.navmenu button:hover, .navmenu button.on { background: var(--wash); color: var(--rubric); }
 .bar-end { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
 .nav-end { overflow: visible; margin-right: 12px; }
 .find { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 6px 14px; color: inherit; min-width: 220px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
