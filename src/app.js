@@ -332,9 +332,9 @@ function vToday() {
     </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
     ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
+    <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${shelfHTML()}</section>
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
-    <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${shelfHTML()}</section>
   </div>`;
   passage(ref).then(v => { const e = $('#votd'); if (e) e.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
 }
