@@ -515,6 +515,12 @@ body:not(.over) .foot { display: none; }
 .ask .src { margin-top: 12px; max-width: 42em; }
 .hres { max-width: 46em; margin-block: 26px 44px; display: grid; gap: 12px; font-family: var(--ui); font-size: 1.12rem; line-height: calc(var(--lh) * .93); }
 .hres:empty { display: none; }
+.hres:focus { outline: none; }
+.hres.fresh { border-radius: 14px; animation: hres-glow 2.8s ease-out; }
+@keyframes hres-glow {
+  0%, 30% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--gilt) 14%, transparent), 0 0 0 16px color-mix(in srgb, var(--gilt) 70%, transparent), 0 0 40px 18px color-mix(in srgb, var(--gilt) 22%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent, 0 0 0 16px transparent, 0 0 40px 18px transparent; }
+}
 .hres .tiles { max-width: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hres .tile h3 { font-size: 1.2rem; }
 .hopen { font: 400 1.5rem/calc(var(--lh) * .78) var(--display); }

@@ -849,7 +849,7 @@ function vHelp() {
     <div class="chips">${STARTERS.map(t => `<button class="chip" data-ask="${esc(t)}">${esc(t.length > 44 ? t.slice(0, 42) + '…' : t)}</button>`).join('')}</div>
     ${ageGroup() === 'child' ? '<p class="src">Answers come from the Lamplight topic guides. If something is worrying you, talk to a parent, a teacher or another grown-up you trust.</p>' : `<p class="src">Answers are written by an AI model, and what you type is sent to that service. Please leave out names and private details. Every passage is shown in its real text from this Bible, so you can check it for yourself. This does not replace a pastor, a doctor or a counsellor.</p>`}
   </div>
-  <div id="hres" class="hres"></div>
+  <div id="hres" class="hres" tabindex="-1"></div>
   ${U.asks.length ? `<section class="block"><h2 class="group-h">Your past questions</h2>${U.asks.map((a, i) => `<div class="pastq"><button data-showask="${i}">${esc(a.q.slice(0, 110))}${a.q.length > 110 ? '…' : ''}</button><button class="rf" data-delask="${i}">Delete</button></div>`).join('')}</section>` : ''}
   </div>`;
 }
@@ -973,6 +973,12 @@ function localMatch(q) {
     return [score, g];
   }).filter(x => x[0] >= 3).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
 }
+// a new answer is brought into view and glows for a moment, so the reader sees where it begins
+function revealAnswer(box) {
+  box.classList.remove('fresh'); void box.offsetWidth; box.classList.add('fresh');
+  box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  box.focus({ preventScroll: true });
+}
 async function renderAnswer(q, a) {
   const box = $('#hres'), crisis = a.help || CRISIS.test(q);
   const texts = await Promise.all(a.passages.map(p => passage(p.ref).catch(() => [])));
@@ -984,6 +990,7 @@ async function renderAnswer(q, a) {
     ${a.prayer ? `<h3 class="kick">A prayer</h3><p class="pray">${esc(a.prayer)}</p>` : ''}
     ${a.topics.length ? `<h3 class="kick">Keep going</h3><div class="tiles">${a.topics.map(id => tileHTML(GUIDES.find(g => g.id === id))).join('')}</div>` : ''}
     <p class="src">${a.via === 'guides' ? 'Put together from the Lamplight topic guides, without AI.' : `Written by AI${a.via ? ` (${esc(a.via)})` : ''}. Only the passages shown were checked against this Bible, so test the guidance against Scripture.`} Talk it over with someone who knows you.</p>`;
+  revealAnswer(box);
 }
 function composeAnswer(q) {
   const found = localMatch(q), gs = found.length ? found.slice(0, 2) : [GUIDES.find(g => g.id === 'closer-to-god')];
@@ -1495,7 +1502,7 @@ document.addEventListener('click', e => {
   if ((el = c('[data-jumpto]'))) return $('#' + el.dataset.jumpto)?.scrollIntoView({ behavior: 'smooth' });
   if ((el = c('[data-ask]'))) { $('#hq').value = el.dataset.ask; return $('#hq').focus(); }
   if ((el = c('[data-delask]'))) { U.asks.splice(+el.dataset.delask, 1); saveUser(); return vHelp(); }
-  if ((el = c('[data-showask]'))) { const a = U.asks[+el.dataset.showask]; $('#hq').value = a.q; renderAnswer(a.q, a.a); return $('#hres').scrollIntoView({ behavior: 'smooth' }); }
+  if ((el = c('[data-showask]'))) { const a = U.asks[+el.dataset.showask]; $('#hq').value = a.q; return renderAnswer(a.q, a.a); }
   if ((el = c('[data-go]'))) { document.body.style.overflow = ''; return go(el.dataset.go); }
   if ((el = c('[data-pick]'))) { return picker(el.dataset.pick); }
   if ((el = c('[data-picksec]'))) { return picker(null, el.dataset.picksec); }
