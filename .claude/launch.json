@@ -40,6 +40,17 @@
         "/home/adarshwilson/Coding/Bible/src/serve.js"
       ],
       "port": 8793
+    },
+    {
+      "name": "bible-accounts",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=8795",
+        "QUIZ_TEST_KEY=TEST-KEY-LOCAL",
+        "node",
+        "/home/adarshwilson/Coding/Bible/src/serve.js"
+      ],
+      "port": 8795
     }
   ]
 }

@@ -2,10 +2,11 @@
 import json
 import pathlib
 import shutil
+import subprocess
 
 src = pathlib.Path(__file__).parent
 css = (src / 'style.css').read_text(encoding='utf-8')
-js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ('content.js', 'topics.js', 'qa.js', 'quiz.js', 'plans.js', 'shop.js', 'app.js'))
+js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ('content.js', 'topics.js', 'qa.js', 'quiz.js', 'plans.js', 'shop.js', 'stories.js', 'ages.js', 'accounts.js', 'app.js'))
 fonts = ('https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400'
          '&family=Alegreya+Sans+SC:wght@500&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400'
          '&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Libre+Caslon+Display'
@@ -19,11 +20,15 @@ html = f'''<title>Lamplight Study Bible</title>
 <style>
 {css}
 </style>
+<script src="vendor/firebase.js"></script>
 <script>
 {js}
 </script>
 '''
 site = src.parent / 'site'
+# accounts use Firebase, bundled once into vendor/firebase.js as window.FB
+subprocess.run(['npx', 'esbuild', 'src/firebase-entry.mjs', '--bundle', '--minify', '--format=iife', '--global-name=FB',
+                '--outfile=site/vendor/firebase.js', '--log-level=warning'], check=True, cwd=src.parent)
 (site / 'index.html').write_text(html, encoding='utf-8')
 print(len(html.encode()), 'bytes')
 
@@ -31,7 +36,7 @@ print(len(html.encode()), 'bytes')
 # the Claude viewer and src/serve.js otherwise wrap around the page.
 reset = (':root{color-scheme:light;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}'
          'body{margin:0}img{max-width:100%}[hidden]{display:none!important}')
-head, script = html.split('<script>', 1)
+head, script = html.split('<script>\n', 1)
 page = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         f'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         f'<meta name="description" content="A free study Bible with notes, topics and reading plans.">\n'
@@ -39,7 +44,7 @@ page = (f'<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
 dist = src.parent / 'dist'
 dist.mkdir(exist_ok=True)
 (dist / 'index.html').write_text(page, encoding='utf-8')
-for name in ('art', 'data'):
+for name in ('art', 'data', 'vendor'):
     shutil.copytree(site / name, dist / name, dirs_exist_ok=True)
 
 # www/ is the copy inside the Android and iOS apps. It is dist/ with the fonts
@@ -70,5 +75,5 @@ for package, family, weights in (
                          f"src:url({name}) format('woff2');unicode-range:{unicode[subset]}}}")
 (www / 'fonts' / 'fonts.css').write_text('\n'.join(faces) + '\n', encoding='utf-8')
 (www / 'index.html').write_text(page.replace(font_links, '<link rel="stylesheet" href="fonts/fonts.css">'), encoding='utf-8')
-for name in ('art', 'data'):
+for name in ('art', 'data', 'vendor'):
     shutil.copytree(site / name, www / name, dirs_exist_ok=True)

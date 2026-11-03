@@ -5,11 +5,11 @@ const PACKAGE = 'com.adarshwilson.lamplight';
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const enc = s => b64url(new TextEncoder().encode(s));
 
-// A signed service-account token, exchanged for a one-hour Google access token.
-async function accessToken(sa) {
+// A signed service-account token, exchanged for a one-hour Google access token for one API.
+export async function accessToken(sa, scope = 'https://www.googleapis.com/auth/androidpublisher') {
   const now = Math.floor(Date.now() / 1000);
   const unsigned = enc(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + enc(JSON.stringify({
-    iss: sa.client_email, scope: 'https://www.googleapis.com/auth/androidpublisher',
+    iss: sa.client_email, scope,
     aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
   }));
   const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0));

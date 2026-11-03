@@ -765,7 +765,122 @@ a.mod span { color: var(--soft); }
   .qz-opt { padding: 12px 14px; }
 }
 
+/* welcome, sign in and sign up: one card over slowly drifting paintings, in its own night palette */
+.welcome { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); overflow-y: auto; color: #f4ecd8; background: #070b16; --wg: #e6b95f; }
+body.welcoming { overflow: hidden; }
+.wl-bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+.wl-art { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity 2.4s ease; animation: wl-drift 26s ease-in-out infinite alternate; filter: saturate(1.08); }
+.wl-art.on { opacity: 1; }
+@keyframes wl-drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.09) translate(-1.5%, -1%); } }
+.wl-glow { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 70% 55% at 50% 42%, rgba(230, 185, 95, .16), transparent 70%), linear-gradient(180deg, rgba(5, 8, 18, .55) 0%, rgba(5, 8, 18, .78) 60%, rgba(5, 8, 18, .94) 100%); }
+.wl-card { width: min(27rem, 100%); margin: auto 0; flex: none; position: relative; border-radius: 26px; padding: 34px 30px 28px; isolation: isolate;
+  background: linear-gradient(160deg, rgba(22, 30, 52, .72), rgba(8, 12, 24, .82)); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.wl-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; z-index: -1; pointer-events: none;
+  background: linear-gradient(150deg, rgba(240, 212, 138, .75), rgba(240, 212, 138, .08) 40%, rgba(240, 212, 138, .05) 60%, rgba(240, 212, 138, .55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.wl-in { display: grid; gap: 14px; text-align: center; position: relative; }
+.wl-enter { animation: wl-in .55s cubic-bezier(.2, .8, .2, 1); }
+@keyframes wl-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.wl-brand { display: grid; justify-items: center; gap: 10px; margin-bottom: 2px; }
+.wl-lamp { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; color: #f4ecd8; position: relative;
+  background: radial-gradient(circle at 50% 38%, rgba(230, 185, 95, .34), rgba(230, 185, 95, .04) 66%); box-shadow: 0 0 0 1px rgba(240, 212, 138, .38), 0 0 46px rgba(230, 185, 95, .35); }
+.wl-lamp svg { width: 40px; height: 40px; }
+.wl-lamp svg path:first-child { transform-origin: 12px 8px; animation: wl-flame 3.2s ease-in-out infinite; filter: drop-shadow(0 0 5px rgba(255, 200, 90, .9)); }
+@keyframes wl-flame { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.08, .95) rotate(-3deg); } 60% { transform: scale(.95, 1.07) rotate(2deg); } }
+.wl-brand h1 { font: 400 clamp(2.6rem, 9vw, 3.3rem)/1 var(--display); letter-spacing: .01em;
+  background: linear-gradient(100deg, #b98a35 0%, #f6dc98 30%, #fff4d4 46%, #e6b95f 64%, #b98a35 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: wl-sheen 9s linear infinite; }
+@keyframes wl-sheen { to { background-position: -200% 0; } }
+.wl-verse { font: italic 400 1.14rem/1.5 var(--read); color: #e9e1cd; text-wrap: balance; }
+.wl-verse cite { display: block; font: 500 .86rem var(--sc); letter-spacing: .1em; text-transform: lowercase; color: var(--wg); margin-top: 6px; font-style: normal; }
+.wl-h { font: 400 1.9rem/1.1 var(--display); color: #fbf3df; margin-top: 4px; }
+.wl-sub { color: #cfc6b2; line-height: 1.5; text-wrap: pretty; }
+.wl-sub b { color: #f6dc98; font-weight: 500; overflow-wrap: anywhere; }
+.wl-note { color: #f6dc98; background: rgba(230, 185, 95, .1); border: 1px solid rgba(230, 185, 95, .28); border-radius: 12px; padding: 10px 12px; }
+.wl-acts { display: grid; gap: 10px; margin-top: 6px; }
+.wl-btn { min-height: 50px; border-radius: 999px; font: 500 1.08rem var(--ui); color: #2a1c05; border: 0;
+  background: linear-gradient(105deg, #b98a35, #f0d48a 45%, #e6b95f 70%, #c79a46); box-shadow: 0 12px 26px -12px rgba(230, 185, 95, .75), inset 0 1px 0 rgba(255, 255, 255, .5); transition: transform .2s ease, filter .2s ease; }
+.wl-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.wl-btn:disabled { opacity: .65; transform: none; }
+.wl-btn.ghost { background: rgba(255, 255, 255, .06); color: #f4ecd8; box-shadow: inset 0 0 0 1px rgba(240, 212, 138, .4); }
+.wl-btn.ghost:hover { background: rgba(255, 255, 255, .1); }
+.wl-g { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.wl-g svg { width: 20px; height: 20px; }
+.wl-link { color: #f0d48a; font: 500 1.02rem var(--ui); padding: 8px; text-decoration: underline; text-decoration-color: rgba(240, 212, 138, .35); text-underline-offset: 4px; }
+.wl-link.sm { font-size: .94rem; justify-self: end; padding: 0 2px; }
+.wl-link.in { padding: 0; font-size: inherit; }
+.wl-small { font-size: .9rem; color: #a9a291; line-height: 1.5; }
+.wl-small.left { text-align: left; }
+.wl-form { display: grid; gap: 12px; text-align: left; }
+.wl-f { display: grid; gap: 5px; }
+.wl-f span { font: 500 .86rem var(--sc); letter-spacing: .08em; text-transform: lowercase; color: #cdbf9c; }
+.wl-f input { min-height: 48px; border-radius: 12px; padding: 10px 14px; font: 1.04rem var(--ui); color: #fbf3df; color-scheme: dark;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(240, 212, 138, .22); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.wl-f input:focus { outline: none; border-color: #e6b95f; background: rgba(255, 255, 255, .08); box-shadow: 0 0 0 4px rgba(230, 185, 95, .16); }
+.wl-err { color: #ffb4a3; min-height: 0; font-size: .95rem; }
+.wl-err:empty { display: none; }
+.wl-or { display: flex; align-items: center; gap: 12px; color: #8f8877; font-size: .9rem; }
+.wl-or::before, .wl-or::after { content: ""; flex: 1; height: 1px; background: rgba(240, 212, 138, .2); }
+.wl-back, .wl-x { position: absolute; top: -20px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: #e9e1cd; background: rgba(255, 255, 255, .06); }
+.wl-back { left: -16px; } .wl-x { right: -16px; }
+.wl-back ~ .wl-h, .wl-x + .wl-h { margin-top: 34px; }
+.wl-back svg, .wl-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wl-ages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.wl-age { position: relative; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; text-align: left; color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(240, 212, 138, .3); transition: transform .25s ease, box-shadow .25s ease; }
+.wl-age img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s ease; }
+.wl-age::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0, 0, 0, .85), rgba(0, 0, 0, .05) 65%); }
+.wl-age b { font: 400 1.3rem/1.1 var(--display); }
+.wl-age span { font: 500 .82rem var(--sc); letter-spacing: .08em; text-transform: lowercase; color: #f0d48a; }
+.wl-age:hover, .wl-age.on { transform: translateY(-3px); box-shadow: inset 0 0 0 2px #e6b95f, 0 16px 30px -14px rgba(0, 0, 0, .8); }
+.wl-age:hover img { transform: scale(1.06); }
+@media (max-width: 520px) {
+  .welcome { padding-inline: 10px; }
+  .wl-card { margin: auto 0 0; }
+  .wl-card { padding: 30px 20px 22px; border-radius: 24px; }
+  .wl-back { left: -6px; } .wl-x { right: -6px; }
+}
+
+/* the account page, the locked pages and the header button */
+.icon.acct.in span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--foil); color: #2a1c05; font: 600 .9rem var(--ui); }
+.acct-lock .qa-lead { max-width: 38em; }
+.acct-rows { display: grid; gap: 14px; max-width: 44rem; }
+.acct-row { border: 1px solid var(--rule); border-radius: 16px; padding: 16px 18px; display: grid; gap: 4px; justify-items: start; }
+.acct-row .kick { margin: 0; }
+.acct-row b { font: 400 1.32rem/1.2 var(--display); overflow-wrap: anywhere; }
+.acct-row p { color: var(--soft); }
+.acct-row .btn { margin-top: 8px; }
+.acct-danger .qz-lead { max-width: 38em; }
+.btn.danger { border-color: var(--red); color: var(--red); }
+.acct-ages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 52rem; }
+.acct-age { position: relative; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; color: #fff; text-align: left; box-shadow: inset 0 0 0 1px var(--rule); }
+.acct-age .art { z-index: -2; }
+.acct-age::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0, 0, 0, .85), transparent 65%); }
+.acct-age b { font: 400 1.25rem var(--display); }
+.acct-age span { font: 500 .82rem var(--sc); letter-spacing: .08em; text-transform: lowercase; color: #f0d48a; }
+.acct-age.on { box-shadow: inset 0 0 0 3px var(--gilt); }
+@media (max-width: 700px) { .acct-ages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* children's stories */
+.story { max-width: 38rem; }
+.story > p { font: 400 calc(var(--fs) * 1.1)/1.7 var(--read); margin-bottom: 1.1em; }
+.story .keyv { margin: 28px 0; }
+.story-think { border-left: 3px solid var(--gilt); padding: 4px 0 4px 16px; margin-bottom: 24px; }
+.story-think p { font-size: 1.12rem; }
+.age-child .tile h3 { font-size: 1.55rem; }
+
+/* older readers: bigger targets and labels */
+.age-aged .tabs button { font-size: .95rem; }
+.age-aged .btn { padding: 10px 20px; font-size: 1.08rem; }
+.age-aged .chip, .age-aged .qz-opt { font-size: 1.1rem; }
+@media (prefers-reduced-motion: reduce) {
+  .wl-art, .wl-lamp svg path:first-child, .wl-brand h1 { animation: none; }
+  .wl-enter { animation: none; }
+}
+
 </style>
+<script src="vendor/firebase.js"></script>
 <script>
 /* Editorial content written for this app. Scripture is never stored here:
    every reference below is looked up in the reader's chosen translation. */
@@ -2499,6 +2614,668 @@ const READING_LIST = {
   beliefs: [['Mere Christianity', 'C. S. Lewis'], ['Delighting in the Trinity', 'Michael Reeves'], ['Surprised by Hope', 'N. T. Wright'], ['Bible Doctrine', 'Wayne Grudem']],
 };
 
+/* Bible stories for children. Each is retold in simple words, links to the chapter to read
+   together, and ends with a question to talk about and a four-question quiz in the same
+   form as src/quiz.js: [question, [right answer, ...wrong answers], reference, check].
+   `node src/check-quiz.mjs` confirms each check word is in the referenced BSB verses. */
+const STORIES = [
+  {
+    id: 'creation', title: 'God makes the world', ref: 'GEN.1', art: 'eden',
+    tell: [
+      'In the beginning there was nothing at all, only God. Then God spoke, and light appeared. Day by day he made the sky and the sea, the dry land and the plants, the sun, the moon and the stars.',
+      'He filled the water with fish and the sky with birds, and the land with every kind of animal. Last of all, God made people. He made them like himself, so they could know him and love him.',
+      'God looked at everything he had made, and it was very good. Then he rested.',
+    ],
+    think: 'What is your favourite thing that God made? Say thank you to him for it.',
+    verse: 'GEN.1.31',
+    quiz: [
+      ['What was the very first thing God made?', ['Light', 'Fish', 'Trees', 'People'], 'GEN.1.3', 'light'],
+      ['Whom did God make in his own image?', ['Man and woman', 'The animals', 'The stars', 'The fish'], 'GEN.1.27', 'male and female'],
+      ['What did God say about everything he had made?', ['It was very good', 'It was too small', 'It was not finished', 'It needed fixing'], 'GEN.1.31', 'very good'],
+      ['On which day did God rest?', ['The seventh day', 'The first day', 'The third day', 'The tenth day'], 'GEN.2.2', 'seventh day'],
+    ],
+  },
+  {
+    id: 'noah', title: 'Noah and the great flood', ref: 'GEN.6', art: 'rainy',
+    tell: [
+      'The world had become full of people who did wrong things. But one man, Noah, loved God and listened to him.',
+      'God told Noah to build a huge boat called an ark. Noah built it just as God said, and he took his family and two of every kind of animal inside. Then the rain came, for forty days and forty nights, and water covered the land.',
+      'God kept everyone in the ark safe. When the water went down, a dove came back with an olive leaf. God put a rainbow in the clouds, as a promise that he would never flood the whole earth again.',
+    ],
+    think: 'Noah obeyed God even when it was hard. What is one way you can obey God this week?',
+    verse: 'GEN.9.13',
+    quiz: [
+      ['What did God tell Noah to build?', ['An ark', 'A tower', 'A house', 'A wall'], 'GEN.6.14', 'ark'],
+      ['How many of every kind of animal went into the ark?', ['Two', 'Ten', 'One', 'A hundred'], 'GEN.6.19', 'two of every'],
+      ['What did the dove bring back to Noah?', ['An olive leaf', 'A fish', 'A flower', 'A stone'], 'GEN.8.11', 'olive leaf'],
+      ['What sign did God put in the clouds?', ['A rainbow', 'A star', 'A cross', 'A crown'], 'GEN.9.13', 'rainbow'],
+    ],
+  },
+  {
+    id: 'abraham', title: 'Abraham counts the stars', ref: 'GEN.15', art: 'starry',
+    tell: [
+      'Abraham (who was first called Abram) and his wife Sarah were very old, and they had no children. But God made Abraham a promise.',
+      'One night God took Abraham outside and said, “Look up at the sky and count the stars, if you can. That is how many people will come from your family.” Abraham believed God.',
+      'Years later, when Abraham was a hundred years old, Sarah had a baby boy. They called him Isaac, and they laughed with joy. God always keeps his promises.',
+    ],
+    think: 'God kept his promise to Abraham, even though it took a long time. Is there something you are waiting for?',
+    verse: 'GEN.15.6',
+    quiz: [
+      ['What did God tell Abraham to count?', ['The stars', 'The sheep', 'The trees', 'The camels'], 'GEN.15.5', 'count the stars'],
+      ['What was the name of Abraham\'s wife?', ['Sarah', 'Ruth', 'Mary', 'Esther'], 'GEN.21.1', 'Sarah'],
+      ['What did Abraham and Sarah call their son?', ['Isaac', 'Joseph', 'David', 'Samuel'], 'GEN.21.3', 'Isaac'],
+      ['How old was Abraham when baby Isaac was born?', ['A hundred', 'Twenty', 'Forty', 'Seventy'], 'GEN.21.5', 'a hundred years old'],
+    ],
+  },
+  {
+    id: 'joseph', title: 'Joseph forgives his brothers', ref: 'GEN.37', art: 'sierra',
+    tell: [
+      'Jacob had twelve sons, and he loved Joseph the most. He gave Joseph a beautiful robe. Joseph\'s brothers were jealous, so they sold him to traders, who took him far away to Egypt.',
+      'Joseph had many hard years in Egypt, but God was with him. God helped Joseph explain the king\'s dreams, and the king, called Pharaoh, put Joseph in charge of the whole land.',
+      'When a famine came, Joseph\'s brothers travelled to Egypt to buy food. Joseph could have been angry with them. Instead he forgave them and cared for his whole family. He told them, “You meant to harm me, but God meant it for good.”',
+    ],
+    think: 'Joseph forgave his brothers. Is there someone you need to forgive?',
+    verse: 'GEN.50.20',
+    quiz: [
+      ['What special present did Jacob give Joseph?', ['A robe', 'A sword', 'A horse', 'A ring'], 'GEN.37.3', 'robe'],
+      ['What did Joseph\'s jealous brothers do to him?', ['Sold him to traders', 'Made him their king', 'Gave him a farm', 'Sent him to school'], 'GEN.37.28', 'sold him'],
+      ['What did Pharaoh put Joseph in charge of?', ['All the land of Egypt', 'One small farm', 'The king\'s horses', 'A ship'], 'GEN.41.41', 'all the land of egypt'],
+      ['What did Joseph say God meant his hard times for?', ['For good', 'For nothing', 'To punish him', 'To make him rich'], 'GEN.50.20', 'for good'],
+    ],
+  },
+  {
+    id: 'red-sea', title: 'Crossing the Red Sea', ref: 'EXO.14', art: 'moses',
+    tell: [
+      'God\'s people, the Israelites, had been slaves in Egypt for a long time. God chose Moses to lead them out to freedom.',
+      'But Pharaoh changed his mind and chased after them with his army. The people were trapped between the soldiers and the sea, and they were very afraid.',
+      'Moses said, “Do not be afraid. The Lord will fight for you.” He stretched out his hand over the sea, and God pushed the water back with a strong wind. The people walked right through on dry ground, and God brought them safely to the other side.',
+    ],
+    think: 'God made a way when there seemed to be no way. When do you feel afraid? You can ask God to help you.',
+    verse: 'EXO.14.14',
+    quiz: [
+      ['Who chased the Israelites with his army?', ['Pharaoh', 'Goliath', 'Herod', 'Darius'], 'EXO.14.8', 'Pharaoh'],
+      ['What did Moses stretch out over the sea?', ['His hand', 'A net', 'A flag', 'A rope'], 'EXO.14.21', 'stretched out his hand'],
+      ['How did the people cross the sea?', ['On dry ground', 'In boats', 'By swimming', 'On a bridge'], 'EXO.14.22', 'dry ground'],
+      ['Moses said the Lord would do what for them?', ['Fight for them', 'Build them a city', 'Make them rich', 'Give them a king'], 'EXO.14.14', 'fight for you'],
+    ],
+  },
+  {
+    id: 'david', title: 'David and the giant', ref: '1SA.17', art: 'jerusalem',
+    tell: [
+      'An enemy army had a giant soldier named Goliath. Every day he shouted at God\'s people, and every soldier was too scared to fight him.',
+      'David was only a young shepherd boy, but he trusted God. He said, “God kept me safe from lions and bears when I looked after my sheep. He will keep me safe now.”',
+      'David picked five smooth stones from a stream and took his sling. He told Goliath, “The battle is the Lord\'s.” With one stone, David knocked the giant down. Everyone saw that God is stronger than anyone.',
+    ],
+    think: 'David was small, but God is big. What feels like a giant in your life?',
+    verse: '1SA.17.47',
+    quiz: [
+      ['What was the name of the giant?', ['Goliath', 'Pharaoh', 'Samson', 'Saul'], '1SA.17.4', 'Goliath'],
+      ['What animals did David look after?', ['Sheep', 'Camels', 'Horses', 'Goats'], '1SA.17.34', 'sheep'],
+      ['What did David take from the stream?', ['Five smooth stones', 'A long spear', 'A fishing net', 'A gold cup'], '1SA.17.40', 'five smooth stones'],
+      ['David said the battle belongs to whom?', ['The Lord', 'The king', 'The giant', 'The soldiers'], '1SA.17.47', 'the battle is the lord\'s'],
+    ],
+  },
+  {
+    id: 'daniel', title: 'Daniel in the lions\' den', ref: 'DAN.6', art: 'belshazzar',
+    tell: [
+      'Daniel loved God and prayed to him every day. Some men who were jealous of Daniel tricked King Darius into making a new law: for thirty days, nobody could pray to anyone except the king.',
+      'Daniel kept on praying to God, three times a day, just as he always had. So the men had him thrown into a den full of hungry lions.',
+      'The king could not sleep all night. In the morning he ran to the den, and Daniel called out, “My God sent his angel and shut the lions\' mouths!” Daniel was not hurt at all, because he trusted in God.',
+    ],
+    think: 'Daniel kept praying even when it was hard. When could you talk to God each day?',
+    verse: 'DAN.6.22',
+    quiz: [
+      ['Which king signed the new law?', ['Darius', 'Pharaoh', 'David', 'Herod'], 'DAN.6.9', 'Darius'],
+      ['How many times a day did Daniel pray?', ['Three', 'One', 'Seven', 'Ten'], 'DAN.6.10', 'three times a day'],
+      ['Where was Daniel thrown?', ['Into the lions\' den', 'Into the sea', 'Into a fire', 'Into a well'], 'DAN.6.16', 'den of lions'],
+      ['Whom did God send to shut the lions\' mouths?', ['His angel', 'A shepherd', 'The king', 'A soldier'], 'DAN.6.22', 'his angel'],
+    ],
+  },
+  {
+    id: 'jonah', title: 'Jonah and the big fish', ref: 'JON.1', art: 'jonah',
+    tell: [
+      'God asked Jonah to go to the city of Nineveh and tell the people to stop doing wrong. But Jonah did not want to go, so he got on a ship going the other way.',
+      'A huge storm came, and the sailors threw Jonah into the sea. God sent a great fish to swallow him. Jonah was inside the fish for three days and three nights, and there he prayed to God.',
+      'The fish spat Jonah out on dry land. This time Jonah went to Nineveh. The people believed God and turned away from the wrong things they were doing, and God forgave them.',
+    ],
+    think: 'God gave Jonah a second chance, and the people of Nineveh too. How does it feel to be forgiven?',
+    verse: 'JON.2.2',
+    quiz: [
+      ['Which city did God send Jonah to?', ['Nineveh', 'Bethlehem', 'Rome', 'Egypt'], 'JON.1.2', 'Nineveh'],
+      ['What swallowed Jonah?', ['A great fish', 'A lion', 'A bear', 'A whale shark'], 'JON.1.17', 'great fish'],
+      ['How long was Jonah inside the fish?', ['Three days and three nights', 'One hour', 'Forty days', 'A whole year'], 'JON.1.17', 'three days'],
+      ['What did the people of Nineveh do?', ['They believed God', 'They laughed at Jonah', 'They ran away', 'They built a wall'], 'JON.3.5', 'believed god'],
+    ],
+  },
+  {
+    id: 'jesus-born', title: 'Jesus is born', ref: 'LUK.2', art: 'magi',
+    tell: [
+      'Mary and Joseph travelled to the town of Bethlehem. The town was so full that there was no room for them in the guest room.',
+      'That night Mary\'s baby was born. She wrapped him in cloths and laid him in a manger, where the animals ate their food. His name was Jesus, God\'s own Son.',
+      'Out in the fields, shepherds were watching their sheep. Suddenly an angel appeared and said, “I bring you good news of great joy! A Saviour has been born for you.” The shepherds hurried to find baby Jesus, and they praised God for all they had seen.',
+    ],
+    think: 'The angel said Jesus is good news for everyone. Who could you tell about Jesus?',
+    verse: 'LUK.2.11',
+    quiz: [
+      ['Which town was baby Jesus born in?', ['Bethlehem', 'Nazareth', 'Jerusalem', 'Rome'], 'LUK.2.4', 'Bethlehem'],
+      ['What was the name of Jesus\' mother?', ['Mary', 'Sarah', 'Ruth', 'Martha'], 'LUK.2.5', 'Mary'],
+      ['Where did Mary lay baby Jesus?', ['In a manger', 'In a palace', 'In a boat', 'In a tent'], 'LUK.2.7', 'manger'],
+      ['Who heard the good news from an angel that night?', ['Shepherds', 'Fishermen', 'Soldiers', 'Kings'], 'LUK.2.8', 'shepherds'],
+    ],
+  },
+  {
+    id: 'storm', title: 'Jesus calms the storm', ref: 'MRK.4', art: 'storm',
+    tell: [
+      'One evening Jesus and his friends got into a boat to cross the lake. Jesus was tired, so he lay down at the back of the boat and fell asleep on a cushion.',
+      'A terrible storm blew up. The waves crashed into the boat, and it began to fill with water. His friends woke him up and cried, “Teacher, don\'t you care that we are going to drown?”',
+      'Jesus stood up and said to the wind and the waves, “Silence! Be still!” At once the wind stopped and the lake was perfectly calm. His friends were amazed and asked, “Who is this? Even the wind and the sea obey him!”',
+    ],
+    think: 'Jesus was with his friends in the storm. What can you remember when you feel scared?',
+    verse: 'MRK.4.39',
+    quiz: [
+      ['What was Jesus doing when the storm began?', ['Sleeping on a cushion', 'Fishing', 'Eating dinner', 'Swimming'], 'MRK.4.38', 'cushion'],
+      ['What did Jesus say to the wind and the waves?', ['Silence! Be still!', 'Go away!', 'Hurry up!', 'Help us!'], 'MRK.4.39', 'be still'],
+      ['What happened to the lake after Jesus spoke?', ['It was perfectly calm', 'It froze over', 'It dried up', 'It got bigger'], 'MRK.4.39', 'perfectly calm'],
+      ['What did Jesus\' friends say obeys him?', ['The wind and the sea', 'The fish', 'The soldiers', 'The birds'], 'MRK.4.41', 'obey'],
+    ],
+  },
+  {
+    id: 'loaves', title: 'Five loaves and two fish', ref: 'JHN.6', art: 'sermon',
+    tell: [
+      'A huge crowd followed Jesus up a hillside to hear him teach. It was getting late, and everyone was hungry, but there was nowhere to buy food for so many people.',
+      'A boy in the crowd had five small loaves of bread and two little fish. He gave them to Jesus. Jesus thanked God for the food and began to share it out.',
+      'Everyone ate as much as they wanted, about five thousand men, as well as women and children. Afterwards the disciples collected the leftovers, and they filled twelve baskets.',
+    ],
+    think: 'The boy gave Jesus what he had, and Jesus did something amazing with it. What could you share?',
+    verse: 'JHN.6.11',
+    quiz: [
+      ['Who gave his lunch to Jesus?', ['A boy', 'A king', 'A soldier', 'A teacher'], 'JHN.6.9', 'boy'],
+      ['How many loaves of bread did he have?', ['Five', 'Two', 'Twelve', 'One'], 'JHN.6.9', 'five barley loaves'],
+      ['How many fish did he have?', ['Two small fish', 'Five big fish', 'Ten fish', 'No fish'], 'JHN.6.9', 'two small fish'],
+      ['How many baskets of leftovers were there?', ['Twelve', 'Two', 'Seven', 'Forty'], 'JHN.6.13', 'twelve baskets'],
+    ],
+  },
+  {
+    id: 'lost-sheep', title: 'The lost sheep', ref: 'LUK.15', art: 'prodigal',
+    tell: [
+      'Jesus told a story about a shepherd who had a hundred sheep. One day he counted them and found that one was missing.',
+      'The shepherd left the others and went looking for the lost sheep until he found it. Then he joyfully put it on his shoulders and carried it home. He called his friends and said, “Celebrate with me! I have found my lost sheep!”',
+      'Jesus said that God is like that shepherd. There is great joy in heaven when one lost person comes back to God.',
+    ],
+    think: 'God never stops caring about you, even when you feel far away. How does that make you feel?',
+    verse: 'LUK.15.7',
+    quiz: [
+      ['How many sheep did the shepherd have?', ['A hundred', 'Ten', 'Twelve', 'A thousand'], 'LUK.15.4', 'hundred sheep'],
+      ['How many sheep were lost?', ['One', 'Two', 'Ten', 'All of them'], 'LUK.15.4', 'loses one'],
+      ['How did the shepherd carry the sheep home?', ['On his shoulders', 'In a cart', 'In a basket', 'On a donkey'], 'LUK.15.5', 'shoulders'],
+      ['Heaven is full of joy when a sinner does what?', ['Repents', 'Runs away', 'Gets rich', 'Falls asleep'], 'LUK.15.7', 'repents'],
+    ],
+  },
+  {
+    id: 'zacchaeus', title: 'Zacchaeus climbs a tree', ref: 'LUK.19', art: 'morning',
+    tell: [
+      'Zacchaeus was a tax collector in the town of Jericho. He was rich, but he had cheated people, and nobody liked him.',
+      'When Jesus came to town, Zacchaeus wanted to see him. But he was too short to see over the crowd, so he ran ahead and climbed up a sycamore-fig tree.',
+      'Jesus stopped under the tree and said, “Zacchaeus, hurry and come down. Today I must stay at your house.” Zacchaeus was so happy that he changed his ways. He gave half of what he owned to the poor and paid back everyone he had cheated.',
+    ],
+    think: 'Jesus chose to spend time with someone nobody liked. Who could you be kind to?',
+    verse: 'LUK.19.10',
+    quiz: [
+      ['What was Zacchaeus\' job?', ['Tax collector', 'Fisherman', 'Shepherd', 'Carpenter'], 'LUK.19.2', 'tax collector'],
+      ['Why couldn\'t Zacchaeus see Jesus?', ['He was small', 'It was dark', 'He was asleep', 'He was far away'], 'LUK.19.3', 'small in stature'],
+      ['What did Zacchaeus climb?', ['A sycamore-fig tree', 'A mountain', 'A wall', 'A ladder'], 'LUK.19.4', 'sycamore'],
+      ['How much of what he owned did Zacchaeus give to the poor?', ['Half', 'None', 'All of it', 'One coin'], 'LUK.19.8', 'half'],
+    ],
+  },
+  {
+    id: 'easter', title: 'Jesus is alive!', ref: 'LUK.24', art: 'emmaus',
+    tell: [
+      'Jesus died on a cross, and his friends laid his body in a tomb cut into the rock. They were very sad.',
+      'Early on Sunday morning, some women went to the tomb. They found that the big stone had been rolled away, and Jesus\' body was not there. Two angels in shining clothes said, “Why do you look for the living among the dead? He is not here; he has risen!”',
+      'The women ran to tell the disciples, and Peter ran to the tomb to see for himself. Later Jesus came and met his friends, and they knew it was true: Jesus is alive!',
+    ],
+    think: 'Jesus is alive today. What would you like to say to him?',
+    verse: 'LUK.24.6',
+    quiz: [
+      ['What had happened to the stone at the tomb?', ['It was rolled away', 'It was painted', 'It was bigger', 'Nothing'], 'LUK.24.2', 'stone rolled away'],
+      ['Who told the women that Jesus had risen?', ['Two angels', 'A soldier', 'A gardener', 'The king'], 'LUK.24.4', 'two men'],
+      ['What did the angels say?', ['He is not here; he has risen!', 'He has gone home', 'He is asleep', 'Come back tomorrow'], 'LUK.24.6', 'he has risen'],
+      ['Which disciple ran to the tomb?', ['Peter', 'Judas', 'Thomas', 'Matthew'], 'LUK.24.12', 'Peter'],
+    ],
+  },
+];
+
+/* Age groups. An account's group comes from its date of birth; a guest picks one on the
+   welcome screen. The whole Bible is open to everyone; what changes is what the app puts
+   forward: the topics on Today, the topics a child can open, the children's stories, and
+   larger reading for older readers. */
+const AGES = {
+  child: { name: 'Child', range: 'Under 13', art: 'eden', line: 'Bible stories, easy quizzes and topics for growing up.' },
+  teen: { name: 'Teen', range: '13 to 17', art: 'wanderer', line: 'Faith, friends, doubts and the pressures of growing up.' },
+  adult: { name: 'Adult', range: '18 to 59', art: 'sierra', line: 'The full study Bible, every topic and every quiz.' },
+  aged: { name: 'Older reader', range: '60 and over', art: 'morning', line: 'Larger, clearer reading, and comfort for later life.' },
+};
+// 18 years, in days, the same number as firestore.rules
+const ADULT_DAYS = 6575;
+const daysSince = d => Math.floor((Date.now() - new Date(d)) / 864e5);
+function groupOf(birth) {
+  const years = (Date.now() - new Date(birth)) / 31557600000;
+  return years < 13 ? 'child' : daysSince(birth) < ADULT_DAYS ? 'teen' : years < 60 ? 'adult' : 'aged';
+}
+const isMinor = birth => daysSince(birth) < ADULT_DAYS;
+
+// topics about adult life, and the two written for adults' struggles, are not offered to children
+const ADULT_TOPICS = new Set(['overcoming-lust', 'addiction', 'marriage', 'singleness', 'love-relationships', 'parenting',
+  'money', 'work', 'leadership', 'rest', 'fasting', 'spiritual-warfare']);
+const TODAY_PICKS = {
+  child: ['closer-to-jesus', 'prayer', 'friendship', 'fear', 'honesty', 'anger', 'gratitude', 'courage'],
+  teen: ['who-is-jesus', 'friendship', 'temptation', 'envy', 'anxiety', 'doubt', 'purpose', 'honouring-parents'],
+  adult: ['overcoming-lust', 'closer-to-god', 'better-faith', 'closer-to-jesus', 'ways-of-jesus', 'anxiety', 'forgiveness', 'prayer'],
+  aged: ['grief', 'illness', 'eternity', 'gratitude', 'loneliness', 'perseverance', 'prayer', 'resurrection'],
+};
+// what older readers start with; they can still change it in Themes and reading
+const AGED_READING = { size: 1.4, lh: 1.85 };
+const topicFor = (g, group) => group !== 'child' || !ADULT_TOPICS.has(g.id);
+
+/* accounts. Firebase Auth signs readers in. users/{uid} holds a reader's name, date of birth
+   and, under 18, whether a parent has confirmed the account; users/{uid}/data/state holds
+   their marks. The apps open on the welcome screen; the website opens on the Bible with a
+   Sign in button. Guests can read everything, but quizzes, paid plans and saving need an
+   account, and a child's or teen's account waits for a parent before it can save. */
+// The Firebase web app's settings, from the Firebase console under Project settings > Your apps.
+// With apiKey left empty, sign-in runs against the local emulators instead (npm run emulators).
+const FIREBASE = { apiKey: 'AIzaSyADX8FrfSNprinbhJvhQPe99Fg80cHv6Z8', authDomain: 'bible-test-ed96c.firebaseapp.com', projectId: 'bible-test-ed96c', appId: '1:959600442269:web:61418a63e5e87e80528d74' };
+const EMULATED = !FIREBASE.apiKey;
+// the consent email links back here: the website itself, or the public site from the apps
+const site = () => API || location.origin;
+const USER_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>';
+const GOOGLE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4 5.6-4Z"/></svg>';
+
+let FBX = null, ME = null, authReady = false, consenting = false;
+function fb() {
+  // the Claude viewer keeps its own sync and cannot reach Firebase
+  if (FBX || !window.FB || window.claude?.use) return FBX;
+  try {
+    const app = FB.initializeApp(EMULATED ? { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-lamplight' } : FIREBASE);
+    const auth = FB.initializeAuth(app, { persistence: [FB.indexedDBLocalPersistence, FB.browserLocalPersistence] });
+    const db = FB.initializeFirestore(app, { localCache: FB.persistentLocalCache({ tabManager: FB.persistentMultipleTabManager() }) });
+    if (EMULATED) {
+      // the Android emulator reaches this computer at 10.0.2.2
+      const host = window.Capacitor?.getPlatform?.() === 'android' ? '10.0.2.2' : 'localhost';
+      FB.connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
+      FB.connectFirestoreEmulator(db, host, 8080);
+    }
+    FBX = { auth, db };
+  } catch (e) { console.error('Accounts:', e); }
+  return FBX;
+}
+const accounts = () => !!FBX;
+const ageGroup = () => ME?.group || S.age || 'adult';
+// without accounts (the Claude viewer) everything works as before
+const canSave = () => !accounts() || (!!ME && !ME.incomplete && ME.consent !== 'pending');
+// people under 18 cannot buy; a parent buys on their own account
+const buyer = () => !accounts() || (!!ME && !ME.incomplete && !ME.minor);
+const idToken = () => FBX?.auth.currentUser?.getIdToken() || Promise.resolve('');
+const GOOGLE = () => !API || !!window.Capacitor?.isPluginAvailable?.('FirebaseAuthentication');
+
+const AUTH_ERRORS = {
+  'auth/invalid-email': 'That email address does not look right.',
+  'auth/missing-email': 'Enter your email address.',
+  'auth/missing-password': 'Enter your password.',
+  'auth/invalid-credential': 'That email and password do not match an account.',
+  'auth/wrong-password': 'That email and password do not match an account.',
+  'auth/user-not-found': 'That email and password do not match an account.',
+  'auth/email-already-in-use': 'An account already uses that email. Sign in instead.',
+  'auth/weak-password': 'Choose a password of at least 8 characters.',
+  'auth/too-many-requests': 'Too many tries. Wait a few minutes, then try again.',
+  'auth/network-request-failed': 'You seem to be offline. Check your connection and try again.',
+  'auth/invalid-action-code': 'This link has expired or was already used. Ask for a new one.',
+  'auth/expired-action-code': 'This link has expired. Ask for a new one.',
+  'auth/requires-recent-login': 'For your safety, sign in again first.',
+  'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '',
+  'permission-denied': 'That could not be saved. Check the details and try again.',
+};
+const authError = e => AUTH_ERRORS[e?.code] ?? (/cancel/i.test(e?.message || '') ? '' : 'Something went wrong. Please try again.');
+
+/* profile and marks */
+async function loadProfile(user) {
+  const base = { uid: user.uid, email: user.email || '', name: user.displayName || '' };
+  let snap;
+  try { snap = await FB.getDoc(FB.doc(FBX.db, 'users', user.uid)); } catch {
+    // offline before the profile was ever fetched here: the last one this device saw
+    const last = load('lamp.me', {});
+    return last.uid === user.uid ? last : { ...base, incomplete: true };
+  }
+  if (!snap.exists()) return { ...base, incomplete: true };
+  const d = snap.data(), birth = d.birth.toDate().toISOString().slice(0, 10);
+  const me = { ...base, name: d.name || base.name, birth, group: groupOf(birth), minor: isMinor(birth), consent: d.consent, parentEmail: d.parentEmail || '' };
+  put('lamp.me', me);
+  return me;
+}
+// a guest's marks on this device join the account the first time it signs in here
+function mergeMarks(acct, guest) {
+  const out = { ...acct };
+  for (const k of ['hl', 'bm', 'notes', 'read', 'planDone']) out[k] = { ...guest[k], ...acct[k] };
+  out.guide = { ...guest.guide };
+  for (const [g, done] of Object.entries(acct.guide || {})) out.guide[g] = { ...out.guide[g], ...done };
+  out.plan = acct.plan || guest.plan; out.last = acct.last || guest.last;
+  out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
+  return out;
+}
+async function syncState() {
+  syncRef = null;
+  if (!canSave() || !ME) return;
+  const ref = FB.doc(FBX.db, 'users', ME.uid, 'data', 'state'), mine = U.owner === ME.uid;
+  let remote = null;
+  try {
+    const snap = await FB.getDoc(ref);
+    if (snap.exists()) remote = { ...structuredClone(U_DEF), ...JSON.parse(snap.data().json) };
+  } catch {
+    // offline: keep this device's own marks, and never push someone else's over the account
+    if (!mine) return;
+  }
+  if (remote && (!mine || remote.at > U.at)) U = U.owner ? remote : mergeMarks(remote, U);
+  else if (!mine && U.owner) U = structuredClone(U_DEF);
+  U.owner = ME.uid;
+  syncRef = { set: v => FB.setDoc(ref, v) };
+  saveUser();
+}
+function signedOut() {
+  U = structuredClone(U_DEF); put('lamp.user', U);
+  try { localStorage.removeItem('lamp.me'); } catch { /* private window */ }
+  syncRef = null; PASS = null; EXTRA = null; TIER = '';
+}
+function applyAge() {
+  const g = ageGroup(), r = document.documentElement;
+  for (const k in AGES) r.classList.toggle('age-' + k, k === g);
+  // older readers start with larger, roomier text, once; they can change it afterwards
+  if (g === 'aged' && !S.agedSet) { S.agedSet = 1; Object.assign(S, AGED_READING); saveSet(); setTheme(); }
+  $$('[data-nav="qa"]').forEach(b => { b.hidden = g === 'child'; });
+  $$('[data-nav="stories"]').forEach(b => { b.hidden = g !== 'child'; });
+  const a = $('#acctbtn');
+  if (a) { a.classList.toggle('in', !!ME); a.setAttribute('aria-label', ME ? 'Your account' : 'Sign in'); a.innerHTML = ME?.name ? `<span>${esc(ME.name.trim()[0].toUpperCase())}</span>` : USER_IC; }
+}
+
+function initAccounts() {
+  if (!fb()) return initSync();
+  const q = new URLSearchParams(location.search);
+  if (q.get('consent') && FB.isSignInWithEmailLink(FBX.auth, location.href)) { consenting = true; welcome('consent'); }
+  FB.onAuthStateChanged(FBX.auth, async user => {
+    if (consenting) return;
+    const first = !authReady; authReady = true;
+    if (!user) {
+      if (ME) signedOut();
+      ME = null; applyAge();
+      // the apps open on the welcome screen until the reader signs in or chooses to be a guest
+      if (first && API && !S.welcomed) welcome('home');
+      if (!first) route(false);
+      return;
+    }
+    ME = await loadProfile(user);
+    applyAge();
+    await syncState();
+    if (ME.incomplete) welcome('profile');
+    else if (W.open && ['home', 'signin', 'signup', 'guest', 'profile'].includes(W.screen)) closeWelcome();
+    if (buyer()) loadPass().then(p => { if (p && ['quiz', 'plans', 'support', 'account'].includes(current)) route(false); });
+    route(false);
+  });
+}
+async function signOutNow() {
+  await FB.signOut(FBX.auth).catch(() => {});
+  toast('Signed out');
+  go('today');
+}
+
+/* the welcome screen: sign in, create an account, or read as a guest */
+const W = { open: false, screen: 'home', note: '', closable: true };
+const PAINTINGS = ['starry', 'morning', 'sierra'];
+function welcome(screen = 'home', note = '') {
+  const el = $('#welcome');
+  W.screen = screen; W.note = note;
+  // the first screen in the apps has no close button: the reader chooses how to come in
+  if (!W.open) W.closable = !(API && !S.welcomed && !ME) || screen === 'consent';
+  if (!W.open) {
+    el.innerHTML = `<div class="wl-bg">${PAINTINGS.map((k, i) => `<img src="art/${k}.webp" alt="" class="wl-art${i ? '' : ' on'}" decoding="async">`).join('')}</div>
+      <div class="wl-glow" aria-hidden="true"></div><div class="wl-card" role="dialog" aria-modal="true" aria-labelledby="wl-h"><div class="wl-in" id="wl-in"></div></div>`;
+    el.hidden = false; W.open = true; document.body.classList.add('welcoming');
+    clearInterval(W.t);
+    let i = 0;
+    W.t = setInterval(() => { const arts = $$('.wl-art'); arts[i]?.classList.remove('on'); i = (i + 1) % arts.length; arts[i]?.classList.add('on'); }, 9000);
+  }
+  renderWelcome();
+}
+function closeWelcome() {
+  const el = $('#welcome');
+  clearInterval(W.t); W.open = false; el.hidden = true; el.innerHTML = '';
+  document.body.classList.remove('welcoming');
+}
+const wField = (id, label, type, ac, extra = '') => `<label class="wl-f"><span>${label}</span><input id="${id}" name="${id}" type="${type}" autocomplete="${ac}" required ${extra}></label>`;
+const isoToday = () => new Date().toLocaleDateString('en-CA');
+function renderWelcome() {
+  const box = $('#wl-in'), s = W.screen;
+  const back = to => `<button type="button" class="wl-back" data-w="screen" data-to="${to}" aria-label="Back">${IC.left}</button>`;
+  const close = W.closable && s !== 'consent' ? `<button type="button" class="wl-x" data-w="close" aria-label="Close">${IC.x}</button>` : '';
+  const brand = `<div class="wl-brand"><span class="wl-lamp">${IC.lamp}</span><h1 id="wl-h">Lamplight</h1></div>`;
+  const err = '<p class="wl-err" id="wl-err" role="alert"></p>';
+  const google = GOOGLE() ? `<div class="wl-or"><span>or</span></div><button type="button" class="wl-btn ghost wl-g" data-w="google">${GOOGLE_IC}Continue with Google</button>` : '';
+  const screens = {
+    home: () => `${close}${brand}<p class="wl-verse">“Your word is a lamp to my feet and a light to my path.”<cite>Psalm 119:105</cite></p>
+      ${W.note ? `<p class="wl-note">${esc(W.note)}</p>` : ''}
+      <div class="wl-acts"><button class="wl-btn" data-w="screen" data-to="signup">Create an account</button><button class="wl-btn ghost" data-w="screen" data-to="signin">Sign in</button>
+      <button class="wl-link" data-w="screen" data-to="guest">Continue as a guest</button></div>
+      <p class="wl-small">Guests can read the whole Bible and every study note. Quizzes, saving and paid plans need a free account.</p>`,
+    signin: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Welcome back</h2>
+      <form class="wl-form" data-wf="signin">${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}${wField('wpw', 'Password', 'password', 'current-password')}
+      <button type="button" class="wl-link sm" data-w="screen" data-to="forgot">Forgot your password?</button>${err}<button class="wl-btn" type="submit">Sign in</button></form>
+      ${google}<p class="wl-small">New here? <button class="wl-link in" data-w="screen" data-to="signup">Create an account</button></p>`,
+    signup: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Create your account</h2>
+      <form class="wl-form" data-wf="signup">${wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}
+      ${wField('wpw', 'Password', 'password', 'new-password', 'minlength="8"')}${wField('wbirth', 'Date of birth', 'date', 'bday', `max="${isoToday()}" min="1900-01-01"`)}
+      <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account. Until they do, you can read but not save or play quizzes.</p></div>
+      <p class="wl-small left" id="wgroup"></p>${err}<button class="wl-btn" type="submit">Create account</button></form>
+      ${google}<p class="wl-small">Already have an account? <button class="wl-link in" data-w="screen" data-to="signin">Sign in</button></p>`,
+    profile: () => `${close}<h2 id="wl-h" class="wl-h">One more step</h2><p class="wl-sub">Your date of birth sets what Lamplight puts forward for your age. It cannot be changed later.</p>
+      <form class="wl-form" data-wf="profile">${wField('wname', 'Your name', 'text', 'name', `maxlength="60" value="${esc(ME?.name || '')}"`)}${wField('wbirth', 'Date of birth', 'date', 'bday', `max="${isoToday()}" min="1900-01-01"`)}
+      <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account.</p></div>
+      <p class="wl-small left" id="wgroup"></p>${err}<button class="wl-btn" type="submit">Continue</button></form>
+      <button class="wl-link" data-w="signout">Sign out</button>`,
+    forgot: () => `${back('signin')}${close}<h2 id="wl-h" class="wl-h">Reset your password</h2><p class="wl-sub">Enter your email and we will send you a link to choose a new password.</p>
+      <form class="wl-form" data-wf="forgot">${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}${err}<button class="wl-btn" type="submit">Send the link</button></form>`,
+    sent: () => `${close}<h2 id="wl-h" class="wl-h">Check your email</h2><p class="wl-sub">${esc(W.note)}</p><div class="wl-acts"><button class="wl-btn" data-w="screen" data-to="signin">Back to sign in</button></div>`,
+    guest: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Who is reading?</h2><p class="wl-sub">Lamplight puts forward different stories and topics for each age. You can change this at any time.</p>
+      <div class="wl-ages">${Object.entries(AGES).map(([k, a]) => `<button class="wl-age${S.age === k ? ' on' : ''}" data-w="guest" data-age="${k}"><img src="art/${a.art}-s.webp" alt="" decoding="async"><b>${esc(a.name)}</b><span>${esc(a.range)}</span></button>`).join('')}</div>`,
+    pending: () => `${close}<h2 id="wl-h" class="wl-h">Waiting for your parent</h2>
+      <p class="wl-sub">We emailed <b>${esc(ME?.parentEmail || '')}</b> a link to confirm your account. Once they open it, you can save your highlights, notes and quiz scores.</p>
+      ${W.note ? `<p class="wl-note">${esc(W.note)}</p>` : ''}${err}<div class="wl-acts"><button class="wl-btn" data-w="close">Keep reading</button><button class="wl-btn ghost" data-w="resend">Send the email again</button><button class="wl-link" data-w="signout">Sign out</button></div>`,
+    consent: () => `${brand}<h2 id="wl-h" class="wl-h">Confirm your child's account</h2><p class="wl-sub">Your child asked to create a Lamplight account. To confirm it, enter the email address this link was sent to.</p>
+      <form class="wl-form" data-wf="consent">${wField('wemail', 'Your email', 'email', 'email', 'maxlength="200"')}${err}<button class="wl-btn" type="submit">Confirm the account</button></form>
+      <p class="wl-small">Lamplight keeps your child's name, email, date of birth and their own highlights, notes and quiz scores, so they can use them on any device. You can ask us to delete the account at any time from the Contact page.</p>`,
+    consented: () => `${brand}<h2 id="wl-h" class="wl-h">Thank you</h2><p class="wl-sub">${esc(W.note)}</p><div class="wl-acts"><button class="wl-btn" data-w="close">Open Lamplight</button></div>`,
+  };
+  box.innerHTML = screens[s]();
+  box.classList.remove('wl-enter'); void box.offsetWidth; box.classList.add('wl-enter');
+  box.querySelector('input')?.focus({ preventScroll: true });
+}
+function showGroup() {
+  const b = $('#wbirth')?.value, p = $('#wparent'), g = $('#wgroup');
+  if (!b || !p) return;
+  const minor = isMinor(b), a = AGES[groupOf(b)];
+  p.hidden = !minor; $('#wparentemail').required = minor;
+  g.textContent = `You will see Lamplight for the ${a.name.toLowerCase()} group (${a.range.toLowerCase()}).`;
+}
+const wErr = m => { const e = $('#wl-err'); if (e) e.textContent = m; };
+async function busy(form, fn) {
+  const b = form.querySelector('[type="submit"]'), label = b.textContent;
+  b.disabled = true; b.textContent = 'One moment…'; wErr('');
+  try { await fn(); } catch (e) { console.error(e); wErr(authError(e)); } finally { if (b.isConnected) { b.disabled = false; b.textContent = label; } }
+}
+function birthOK(b) {
+  if (!b || b > isoToday()) { wErr('Enter your date of birth.'); return false; }
+  if (b < '1900-01-01') { wErr('Check the year of your date of birth.'); return false; }
+  return true;
+}
+async function saveProfile(user, name, birth, parent) {
+  const minor = isMinor(birth);
+  await FB.setDoc(FB.doc(FBX.db, 'users', user.uid), {
+    name, birth: FB.Timestamp.fromDate(new Date(birth + 'T00:00:00Z')), consent: minor ? 'pending' : 'none',
+    ...(minor ? { parentEmail: parent } : {}), created: FB.serverTimestamp(),
+  });
+  if (minor) await askParent(user.uid, parent);
+  ME = await loadProfile(user);
+  applyAge(); await syncState();
+  if (ME.consent === 'pending') welcome('pending'); else { closeWelcome(); toast(`Welcome, ${ME.name.split(' ')[0]}`); }
+  route(false);
+}
+// the parent's link signs them in by email, which proves the address is theirs
+const askParent = (uid, email) => FB.sendSignInLinkToEmail(FBX.auth, email, { url: `${site()}/?consent=${uid}`, handleCodeInApp: true });
+const FORMS = {
+  async signin(f) {
+    await FB.signInWithEmailAndPassword(FBX.auth, f.wemail.value.trim(), f.wpw.value);
+  },
+  async signup(f) {
+    const name = f.wname.value.trim(), email = f.wemail.value.trim(), birth = f.wbirth.value, parent = f.wparentemail.value.trim();
+    if (!name) return wErr('Enter your name.');
+    if (f.wpw.value.length < 8) return wErr('Choose a password of at least 8 characters.');
+    if (!birthOK(birth)) return;
+    if (isMinor(birth) && (!parent || parent.toLowerCase() === email.toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
+    const cred = await FB.createUserWithEmailAndPassword(FBX.auth, email, f.wpw.value);
+    await FB.updateProfile(cred.user, { displayName: name });
+    await saveProfile(cred.user, name, birth, parent);
+  },
+  async profile(f) {
+    const name = f.wname.value.trim(), birth = f.wbirth.value, parent = f.wparentemail.value.trim(), user = FBX.auth.currentUser;
+    if (!name) return wErr('Enter your name.');
+    if (!birthOK(birth)) return;
+    if (isMinor(birth) && (!parent || parent.toLowerCase() === (user.email || '').toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
+    await saveProfile(user, name, birth, parent);
+  },
+  async forgot(f) {
+    const email = f.wemail.value.trim();
+    await FB.sendPasswordResetEmail(FBX.auth, email);
+    W.note = `If an account uses ${email}, a link to reset its password is on its way.`; W.screen = 'sent'; renderWelcome();
+  },
+  async consent(f) {
+    const child = new URLSearchParams(location.search).get('consent');
+    const cred = await FB.signInWithEmailLink(FBX.auth, f.wemail.value.trim(), location.href);
+    const r = await fetch(API + '/api/consent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: await cred.user.getIdToken(), child }) });
+    const d = await r.json().catch(() => ({}));
+    await FB.signOut(FBX.auth);
+    if (!r.ok) return wErr(d.code === 'not_parent' ? 'This link was sent to a different email address.' : 'The account could not be confirmed right now. Try the link again in a minute.');
+    try { history.replaceState({ d: 0 }, '', location.pathname + '#today'); } catch { /* sandboxed */ }
+    consenting = false;
+    W.note = `${d.name ? `${d.name}'s` : 'Your child\'s'} account is confirmed. They can now save their highlights, notes and quiz scores.`;
+    W.screen = 'consented'; W.closable = true; renderWelcome();
+  },
+};
+const WACT = {
+  close() { consenting = false; closeWelcome(); route(false); },
+  screen(el) { W.screen = el.dataset.to; W.note = ''; renderWelcome(); },
+  guest(el) { S.age = el.dataset.age; S.welcomed = 1; saveSet(); applyAge(); closeWelcome(); route(false); },
+  signout() { closeWelcome(); signOutNow(); },
+  async resend() {
+    try { await askParent(ME.uid, ME.parentEmail); W.note = 'Sent. Ask your parent to check their inbox and spam folder.'; renderWelcome(); } catch (e) { wErr(authError(e)); }
+  },
+  async google() {
+    try {
+      if (API) {
+        // the apps sign in with the phone's own Google account, then hand the token to Firebase
+        const r = await Capacitor.nativePromise('FirebaseAuthentication', 'signInWithGoogle', { skipNativeAuth: true });
+        await FB.signInWithCredential(FBX.auth, FB.GoogleAuthProvider.credential(r.credential?.idToken));
+      } else await FB.signInWithPopup(FBX.auth, new FB.GoogleAuthProvider(), FB.browserPopupRedirectResolver);
+    } catch (e) { wErr(authError(e)); }
+  },
+};
+function welcomeEvents() {
+  const el = $('#welcome');
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    const b = e.target.closest('[data-w]');
+    if (b) WACT[b.dataset.w]?.(b);
+  });
+  el.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    busy(f, () => FORMS[f.dataset.wf](f));
+  });
+  el.addEventListener('input', e => { if (e.target.id === 'wbirth') showGroup(); });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape' && W.closable) { e.stopPropagation(); closeWelcome(); } });
+}
+
+/* asked from anywhere a guest tries to save, play or buy */
+function needAccount(what) {
+  if (canSave()) return true;
+  if (ME?.incomplete) welcome('profile');
+  else if (ME?.consent === 'pending') welcome('pending');
+  else welcome('home', `Create a free account or sign in to ${what}.`);
+  return false;
+}
+function lockedHTML(art, title, what) {
+  const pending = ME?.consent === 'pending';
+  return `${pageHead(art, title, pending ? 'Waiting for your parent to confirm your account.' : `${what} need a free account.`)}<div class="wrap pagebody"><section class="block acct-lock">
+    <p class="qa-lead">${pending ? `We emailed <b>${esc(ME.parentEmail)}</b>. Once your parent opens the link, ${what.toLowerCase()} will open here.` : 'Reading the Bible, the study notes and the topics is free for everyone. Make an account to play quizzes, save highlights and notes, follow reading plans and unlock paid plans.'}</p>
+    <div class="askrow">${pending ? '<button class="btn solid" data-act="pending">Send the email again</button>' : '<button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button>'}</div></section></div>`;
+}
+
+/* the account page */
+function vAccount() {
+  if (!accounts()) return vToday();
+  if (!ME) {
+    view().innerHTML = `${pageHead('wanderer', 'Reading as a guest', 'Everything in the Bible is open to you. Make an account to save and to play.')}<div class="wrap pagebody">
+    <section class="block"><div class="askrow"><button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button></div></section>
+    <section class="block"><h2 class="group-h">Who is reading?</h2><p class="qz-lead">Lamplight puts forward different stories and topics for each age.</p>
+    <div class="acct-ages">${Object.entries(AGES).map(([k, a]) => `<button class="acct-age${ageGroup() === k ? ' on' : ''}" data-setage="${k}">${artImg(a.art, true)}<b>${esc(a.name)}</b><span>${esc(a.range)}</span></button>`).join('')}</div></section></div>`;
+    return;
+  }
+  const a = AGES[ME.group] || AGES.adult, plan = PASS ? PLAN_INFO[TIER]?.name : '';
+  view().innerHTML = `${pageHead(a.art, ME.name || 'Your account', esc(ME.email))}<div class="wrap pagebody">
+  <section class="block acct-rows">
+    <div class="acct-row"><span class="kick">Age group</span><b>${esc(a.name)} · ${esc(a.range.toLowerCase())}</b><p>${esc(a.line)} It follows your date of birth.</p></div>
+    ${ME.minor ? `<div class="acct-row"><span class="kick">Parent or guardian</span><b>${esc(ME.parentEmail)}</b><p>${ME.consent === 'ok' ? 'Confirmed your account.' : 'Has not confirmed your account yet.'}</p>${ME.consent === 'ok' ? '' : '<button class="btn" data-act="pending">Send the email again</button>'}</div>` : ''}
+    ${ME.minor ? '' : `<div class="acct-row"><span class="kick">Plan</span><b>${plan ? esc(plan) : 'Free'}</b><p>${plan ? 'Works on every device you sign in to.' : 'Paid plans unlock more quizzes, packs and host mode.'}</p><button class="btn" data-go="${plan ? 'quiz' : 'support'}">${plan ? 'Go to quizzes' : 'See the plans'}</button></div>`}
+  </section>
+  <section class="block"><div class="askrow"><button class="btn" data-act="signout">Sign out</button></div></section>
+  <section class="block acct-danger"><h2 class="group-h">Delete your account</h2><p class="qz-lead">This deletes your account, your highlights, notes, bookmarks and quiz scores. It cannot be undone.${plan ? ' Your paid plan cannot be moved to another account afterwards.' : ''}</p>
+    <div id="delbox" class="askrow"><button class="btn" data-act="delask">Delete my account</button></div></section></div>`;
+}
+function deleteAsk() {
+  const box = $('#delbox'), pw = FBX.auth.currentUser?.providerData.some(p => p.providerId === 'password');
+  box.innerHTML = `${pw ? '<input id="delpw" class="field" type="password" autocomplete="current-password" placeholder="Your password" style="max-width:16rem">' : ''}<button class="btn danger" data-act="delnow">Delete for good</button><span class="status" id="delst" role="status"></span>`;
+}
+async function deleteNow() {
+  const user = FBX.auth.currentUser, st = $('#delst'), pw = $('#delpw')?.value;
+  st.textContent = 'Deleting…';
+  try {
+    if (pw !== undefined) await FB.reauthenticateWithCredential(user, FB.EmailAuthProvider.credential(user.email, pw));
+    await FB.deleteDoc(FB.doc(FBX.db, 'users', user.uid, 'data', 'state'));
+    await FB.deleteDoc(FB.doc(FBX.db, 'users', user.uid));
+    await FB.deleteUser(user);
+    toast('Your account was deleted'); go('today');
+  } catch (e) {
+    st.textContent = e?.code === 'auth/invalid-credential' || e?.code === 'auth/wrong-password' ? 'That password is not right.'
+      : e?.code === 'auth/requires-recent-login' ? 'For your safety, sign out, sign in again, and then delete your account.' : authError(e);
+  }
+}
+
+/* Bible stories, put forward for children and open to everyone */
+const storyOf = id => STORIES.find(s => s.id === id);
+const storyTile = s => `<button class="tile" data-go="story.${s.id}">${artImg(s.art, true)}<h3>${esc(s.title)}</h3><span class="cnt">${esc(refLabel(s.ref))}</span></button>`;
+function vStories() {
+  view().innerHTML = `${pageHead('eden', 'Bible stories', `${STORIES.length} favourite stories, told simply, to read alone or together. Each one has a passage to read, something to talk about and a short quiz.`)}<div class="wrap pagebody">
+  <div class="tiles">${STORIES.map(storyTile).join('')}</div></div>`;
+}
+function vStory(id) {
+  const s = storyOf(id);
+  if (!s) return vStories();
+  const i = STORIES.indexOf(s), next = STORIES[i + 1], best = U.quiz.best[`story.${id}`];
+  view().innerHTML = `${pageHead(s.art, s.title, esc(refLabel(s.ref)), '<button class="back" data-go="stories">‹ All stories</button>')}<div class="wrap pagebody"><div class="story">
+    ${s.tell.map(p => `<p>${esc(p)}</p>`).join('')}
+    <blockquote class="keyv" id="keyv">&nbsp;<cite>${esc(refLabel(s.verse))}</cite></blockquote>
+    <div class="story-think"><h3 class="kick">Talk about it</h3><p>${esc(s.think)}</p></div>
+    <div class="askrow"><button class="btn solid" data-go="quiz.story.${id}">${best === undefined ? 'Take the quiz' : `Quiz again · best ${best} of 4`}</button><button class="btn" data-go="${s.ref}">Read it in the Bible</button>${next ? `<button class="btn" data-go="story.${next.id}">Next story ›</button>` : ''}</div>
+  </div></div>`;
+  passage(s.verse).then(v => { const e = $('#keyv'); if (e) e.firstChild.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
+}
+
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2552,7 +3329,9 @@ const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? { .
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
 const DEF = { font: '', size: 1.16, lh: 1.72 };
 const S = load('lamp.set', { tr: 'BSB', theme: '', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
-let U = load('lamp.user', { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', at: 0 });
+// owner is the account these marks belong to, '' for a guest's
+const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
+let U = load('lamp.user', structuredClone(U_DEF));
 const saveSet = () => put('lamp.set', S);
 let syncRef = null, syncTimer = 0, dbH = null, userH = null, userId = '';
 function saveUser() {
@@ -2738,7 +3517,7 @@ function route(scroll = true, tok) {
   if (bk) bk.disabled = depth < 1;
   $$('[data-nav]').forEach(b => {
     const n = b.dataset.nav;
-    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')));
+    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')));
   });
   // the bar settles in one step on a page change; only scrolling fades it
   const bd = document.body;
@@ -2759,9 +3538,14 @@ function route(scroll = true, tok) {
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
   if (tok === 'qa') return vQA();
+  // quizzes keep scores, so they need an account
+  if ((tok === 'quiz' || a === 'quiz' || tok === 'host') && !canSave()) { view().innerHTML = lockedHTML('philosopher', 'Quizzes', 'Quizzes'); return; }
   if (tok === 'quiz') return vQuiz();
   if (a === 'quiz') return vQuizPlay(b);
   if (tok === 'host') return vHost();
+  if (tok === 'account') return vAccount();
+  if (tok === 'stories') return vStories();
+  if (a === 'story') return vStory(b);
   if (tok === 'support') return vSupport();
   if (tok === 'contact') return vContact();
   if (a === 'intro') return vIntro(b);
@@ -2811,7 +3595,8 @@ function tileHTML(g) {
 function vToday() {
   const ref = dailyRef(), now = new Date(), np = nextPlanDay(), readN = Object.keys(U.read).length;
   const last = U.last || 'JHN.1', k = themeArt();
-  const picks = ['overcoming-lust', 'closer-to-god', 'better-faith', 'closer-to-jesus', 'ways-of-jesus', 'anxiety', 'forgiveness', 'prayer'].map(id => GUIDES.find(g => g.id === id));
+  const group = ageGroup(), picks = TODAY_PICKS[group].map(id => GUIDES.find(g => g.id === id));
+  const story = STORIES[dayOfYear(now) % STORIES.length], moreStories = STORIES.filter(x => x !== story).slice(0, 3);
   view().innerHTML = `
   <section class="hero">${artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"')}<div class="wrap">
     <div><div class="when"><span class="foil">${now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} · verse of the day</span></div>
@@ -2822,7 +3607,8 @@ function vToday() {
       <div><h3>Reading plan</h3>${np ? `<button class="big" data-go="${np.day[0]}">${esc(dayLabel(np.day))}</button><small>Day ${np.i + 1} of ${np.total}</small>` : `<button class="big" data-go="plans">Choose a plan</button><small>The Bible in a year, the Gospels in a month and more</small>`}</div>
     </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
-    <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
+    ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
+    <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
     <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${shelfHTML()}</section>
   </div>`;
@@ -3018,6 +3804,7 @@ async function tabCmp(b) {
 }
 function tabMine(b) {
   const k = selKeys()[0];
+  if (!canSave()) { b.innerHTML = `<p class="qz-lead">Write your own notes on any verse, and find them again on every device.</p><div class="askrow"><button class="btn solid" data-act="${ME?.consent === 'pending' ? 'pending' : 'signup'}">${ME?.consent === 'pending' ? 'Waiting for your parent' : 'Create an account to take notes'}</button></div>`; return; }
   b.innerHTML = `<label for="mynote" class="kick" style="display:block">Your note on ${esc(selLabel())}</label><textarea class="mynote" id="mynote" placeholder="What is this passage saying to you?">${esc(U.notes[k] || '')}</textarea><p class="src">${syncRef ? 'Saved to your account.' : 'Saved on this device.'}</p>`;
 }
 function selectVerse(n) {
@@ -3182,9 +3969,9 @@ function drawer() {
 const dayLabel = d => d.length === 1 ? refLabel(d[0]) : `${refLabel(d[0])} + ${d.length - 1} more`;
 function vTopics() {
   view().innerHTML = `${pageHead('sermon', 'Topics', 'Chapters and passages gathered around what you are going through, with practical steps and a prayer for each.')}<div class="wrap pagebody">
-  <div class="tfind"><input id="tf" type="search" placeholder="Find a topic: fear, marriage, the cross…" aria-label="Find a topic" autocomplete="off"><span class="status" id="tfn">${GUIDES.length} topics</span></div>
+  <div class="tfind"><input id="tf" type="search" placeholder="Find a topic: fear, marriage, the cross…" aria-label="Find a topic" autocomplete="off"><span class="status" id="tfn">${GUIDES.filter(g => topicFor(g, ageGroup())).length} topics</span></div>
   <div class="chips tjump">${GUIDE_GROUPS.map(g => `<button class="chip" data-jumpto="grp-${g.id}">${esc(g.name)}</button>`).join('')}</div>
-  ${GUIDE_GROUPS.map(g => `<section class="block tgroup" id="grp-${g.id}"><h2 class="group-h">${esc(g.name)}</h2><div class="tiles">${GUIDES.filter(x => x.group === g.id).map(tileHTML).join('')}</div></section>`).join('')}
+  ${GUIDE_GROUPS.map(g => `<section class="block tgroup" id="grp-${g.id}"><h2 class="group-h">${esc(g.name)}</h2><div class="tiles">${GUIDES.filter(x => x.group === g.id && topicFor(x, ageGroup())).map(tileHTML).join('')}</div></section>`).join('')}
   <div class="orn" aria-hidden="true"><i></i></div>
   <section class="block"><div class="sect-h"><h2>Forty chapters to know</h2></div><div class="alpha">${KEY_CHAPTERS.map(k => `<button class="leader" data-go="${k.ref}" title="${esc(k.why)}"><span class="nm">${esc(k.title)}</span><span class="dots"></span><span class="pg">${esc(refLabel(k.ref))}</span></button>`).join('')}</div></section>
   <section class="block"><div class="cols2"><div><div class="sect-h"><h2>Parables of Jesus</h2></div>${PARABLES.map(([t, r]) => `<button class="leader" data-go="${r}"><span class="nm">${esc(t)}</span><span class="dots"></span><span class="pg">${esc(refLabel(r))}</span></button>`).join('')}</div>
@@ -3192,7 +3979,7 @@ function vTopics() {
 }
 function vGuide(id) {
   const g = GUIDES.find(x => x.id === id);
-  if (!g) return vTopics();
+  if (!g || !topicFor(g, ageGroup())) return vTopics();
   const dn = U.guide[id] || {};
   view().innerHTML = `${pageHead(GUIDE_ART[id], g.title, esc(g.line), '<button class="back" data-go="topics">‹ All topics</button>')}<div class="wrap">
   <div class="guide"><div>
@@ -3338,7 +4125,7 @@ function vHelp() {
     <textarea id="hq" class="mynote" maxlength="4000" placeholder="Write it however it comes out. You can be completely honest."></textarea>
     <div class="askrow"><button class="btn solid" id="askbtn" data-act="ask">Ask for guidance</button><span class="status" id="askst"></span></div>
     <div class="chips">${STARTERS.map(t => `<button class="chip" data-ask="${esc(t)}">${esc(t.length > 44 ? t.slice(0, 42) + '…' : t)}</button>`).join('')}</div>
-    <p class="src">Answers are written by an AI model, and what you type is sent to that service. Please leave out names and private details. Every passage is shown in its real text from this Bible, so you can check it for yourself. This does not replace a pastor, a doctor or a counsellor.</p>
+    ${ageGroup() === 'child' ? '<p class="src">Answers come from the Lamplight topic guides. If something is worrying you, talk to a parent, a teacher or another grown-up you trust.</p>' : `<p class="src">Answers are written by an AI model, and what you type is sent to that service. Please leave out names and private details. Every passage is shown in its real text from this Bible, so you can check it for yourself. This does not replace a pastor, a doctor or a counsellor.</p>`}
   </div>
   <div id="hres" class="hres"></div>
   ${U.asks.length ? `<section class="block"><h2 class="group-h">Your past questions</h2>${U.asks.map((a, i) => `<div class="pastq"><button data-showask="${i}">${esc(a.q.slice(0, 110))}${a.q.length > 110 ? '…' : ''}</button><button class="rf" data-delask="${i}">Delete</button></div>`).join('')}</section>` : ''}
@@ -3347,7 +4134,7 @@ function vHelp() {
 function askPrompt(q) {
   const books = BOOKS.map(b => `${b.id}=${b.name}`).join(', ');
   const guides = GUIDES.map(g => `${g.id}: ${g.title}`).join('\n');
-  return `You are a pastoral Bible study helper inside a study Bible app called Lamplight. A reader has shared something they are going through. Answer from Scripture with warmth, honesty and humility.
+  return `You are a pastoral Bible study helper inside a study Bible app called Lamplight. A reader has shared something they are going through. Answer from Scripture with warmth, honesty and humility.${ageGroup() === 'teen' ? ' The reader is a teenager, 13 to 17 years old: write for that age, and encourage them to talk with a parent, youth leader or another trusted adult about anything serious.' : ''}
 
 How to answer:
 - Write like a wise, caring pastor talking to one person. Say "you". Mention the particular details they gave, so the reply could not have been sent to anyone else.
@@ -3454,7 +4241,7 @@ function localMatch(q) {
   const stop = new Set('the and but for with from that this they them what why how when will would should about feel feeling just really very like have has had was were are you your not can cannot'.split(' '));
   const words = (q.toLowerCase().match(/[a-z']{3,}/g) || []).filter(w => !stop.has(w));
   const stem = w => w.replace(/(ing|ed|es|s)$/, '').replace(/e$/, '');
-  return GUIDES.map(g => {
+  return GUIDES.filter(g => topicFor(g, ageGroup())).map(g => {
     const named = new Set((TOPIC_WORDS[g.id] || '').split(' '));
     const fields = [[g.title, 5], [g.line, 2], [g.intro, 1]];
     const score = words.reduce((n, w) => {
@@ -3497,6 +4284,7 @@ async function askHelp() {
   if (q.length < 8) { st.textContent = 'Write a little more so the answer can be specific.'; return; }
   if (btn.dataset.busy) return helpCtl?.abort();
   $('#hres').innerHTML = CRISIS.test(q) ? crisisHTML : '';
+  if (ageGroup() === 'child') { await renderAnswer(q, composeAnswer(q)); if (canSave()) { U.asks.unshift({ q, a: composeAnswer(q), at: Date.now() }); U.asks = U.asks.slice(0, 20); saveUser(); } return; }
   helpCtl = new AbortController();
   btn.dataset.busy = '1'; btn.textContent = 'Stop'; st.textContent = 'Reading and reflecting. This can take a minute.';
   try {
@@ -3507,7 +4295,7 @@ async function askHelp() {
     if (!a.passages.length) a.passages = composeAnswer(q).passages;
     if (!a.topics.length) a.topics = composeAnswer(q).topics;
     await renderAnswer(q, a);
-    U.asks.unshift({ q, a, at: Date.now() }); U.asks = U.asks.slice(0, 20); saveUser();
+    if (canSave()) { U.asks.unshift({ q, a, at: Date.now() }); U.asks = U.asks.slice(0, 20); saveUser(); }
     st.textContent = '';
   } catch (e) {
     st.textContent = '';
@@ -3580,17 +4368,19 @@ const PLAN_INFO = {
 let PASS = null, EXTRA = null, TIER = '', SHOP = null, QZ = null, HOST = null, passLoading = null, playPrice = '';
 const has = t => RANK[TIER] >= RANK[t];
 
-function passCall(body) {
-  return fetch(API + '/api/quiz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+async function passCall(body) {
+  const token = await idToken();
+  return fetch(API + '/api/quiz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, token }) })
     .then(async r => [r.status, await r.json().catch(() => ({}))]);
 }
 function unlocked(d) { PASS = d.quiz; EXTRA = d.extra || null; TIER = d.plan || 'pass'; }
 function loadPass() {
-  if (PASS || !CAN_PASS || !(U.pass || U.play)) return Promise.resolve(PASS);
+  if (PASS || !CAN_PASS || !ME || !buyer()) return Promise.resolve(PASS);
   return passLoading ||= (async () => {
     try {
-      const [st, d] = await passCall(U.play ? { play: U.play } : { key: U.pass });
-      if (st === 200 && d.quiz) unlocked(d);
+      // a key or Play purchase saved on this device before accounts is moved onto the account
+      const [st, d] = await passCall(U.play ? { play: U.play } : U.pass ? { key: U.pass } : {});
+      if (st === 200 && d.quiz) { unlocked(d); if (U.pass || U.play) { U.pass = ''; U.play = ''; saveUser(); } }
       // refunded, or a membership that has ended
       else if (st === 403) { U.pass = ''; U.play = ''; saveUser(); }
     } catch { /* offline: the free quizzes still work */ }
@@ -3620,10 +4410,10 @@ async function showReads() {
 
 /* quizzes: Beginner and Growing are free; Advanced and Scholar are the Quiz Pass;
    the supporter topics come with the supporter plan */
-const quizLevels = () => QUIZ_LEVELS.filter(l => CAN_PASS || !l.pass);
+const quizLevels = () => QUIZ_LEVELS.filter(l => (CAN_PASS && buyer()) || !l.pass);
 const extraTopic = id => SUPPORTER_TOPICS.some(t => t.id === id);
 const levelOf = id => QUIZ_LEVELS.find(l => l.id === id);
-const topicOf = id => QUIZ_TOPICS.find(t => t.id === id) || (SELLS || EXTRA ? SUPPORTER_TOPICS.find(t => t.id === id) : null);
+const topicOf = id => QUIZ_TOPICS.find(t => t.id === id) || ((SELLS && buyer()) || EXTRA ? SUPPORTER_TOPICS.find(t => t.id === id) : null);
 const todayKey = () => new Date().toLocaleDateString('en-CA');
 function seeded(n) { return () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function shuffle(list, rnd = Math.random) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -3646,18 +4436,20 @@ function vQuiz() {
       : `<button class="qz-lv" data-go="quiz.${t.id}.${l.id}"><b>${esc(l.name)}</b><span>${best === undefined ? `${n} questions` : `Best ${best} of ${n}`}</span></button>`;
   };
   const topicHTML = t => `<div class="qz-topic"><div class="qz-art">${artImg(t.art, true)}</div><div class="qz-body"><h3>${esc(t.name)}</h3><p>${esc(t.line)}</p><div class="qz-lvs">${levels.map(l => levelBtn(t, l)).join('')}</div></div></div>`;
+  const storyQuiz = s => { const b = U.quiz.best[`story.${s.id}`]; return `<button class="qz-mix" data-go="quiz.story.${s.id}"><b>${esc(s.title)}</b><span>${esc(refLabel(s.ref))}</span><em>${b === undefined ? 'Start' : `Best ${b} of 4`}</em></button>`; };
   view().innerHTML = `${pageHead('philosopher', 'Quizzes', 'Test what you know, topic by topic, from Beginner to Scholar. Every answer shows the verse it comes from.')}<div class="wrap pagebody">
+  ${ageGroup() === 'child' ? `<section class="block"><h2 class="group-h">Story quizzes</h2><p class="qz-lead">Four questions about each Bible story. Read the story first, then see what you remember.</p><div class="qz-levels">${STORIES.map(storyQuiz).join('')}</div></section>` : ''}
   <section class="block qz-daily"><div><h2 class="group-h">Today's quiz</h2><p>Five questions from across the Bible, new every day.${st ? ` You are on a ${st}-day streak.` : ''}</p></div>
     <div class="qz-daily-go">${done === undefined ? '' : `<span class="status">Today you scored ${done} of 5</span>`}<button class="btn solid" data-go="quiz.daily">${done === undefined ? 'Start today\'s quiz' : 'Play again'}</button></div></section>
   <section class="block"><h2 class="group-h">Mixed quizzes by level</h2><p class="qz-lead">Ten questions drawn from every topic.</p><div class="qz-levels">${levels.map(l => lockOf('', l.id)
     ? `<button class="qz-mix locked" data-jumpto="qzpass"><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>Quiz Pass</em></button>`
     : `<button class="qz-mix" data-go="quiz.mix.${l.id}"><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>${U.quiz.best[`mix.${l.id}`] === undefined ? 'Start' : `Best ${U.quiz.best[`mix.${l.id}`]} of 10`}</em></button>`).join('')}</div></section>
   <section class="block"><h2 class="group-h">Quizzes by topic</h2><div class="qz-topics">${QUIZ_TOPICS.map(topicHTML).join('')}</div></section>
-  ${SELLS || EXTRA ? `<section class="block"><h2 class="group-h">Supporter packs</h2><p class="qz-lead">${EXTRA ? 'Thank you for supporting Lamplight.' : 'New topics at every level, included with the supporter plan and the church licence.'}</p><div class="qz-topics">${SUPPORTER_TOPICS.map(topicHTML).join('')}</div></section>` : ''}
+  ${(SELLS && buyer()) || EXTRA ? `<section class="block"><h2 class="group-h">Supporter packs</h2><p class="qz-lead">${EXTRA ? 'Thank you for supporting Lamplight.' : 'New topics at every level, included with the supporter plan and the church licence.'}</p><div class="qz-topics">${SUPPORTER_TOPICS.map(topicHTML).join('')}</div></section>` : ''}
   <section class="block qz-daily qz-hostcta"><div><h2 class="group-h">Quiz night for your group</h2><p>Run a quiz for a youth group, a class or a room. Put it on a screen, play in teams and keep score as you go.</p></div><div class="qz-daily-go"><button class="btn solid" data-go="host">Host a quiz</button></div></section>
-  ${CAN_PASS ? `<section class="block qz-pass" id="qzpass">${passHTML()}</section>` : ''}</div>`;
-  if (!CAN_PASS) return;
-  if ((U.pass || U.play) && !PASS) loadPass().then(p => { if (p && current === 'quiz') vQuiz(); });
+  ${CAN_PASS && buyer() ? `<section class="block qz-pass" id="qzpass">${passHTML()}</section>` : ''}</div>`;
+  if (!CAN_PASS || !buyer()) return;
+  if (!PASS) loadPass().then(p => { if (p && current === 'quiz') vQuiz(); });
   const fill = () => { const e = $('#qzpass'); if (e && current === 'quiz') e.innerHTML = passHTML(); };
   if (SELLS && !SHOP && !PASS) loadShop().then(fill);
   if (PLAY && !playPrice && !PASS) NP('getProducts', { productIdentifiers: [PLAY_ID], productType: 'inapp' }).then(r => { playPrice = r.products?.[0]?.priceString || ''; fill(); }).catch(() => {});
@@ -3667,7 +4459,7 @@ function keyHTML() {
   <div class="askrow qz-key"><input id="passkey" class="field" autocomplete="off" spellcheck="false" maxlength="100" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"><button class="btn" data-act="unlockpass">Unlock</button><span class="status" id="passst" role="status"></span></div>`;
 }
 function passHTML() {
-  if (PASS) return `<h2 class="group-h">${PLAN_INFO[TIER].name}</h2><p class="qz-lead">Your ${PLAN_INFO[TIER].name.toLowerCase()} is active on this device. Thank you for helping to keep Lamplight free.</p>`;
+  if (PASS) return `<h2 class="group-h">${PLAN_INFO[TIER].name}</h2><p class="qz-lead">Your ${PLAN_INFO[TIER].name.toLowerCase()} is active on your account. Thank you for helping to keep Lamplight free.</p>`;
   const extra = QUIZ_TOPICS.length * QUIZ_LEVELS.filter(l => l.pass).length * 6;
   const lead = `<h2 class="group-h">Quiz Pass</h2><p class="qz-lead">Unlock the Advanced and Scholar quizzes in every topic: ${extra} more questions, and new ones as they are added. It is one payment with no subscription, and it helps keep the rest of Lamplight free.</p>`;
   if (PLAY) return `${lead}<div class="askrow"><button class="btn solid" data-act="playbuy">Get the Quiz Pass${playPrice ? ` · ${esc(playPrice)}` : ''}</button><button class="btn" data-act="playrestore">Restore a purchase</button><span class="status" id="passst" role="status"></span></div>`;
@@ -3677,19 +4469,21 @@ function passHTML() {
 async function unlockPass() {
   const key = $('#passkey').value.trim(), st = $('#passst');
   if (!key) { st.textContent = 'Enter your license key first.'; return; }
+  if (!needAccount('unlock a plan')) return;
   st.textContent = 'Checking…';
   try {
     const [code, d] = await passCall({ key });
-    if (code === 200 && d.quiz) { unlocked(d); U.pass = key; U.play = ''; saveUser(); toast(`${PLAN_INFO[TIER].name} unlocked`); return route(false); }
-    st.textContent = code === 403 ? 'That key did not work. Check it against your receipt.' : 'The key could not be checked right now. Try again in a minute.';
+    if (code === 200 && d.quiz) { unlocked(d); toast(`${PLAN_INFO[TIER].name} unlocked`); return route(false); }
+    st.textContent = d.code === 'key_taken' ? 'That key is already used by another account.' : code === 403 ? 'That key did not work. Check it against your receipt.' : 'The key could not be checked right now. Try again in a minute.';
   } catch { st.textContent = 'The key could not be checked. Check your connection.'; }
 }
 async function claimPlay(token) {
   const [code, d] = await passCall({ play: token });
-  if (code === 200 && d.quiz) { unlocked(d); U.play = token; U.pass = ''; saveUser(); toast('Quiz Pass unlocked'); route(false); return true; }
+  if (code === 200 && d.quiz) { unlocked(d); toast('Quiz Pass unlocked'); route(false); return true; }
   throw new Error(code === 403 ? 'refused' : 'unavailable');
 }
 async function playBuy(restore) {
+  if (!needAccount('buy the Quiz Pass')) return;
   const st = $('#passst');
   st.textContent = restore ? 'Looking for your purchase…' : '';
   try {
@@ -3712,7 +4506,11 @@ async function playBuy(restore) {
 async function vQuizPlay(id) {
   const [t, l] = id.split('.');
   let qs, title, sub, art;
-  if (id === 'daily') {
+  if (t === 'story') {
+    const s = storyOf(l);
+    if (!s) return go('stories', false);
+    qs = shuffle(s.quiz); title = s.title; sub = `Story quiz · ${qs.length} questions`; art = s.art;
+  } else if (id === 'daily') {
     const day = todayKey(), pool = QUIZ_TOPICS.flatMap(x => QUIZ_LEVELS.filter(v => !v.pass).flatMap(v => QUIZ[x.id][v.id]));
     qs = shuffle(pool, seeded(+day.replace(/-/g, ''))).slice(0, 5);
     title = 'Today\'s quiz'; sub = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); art = 'philosopher';
@@ -3844,9 +4642,13 @@ const packList = () => [
 ];
 function vSupport() {
   const head = pageHead('sower', 'Support Lamplight', 'Lamplight is free, with no ads and no tracking. These are the ways to help keep it that way.');
+  if (accounts() && !buyer()) {
+    view().innerHTML = `${head}<div class="wrap pagebody"><section class="block acct-lock"><p class="qa-lead">${ME?.minor ? 'Plans are bought by a parent or guardian, on their own account.' : 'Plans belong to your account, so they work on every device you sign in to.'}</p>${ME ? '' : '<div class="askrow"><button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button></div>'}</section></div>`;
+    return;
+  }
   if (!SELLS) {
     view().innerHTML = `${head}<div class="wrap pagebody">${PLAY ? `<section class="block qz-pass" id="qzpass">${passHTML()}</section>` : '<p class="qa-lead">Thank you for reading with Lamplight.</p>'}</div>`;
-    if (PLAY && (U.play && !PASS)) loadPass().then(p => { if (p && current === 'support') vSupport(); });
+    if (PLAY && !PASS) loadPass().then(p => { if (p && current === 'support') vSupport(); });
     return;
   }
   const sh = SHOP || {}, cur = TIER;
@@ -3855,14 +4657,14 @@ function vSupport() {
   <section class="block sp-give"><div><h2 class="group-h">Give a gift</h2><p class="qz-lead">Any amount, once or every month. Gifts pay for hosting and the time it takes to add new guides, quizzes and plans.</p></div>
     <div class="askrow">${sh.donate ? `<a class="btn solid" href="${esc(sh.donate)}" target="_blank" rel="noopener">Give to Lamplight</a>` : SHOP ? '<span class="status">Giving is not set up yet.</span>' : ''}</div></section>
   <section class="block"><h2 class="group-h">Plans</h2><div class="sp-plans">${Object.entries(PLAN_INFO).map(([id, p]) => `<div class="sp-plan${cur === id ? ' on' : ''}"><h3>${p.name}</h3><p class="sp-term">${p.term}</p><ul>${p.gets.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
-    <div class="askrow">${cur === id ? '<span class="status">Active on this device</span>' : RANK[cur] > RANK[id] ? '<span class="status">Included in your plan</span>' : buy(sh[id], `Get the ${p.name}`)}</div></div>`).join('')}</div>
+    <div class="askrow">${cur === id ? '<span class="status">Active on your account</span>' : RANK[cur] > RANK[id] ? '<span class="status">Included in your plan</span>' : buy(sh[id], `Get the ${p.name}`)}</div></div>`).join('')}</div>
     ${keyHTML()}</section>
   <section class="block"><h2 class="group-h">Printable study packs</h2><p class="qz-lead">PDF workbooks and journals to print at home or for a small group, made from the topic guides and reading plans in this app. Buy once and print as many copies as your group needs.</p>
     <div class="sp-packs">${packList().map(k => `<div class="sp-pack"><h3>${esc(k.name)}</h3><p>${esc(k.line)}</p>${sh.packs ? `<a class="btn" href="${esc(sh.packs.url.replace(/\/$/, ''))}/l/lamplight-${k.id}" target="_blank" rel="noopener">Get the PDF${sh.packs.price ? ` · ${esc(sh.packs.price)}` : ''}</a>` : ''}</div>`).join('')}</div>
     ${SHOP && !sh.packs ? '<p class="status">The study packs are not on sale yet.</p>' : ''}</section>
   <section class="block"><h2 class="group-h">About payments</h2><p class="qa-lead">Payments, receipts and license keys are handled by Gumroad. Lamplight never sees your card details. Your key works on any device; enter it on the Quizzes page or above. If something is wrong with a purchase, <button class="rf" data-go="contact">contact us</button>.</p></section></div>`;
   if (!SHOP) loadShop().then(() => { if (SHOP && current === 'support') vSupport(); });
-  if ((U.pass || U.play) && !PASS) loadPass().then(p => { if (p && current === 'support') vSupport(); });
+  if (!PASS) loadPass().then(p => { if (p && current === 'support') vSupport(); });
 }
 
 /* contact */
@@ -3915,6 +4717,13 @@ async function copy(text) {
 }
 const ACT = {
   back: () => { if (depth > 0) history.back(); },
+  account: () => (accounts() && !ME ? welcome('home') : go('account')),
+  signin: () => welcome('signin'),
+  signup: () => welcome('signup'),
+  pending: () => welcome('pending'),
+  signout: signOutNow,
+  delask: deleteAsk,
+  delnow: deleteNow,
   ask: askHelp,
   stopask() { helpCtl?.abort(); },
   sendcontact: sendContact,
@@ -3947,8 +4756,8 @@ const ACT = {
   async copyvotd() { const r = dailyRef(), v = await passage(r); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${S.tr})`); },
   async copy() { const r = `${R.b}.${R.c}.${R.sel}${R.end > R.sel ? '-' + R.end : ''}`, v = await passage(r); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${S.tr})`); },
   nextv() { const m = BM[R.b].v[R.c - 1], e = R.end || R.sel; if (e < m) { R.end = e + 1; markSel(); renderStudy(); } },
-  bm() { const k = selKeys()[0]; if (U.bm[k]) delete U.bm[k]; else U.bm[k] = Date.now(); saveUser(); renderStudy(); },
-  markread() { const k = chapterKey(R.b, R.c); if (U.read[k]) { delete U.read[k]; saveUser(); route(false, current); } else { U.read[k] = 1; saveUser(); go(nextCh(R.b, R.c)); } },
+  bm() { if (!needAccount('save bookmarks')) return; const k = selKeys()[0]; if (U.bm[k]) delete U.bm[k]; else U.bm[k] = Date.now(); saveUser(); renderStudy(); },
+  markread() { if (!needAccount('track the chapters you have read')) return; const k = chapterKey(R.b, R.c); if (U.read[k]) { delete U.read[k]; saveUser(); route(false, current); } else { U.read[k] = 1; saveUser(); go(nextCh(R.b, R.c)); } },
 };
 document.addEventListener('click', e => {
   const t = e.target, c = s => t.closest(s);
@@ -3959,6 +4768,7 @@ document.addEventListener('click', e => {
   if ((el = c('[data-sq]'))) { $('#sq').value = el.dataset.sq; return runSearch(el.dataset.sq); }
   if ((el = c('[data-qaby]'))) { qaFilter(el.dataset.qaby); return; }
   if ((el = c('[data-qopt]'))) return pickAnswer(+el.dataset.qopt);
+  if ((el = c('[data-setage]'))) { S.age = el.dataset.setage; S.welcomed = 1; saveSet(); applyAge(); return vAccount(); }
   if ((el = c('[data-hostgot]'))) return hostGot(+el.dataset.hostgot);
   if ((el = c('[data-jumpto]'))) return $('#' + el.dataset.jumpto)?.scrollIntoView({ behavior: 'smooth' });
   if ((el = c('[data-ask]'))) { $('#hq').value = el.dataset.ask; return $('#hq').focus(); }
@@ -3972,6 +4782,7 @@ document.addEventListener('click', e => {
   if ((el = c('[data-mode]'))) { S.mode = el.dataset.mode; S.panel = true; saveSet(); return route(false, current); }
   if ((el = c('[data-tab]'))) { R.tab = S.tab = el.dataset.tab; saveSet(); return renderStudy(); }
   if ((el = c('[data-hl]'))) {
+    if (!needAccount('save highlights')) return;
     const n = +el.dataset.hl, on = U.hl[selKeys()[0]] === n;
     selKeys().forEach(k => { if (on) delete U.hl[k]; else U.hl[k] = n; const e2 = $('#v' + k.split('.')[2]); if (e2) { e2.classList.remove('h1', 'h2', 'h3', 'h4'); if (!on) e2.classList.add('h' + n); } });
     saveUser(); return renderStudy();
@@ -3981,12 +4792,13 @@ document.addEventListener('click', e => {
   if ((el = c('[data-tr]'))) { S.tr = el.dataset.tr; saveSet(); $('#trsel').value = S.tr; $$('[data-tr]').forEach(b => b.classList.toggle('on', b === el)); return route(false, current); }
   if ((el = c('[data-font]'))) { S.font = el.dataset.font; saveSet(); setTheme(); document.fonts?.load('400 18px ' + getComputedStyle(document.documentElement).getPropertyValue('--read')).catch(() => {}); $$('[data-font]').forEach(b => b.classList.toggle('on', b === el)); return; }
   if ((el = c('[data-expand]'))) return expand(el);
-  if ((el = c('[data-plan]'))) { U.plan = U.plan === el.dataset.plan ? null : el.dataset.plan; saveUser(); return vPlans(); }
+  if ((el = c('[data-plan]'))) { if (!needAccount('follow a reading plan')) return; U.plan = U.plan === el.dataset.plan ? null : el.dataset.plan; saveUser(); return vPlans(); }
   if ((el = c('[data-nav]'))) return el.dataset.nav === 'more' ? moreMenu() : go(el.dataset.nav);
   if ((el = c('.v'))) return selectVerse(+el.dataset.v);
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if ((t.dataset.gdone || t.dataset.pday) && !needAccount('keep track of your readings')) { t.checked = !t.checked; return; }
   if (t.id === 'trsel') { S.tr = t.value; saveSet(); return route(false, current); }
   if (t.dataset.gdone) { const [g, i] = t.dataset.gdone.split(':'); U.guide[g] = U.guide[g] || {}; if (t.checked) U.guide[g][i] = 1; else delete U.guide[g][i]; saveUser(); }
   if (t.dataset.pday) { const d = U.planDone[U.plan] = U.planDone[U.plan] || {}; if (t.checked) { d[t.dataset.pday] = 1; planDays(U.plan)[t.dataset.pday].forEach(k => { U.read[k] = 1; }); } else delete d[t.dataset.pday]; saveUser(); }
@@ -4027,34 +4839,35 @@ addEventListener('popstate', () => { synced(); route(); });
 addEventListener('hashchange', () => { if ((location.hash.slice(1) || 'today') !== current) { synced(); route(); } });
 function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
-  const items = [['quiz', 'Quizzes'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['qa', 'Questions and answers'], ['people', 'People and nations'], ['plans', 'Reading plans'], ['saved', 'Saved'], ['contents', 'Contents'], ['about', 'About'], ['contact', 'Contact']];
+  const items = [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in or create an account']] : []), ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['qa', 'Questions and answers'], ['people', 'People and nations'], ['plans', 'Reading plans'], ['saved', 'Saved'], ['contents', 'Contents'], ['about', 'About'], ['contact', 'Contact']];
   o.innerHTML = `<div class="ov"><div class="ov-top"><div class="wrap"><strong style="flex:1;font:400 1.5rem var(--display)">More</strong><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div></div><div class="wrap" style="padding-top:12px">${items.map(([g, l]) => `<button class="leader" data-go="${g}"><span class="nm">${l}</span></button>`).join('')}</div></div>`;
 }
 
 /* boot */
 (async function () {
   setTheme();
-  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['saved', 'Saved']];
+  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['stories', 'Stories'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['saved', 'Saved']];
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}</nav>
     <div class="bar-end"><button class="find" data-act="search" aria-label="Search">${IC.search}<span>Search the Bible</span><kbd>/</kbd></button>
     <select class="trsel" id="trsel" aria-label="Translation">${Object.keys(TR).map(t => `<option value="${t}" ${S.tr === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
-    <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button></div></header>
+    <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
     <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
     <button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button data-nav="today">${IC.sun}Today</button><button data-nav="read">${IC.book}Read</button><button data-nav="topics">${IC.list}Topics</button><button data-nav="help">${IC.help}Help</button><button data-nav="more">${IC.more}More</button>
   </nav>
-  <div id="overlay" hidden></div><div id="drawer" class="drawer" hidden></div><div id="pop" class="pop" hidden></div><div id="toast" class="toast" hidden role="status"></div>`);
+  <div id="overlay" hidden></div><div id="drawer" class="drawer" hidden></div><div id="pop" class="pop" hidden></div><div id="toast" class="toast" hidden role="status"></div><div id="welcome" class="welcome" hidden></div>`);
+  welcomeEvents();
   document.body.style.overflow = '';
   try { BOOKS = await getJSON('books.json'); } catch { return fail('The Bible could not be loaded.'); }
   BM = Object.fromEntries(BOOKS.map(b => [b.id, b]));
+  initAccounts();
+  applyAge();
   route();
-  initSync();
-  // a paid plan is checked again on every visit, so a refund or an ended membership takes effect
-  if (U.pass || U.play) loadPass().then(p => { if (p && ['quiz', 'plans', 'support'].includes(current)) route(false); });
+  // a paid plan is checked again on every visit, so a refund or an ended membership takes effect, once the account is known (initAccounts)
   // ready before the first click, so menu pages open with their painting in place
   const warm = () => {
     for (const k of [themeArt(), 'thomas', 'lastsupper', 'wanderer', 'philosopher', 'emmaus', 'sermon', 'ghent', 'samaritan', 'babel']) new Image().src = `art/${k}.webp`;

@@ -1,0 +1,32 @@
+rules_version = '2';
+// users/{uid} is a reader's profile and users/{uid}/data/state their marks.
+// Purchases (entitlements, keys) and parent consent are written only by the server.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function mine(uid) { return request.auth != null && request.auth.uid == uid; }
+    // 18 years, in days; the app uses the same number
+    function adult(birth) { return birth <= request.time - duration.value(6575, 'd'); }
+
+    match /users/{uid} {
+      allow read, delete: if mine(uid);
+      // under 18, an account waits for a parent to confirm it
+      allow create: if mine(uid)
+        && request.resource.data.keys().hasOnly(['name', 'birth', 'parentEmail', 'consent', 'created'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.birth is timestamp && request.resource.data.birth < request.time
+        && (adult(request.resource.data.birth)
+          ? request.resource.data.consent == 'none'
+          : request.resource.data.consent == 'pending' && request.resource.data.parentEmail is string
+            && request.resource.data.parentEmail.size() <= 200 && request.resource.data.parentEmail != request.auth.token.email);
+      // the date of birth and the parent's email cannot be changed afterwards
+      allow update: if mine(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+
+      match /data/{doc} {
+        allow read, delete: if mine(uid);
+        allow write: if mine(uid) && get(/databases/$(db)/documents/users/$(uid)).data.consent in ['none', 'ok']
+          && request.resource.data.json is string && request.resource.data.json.size() < 250000;
+      }
+    }
+  }
+}

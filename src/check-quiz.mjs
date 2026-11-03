@@ -1,4 +1,4 @@
-// Checks every quiz question against the Bible text in site/data:
+// Checks every quiz question, and the children's stories, against the Bible text in site/data:
 // the reference exists, the check word is in those verses, and each pack is complete.
 // Run with: node src/check-quiz.mjs
 import fs from 'fs';
@@ -45,6 +45,25 @@ for (const t of [...QUIZ_TOPICS, ...SUPPORTER_TOPICS]) {
       if (!norm(v).includes(norm(check))) fail(where, `"${check}" not in ${ref}: ${v.slice(0, 160)}`);
     });
   }
+}
+// the children's stories: the passage to read, the memory verse and each quiz question
+const sctx = {};
+vm.runInNewContext(fs.readFileSync(path.join(root, 'src/stories.js'), 'utf8') + '\nthis.STORIES = STORIES;', sctx);
+for (const s of sctx.STORIES) {
+  const [b, c] = s.ref.split('.');
+  if (!books[b]?.v[c - 1]) fail(s.id, `bad reference ${s.ref}`);
+  if (verses(s.verse) === null) fail(s.id, `bad memory verse ${s.verse}`);
+  if (s.quiz.length !== 4) fail(s.id, `has ${s.quiz.length} questions, needs 4`);
+  s.quiz.forEach(([q, answers, ref, check], i) => {
+    total++;
+    const where = `story.${s.id}[${i}]`;
+    if (seen.has(q)) fail(where, 'duplicate question');
+    seen.add(q);
+    if (answers.length !== 4 || new Set(answers).size !== 4) fail(where, 'needs 4 different answers');
+    const v = verses(ref);
+    if (v === null) return fail(where, `bad reference ${ref}`);
+    if (!norm(v).includes(norm(check))) fail(where, `"${check}" not in ${ref}: ${v.slice(0, 160)}`);
+  });
 }
 console.log(`${total} questions, ${errors} problem${errors === 1 ? '' : 's'}`);
 process.exit(errors ? 1 : 0);

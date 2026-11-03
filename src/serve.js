@@ -6,8 +6,13 @@ const root = path.join(__dirname, '..', 'site');
 const inbox = path.join(__dirname, '..', 'messages.jsonl');
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* no .env yet */ }
 const port = +process.env.PORT || 8791;
+// without a real Firebase project, accounts run on the local emulators (npm run emulators)
+if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+  process.env.FIREBASE_AUTH_EMULATOR_HOST ||= 'localhost:9099';
+  process.env.FIRESTORE_EMULATOR_HOST ||= 'localhost:8080';
+}
 const origins = [`http://localhost:${port}`, `http://127.0.0.1:${port}`];
-const types = { '.html': 'text/html;charset=utf-8', '.webp': 'image/webp', '.json': 'application/json' };
+const types = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json' };
 const head = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
   + '<style>:root{color-scheme:light;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
 
@@ -35,6 +40,11 @@ async function api(req, res) {
     if (!validPrompt(body.prompt)) return reply(res, 400, { code: 'invalid_request' });
     const answer = await askFree(body.prompt, process.env);
     return answer ? reply(res, 200, answer) : reply(res, 503, { code: 'unavailable' });
+  }
+  if (req.url === '/api/consent') {
+    const { confirmConsent } = await import('../functions/_lib/consent.mjs');
+    const [status, out] = await confirmConsent(body, process.env);
+    return reply(res, status, out);
   }
   if (req.url === '/api/quiz') {
     const { quizPass } = await import('../functions/_lib/pass.mjs');

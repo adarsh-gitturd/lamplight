@@ -1,10 +1,11 @@
-// Paid plans. Each is a Gumroad product that emails the buyer a license key:
+// Paid plans, which belong to a reader's account. Each is a Gumroad product that emails the buyer a license key:
 // the Quiz Pass (one payment), the supporter plan (monthly) and the church
 // licence (yearly). In the Android app the Quiz Pass is bought through Google Play.
 // Runs on Cloudflare Pages Functions and in src/serve.js.
 import { PREMIUM_QUIZ } from './quiz-premium.mjs';
 import { SUPPORTER_QUIZ } from './supporter.mjs';
 import { checkPlay } from './play.mjs';
+import { verifyToken, getDoc, setFields, isMinor, sha256 } from './firebase.mjs';
 
 const MAX_KEY = 100, MAX_TOKEN = 600;
 // most to least, so a key is matched to the plan that gives the most
@@ -46,21 +47,56 @@ async function checkKey(key, env) {
 }
 
 const unlocked = plan => ({ plan, quiz: PREMIUM_QUIZ, ...(plan === 'pass' ? {} : { extra: SUPPORTER_QUIZ }) });
+const RANK = { pass: 1, supporter: 2, church: 3 };
 
-// No key: where to buy. A key or a Play purchase token: what it unlocks, or why not. Resolves to [status, body].
+// Resolves to [plan, 'ok'] or [null, 'bad' | 'down'].
+async function check(claim, env) {
+  if (claim.kind === 'key') return checkKey(claim.value, env);
+  const r = await checkPlay(claim.value, env);
+  return [r === 'ok' ? 'pass' : null, r];
+}
+
+// A plan belongs to an account. The account's plan is kept at entitlements/{uid} and checked again
+// with Gumroad or Google Play on every visit, so a refund or an ended membership takes effect.
+// A key or Play purchase belongs to the first account that claims it (keys/{hash}), and people
+// under 18 cannot buy. Resolves to [status, body].
 export async function quizPass(body, env) {
-  if (typeof body?.play === 'string' && body.play) {
+  const user = await verifyToken(body?.token, env);
+  if (!user) return [401, { code: 'sign_in' }];
+  let claim = null;
+  if (typeof body.play === 'string' && body.play) {
     if (body.play.length > MAX_TOKEN) return [400, { code: 'invalid_request' }];
-    const r = await checkPlay(body.play, env);
-    if (r === 'ok') return [200, unlocked('pass')];
-    return r === 'down' ? [503, { code: 'unavailable' }] : [403, { code: 'invalid_key' }];
+    claim = { kind: 'play', value: body.play };
+  } else if (typeof body.key === 'string' && body.key.trim()) {
+    if (body.key.trim().length > MAX_KEY) return [400, { code: 'invalid_request' }];
+    claim = { kind: 'key', value: body.key.trim() };
   }
-  const key = typeof body?.key === 'string' ? body.key.trim() : '';
-  if (!key) return [200, { buy: env.QUIZ_PASS_URL || '', price: env.QUIZ_PASS_PRICE || '' }];
-  if (key.length > MAX_KEY) return [400, { code: 'invalid_request' }];
-  const [plan, r] = await checkKey(key, env);
-  if (r === 'ok') return [200, unlocked(plan)];
-  return r === 'down' ? [503, { code: 'unavailable' }] : [403, { code: 'invalid_key' }];
+  try {
+    const profile = await getDoc(env, `users/${user.sub}`);
+    if (!profile) return [403, { code: 'no_profile' }];
+    if (isMinor(profile.birth)) return [403, { code: 'minor' }];
+    const ent = await getDoc(env, `entitlements/${user.sub}`);
+    const held = ent?.plan ? { kind: ent.kind, value: ent.value } : null, c = claim || held;
+    if (!c) return [200, { plan: '' }];
+    const [plan, r] = await check(c, env);
+    if (r === 'down') return [503, { code: 'unavailable' }];
+    if (r !== 'ok') {
+      if (!claim) await setFields(env, `entitlements/${user.sub}`, { plan: '', kind: '', value: '' });
+      return claim && held ? [200, unlocked(ent.plan)] : [403, { code: 'invalid_key' }];
+    }
+    if (claim) {
+      const id = await sha256(`${claim.kind}:${claim.value}`), owner = await getDoc(env, `keys/${id}`);
+      if (owner && owner.uid !== user.sub) return [409, { code: 'key_taken' }];
+      if (!owner) await setFields(env, `keys/${id}`, { uid: user.sub, at: new Date() });
+      // a new key never replaces a bigger plan the account already has
+      if (!held || RANK[plan] >= RANK[ent.plan]) await setFields(env, `entitlements/${user.sub}`, { plan, kind: claim.kind, value: claim.value, at: new Date() });
+      else return [200, unlocked(ent.plan)];
+    }
+    return [200, unlocked(plan)];
+  } catch (e) {
+    console.error(`Plans: ${e.message}`);
+    return [503, { code: 'unavailable' }];
+  }
 }
 
 // The public links and prices for the Support page. Anything not set is left out.

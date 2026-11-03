@@ -50,3 +50,22 @@ To turn on the Quiz Pass in the Android app:
 
 The app sends the purchase token to `/api/quiz`, which checks it with Google before sending
 the Quiz Pass questions. "Restore a purchase" finds an earlier purchase on the same Google account.
+
+## Accounts (Firebase)
+
+Sign-in, age groups and parent consent use Firebase Auth and Firestore. Until the real project is
+set up, everything runs on the local emulators: run `npm run emulators` next to `npm start`.
+
+To go live:
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project and add a **Web app**.
+   Copy its settings into `FIREBASE` at the top of `src/accounts.js`.
+2. **Authentication > Sign-in method:** turn on Email/Password (with **Email link** too, for parent
+   consent) and Google. Under **Settings > Authorized domains**, add `lamplight-dto.pages.dev`.
+3. **Firestore Database:** create it, then publish the rules: `npx firebase deploy --only firestore:rules --project <id>`.
+4. **Service account** (Project settings > Service accounts > Generate new private key). In Cloudflare
+   Pages > Settings > Variables and Secrets, set `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT`
+   (the whole JSON), then `npm run deploy`.
+5. **Google sign-in in the apps:** add the Android and iOS apps in Firebase, put `google-services.json`
+   in `android/app/` and `GoogleService-Info.plist` in `ios/App/App/`, then
+   `npm i @capacitor-firebase/authentication` and `npx cap sync`. The button appears once the plugin is in.

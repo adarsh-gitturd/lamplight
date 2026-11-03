@@ -8,14 +8,16 @@
     "app:sync": "python3 src/build.py && npx cap sync",
     "android": "npm run app:sync && cd android && ./gradlew assembleDebug",
     "android:release": "npm run app:sync && cd android && ./gradlew bundleRelease",
-    "ios": "npm run app:sync && npx cap open ios"
+    "ios": "npm run app:sync && npx cap open ios",
+    "emulators": "firebase emulators:start --project demo-lamplight"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^8.6.0",
     "@capacitor/core": "^8.6.0",
     "@capacitor/ios": "^8.6.0",
-    "@capgo/native-purchases": "^8.9.6"
+    "@capgo/native-purchases": "^8.9.6",
+    "firebase": "^12.19.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
@@ -27,6 +29,8 @@
     "@fontsource/libre-caslon-display": "^5.3.0",
     "@fontsource/libre-caslon-text": "^5.3.0",
     "@fontsource/literata": "^5.3.0",
+    "esbuild": "^0.28.2",
+    "firebase-tools": "^15.34.2",
     "pdfkit": "^0.20.2"
   }
 }

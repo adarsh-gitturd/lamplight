@@ -5,3 +5,6 @@ dist/
 .wrangler/
 www/
 packs/
+site/vendor/
+*-debug.log
+.firebase/
