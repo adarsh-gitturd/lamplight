@@ -415,7 +415,7 @@ img { display: block; }
 .opt.on { background: var(--leather); color: var(--bind-ink); border-color: transparent; }
 .tog { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 1.05rem; }
 .tog input { accent-color: var(--rubric); width: 18px; height: 18px; }
-.preview { position: sticky; top: 0; z-index: 2; font-family: var(--read); font-size: var(--fs); line-height: var(--lh); margin-top: 14px; padding: 12px 14px; background: var(--leaf); border-radius: 8px; box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .5); }
+.preview { font-family: var(--read); font-size: var(--fs); line-height: var(--lh); margin-top: 14px; padding: 12px 14px; background: var(--leaf); border-radius: 8px; box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .5); }
 .preview small { display: block; font: 500 .9rem var(--sc); letter-spacing: .05em; text-transform: lowercase; color: var(--rubric); }
 input[type=range] { accent-color: var(--rubric); width: 100%; }
 
@@ -618,7 +618,7 @@ body:not(.over) .foot { display: none; }
   .tabs::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.5px; background: var(--foil); }
   .tabs button { display: grid; justify-items: center; align-content: center; gap: 1px; font-size: .78rem; }
   .tabs button.on { color: var(--bind-ink); }
-  .tabs #tabback { border-right: 1px solid color-mix(in srgb, var(--bind-soft) 22%, transparent); margin-block: 9px; }
+  .tabs #tabback { border-left: 1px solid color-mix(in srgb, var(--bind-soft) 22%, transparent); margin-block: 9px; }
   .tabs #tabback:disabled { opacity: .35; }
   #view { padding-bottom: var(--tabs); }
   .cols2, .plans { grid-template-columns: minmax(0, 1fr); gap: 26px; }

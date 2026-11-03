@@ -49,13 +49,14 @@ const BOOK_TITLE = { PSA: 'Psalm' };
 /* storage: settings stay on this device, the reader's own marks also sync */
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? { ...d, ...JSON.parse(v) } : d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
-const DEF = { font: '', size: 1.16, lh: 1.72 };
+// text size is measured against BASE, the size the styles are written for
+const BASE = 1.16, DEF = { font: 'literata', size: 1.61, lh: 1.72 };
 const S = load('lamp.set', { tr: 'BSB', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
 const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
-// Ember is the default theme; a reader who never picked one moves to it, once (themeSet marks a choice)
-if (!S.themeSet && !S.theme) S.theme = 'ember';
+// the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
+if (S.dv !== 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
 const saveSet = () => put('lamp.set', S);
 let syncRef = null, syncTimer = 0, dbH = null, userH = null, userId = '';
 function saveUser() {
@@ -213,9 +214,9 @@ function setTheme() {
   const r = document.documentElement;
   S.theme ? r.setAttribute('data-bt', S.theme) : r.removeAttribute('data-bt');
   S.font ? r.setAttribute('data-rf', S.font) : r.removeAttribute('data-rf');
-  r.style.fontSize = S.size / DEF.size * 100 + '%';
-  r.style.setProperty('--k', S.size / DEF.size);
-  r.classList.toggle('bigtext', S.size / DEF.size > 1.15);
+  r.style.fontSize = S.size / BASE * 100 + '%';
+  r.style.setProperty('--k', S.size / BASE);
+  r.classList.toggle('bigtext', S.size / BASE > 1.15);
   r.style.setProperty('--lh', S.lh);
   const h = $('#heroart');
   if (h && !h.getAttribute('src').endsWith(`/${themeArt()}.webp`)) { const k = themeArt(); h.outerHTML = artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"'); const c = $('#herocred'); if (c) c.innerHTML = artCredit(k); }
@@ -674,7 +675,7 @@ function drawer() {
   <h3>Theme</h3><div class="swatches">${THEMES.map(([id, n, art, a, g]) => `<button class="swatch ${S.theme === id ? 'on' : ''}" data-theme-id="${id}" style="--c-a:${a};--c-g:${g}">${artImg(art || (isDark() ? 'starry' : 'rainy'), true)}${n}<em></em></button>`).join('')}</div>
   <h3>Translation</h3><div class="optrow">${Object.keys(TR).map(t => `<button class="opt ${S.tr === t ? 'on' : ''}" data-tr="${t}" title="${TR[t]}">${t}</button>`).join('')}</div>
   <h3>Typeface</h3><div class="optrow">${fonts.map(([id, n]) => `<button class="opt ${S.font === id ? 'on' : ''}" data-font="${id}">${n}</button>`).join('')}</div>
-  <h3><label for="rs">Text size</label></h3><input id="rs" type="range" min=".95" max="1.7" step=".03" value="${S.size}">
+  <h3><label for="rs">Text size</label></h3><input id="rs" type="range" min=".95" max="2.1" step=".03" value="${S.size}">
   <h3><label for="rl">Line spacing</label></h3><input id="rl" type="range" min="1.45" max="2.1" step=".03" value="${S.lh}">
   <p style="margin-top:12px"><button class="btn" data-act="resettext">Reset text settings</button></p>
   <h3>Layout</h3>
@@ -1690,7 +1691,7 @@ function moreMenu() {
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
     <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
-    <button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button data-nav="today">${IC.sun}Today</button><button data-nav="read">${IC.book}Read</button><button data-nav="topics">${IC.list}Topics</button><button data-nav="help">${IC.help}Help</button><button data-nav="more">${IC.more}More</button>
+    <button data-nav="today">${IC.sun}Today</button><button data-nav="read">${IC.book}Read</button><button data-nav="topics">${IC.list}Topics</button><button data-nav="help">${IC.help}Help</button><button data-nav="more">${IC.more}More</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button>
   </nav>
   <div id="overlay" hidden></div><div id="drawer" class="drawer" hidden></div><div id="pop" class="pop" hidden></div><div id="toast" class="toast" hidden role="status"></div><div id="welcome" class="welcome" hidden></div>`);
   welcomeEvents();

@@ -27,5 +27,5 @@ const TODAY_PICKS = {
   aged: ['grief', 'illness', 'eternity', 'gratitude', 'loneliness', 'perseverance', 'prayer', 'resurrection'],
 };
 // what older readers start with; they can still change it in Themes and reading
-const AGED_READING = { size: 1.4, lh: 1.85 };
+const AGED_READING = { size: 1.79, lh: 1.85 };
 const topicFor = (g, group) => group !== 'child' || !ADULT_TOPICS.has(g.id);
