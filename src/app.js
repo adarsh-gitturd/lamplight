@@ -216,8 +216,16 @@ function setTheme() {
   const h = $('#heroart');
   if (h && !h.getAttribute('src').endsWith(`/${themeArt()}.webp`)) { const k = themeArt(); h.outerHTML = artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"'); const c = $('#herocred'); if (c) c.innerHTML = artCredit(k); }
 }
+// each history entry carries how many pages deep it is, so Back knows when there is a page to return to
+let depth = history.state?.d || 0;
+try { history.replaceState({ d: depth }, '', location.href); } catch { /* sandboxed */ }
+// an entry with no mark is a link or address typed by hand, one page further on
+function synced() {
+  if (history.state) depth = history.state.d || 0;
+  else { depth++; try { history.replaceState({ d: depth }, '', location.hash); } catch { /* sandboxed */ } }
+}
 function go(tok, push = true) {
-  if (push) { try { history.pushState(null, '', '#' + tok); } catch { /* sandboxed */ } }
+  if (push) { try { history.pushState({ d: ++depth }, '', '#' + tok); } catch { /* sandboxed */ } }
   closeAll(); route(true, tok);
 }
 let current = '';
@@ -225,6 +233,8 @@ function route(scroll = true, tok) {
   tok = tok || location.hash.slice(1) || 'today';
   current = tok;
   stopSpeak();
+  const bk = $('#tabback');
+  if (bk) bk.disabled = depth < 1;
   $$('[data-nav]').forEach(b => {
     const n = b.dataset.nav;
     b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')));
@@ -1207,7 +1217,7 @@ async function vQuizPlay(id) {
     title = 'Today\'s quiz'; sub = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); art = 'philosopher';
   } else {
     const lv = levelOf(l);
-    const toHub = () => { try { history.replaceState(null, '', '#quiz'); } catch { /* sandboxed */ } go('quiz', false); };
+    const toHub = () => { try { history.replaceState({ d: depth }, '', '#quiz'); } catch { /* sandboxed */ } go('quiz', false); };
     if (!lv || (t !== 'mix' && !topicOf(t)) || (lv.pass && !CAN_PASS)) return toHub();
     if (lockOf(t, l)) await loadPass();
     const need = lockOf(t, l);
@@ -1403,6 +1413,7 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Copying is blocked here. Select the text instead.'); }
 }
 const ACT = {
+  back: () => { if (depth > 0) history.back(); },
   ask: askHelp,
   stopask() { helpCtl?.abort(); },
   sendcontact: sendContact,
@@ -1511,8 +1522,8 @@ document.addEventListener('keydown', e => {
   }
 });
 addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 40), { passive: true });
-addEventListener('popstate', () => route());
-addEventListener('hashchange', () => { if (location.hash.slice(1) !== current) route(); });
+addEventListener('popstate', () => { synced(); route(); });
+addEventListener('hashchange', () => { if ((location.hash.slice(1) || 'today') !== current) { synced(); route(); } });
 function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
   const items = [['quiz', 'Quizzes'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['qa', 'Questions and answers'], ['people', 'People and nations'], ['plans', 'Reading plans'], ['saved', 'Saved'], ['contents', 'Contents'], ['about', 'About'], ['contact', 'Contact']];
@@ -1533,7 +1544,7 @@ function moreMenu() {
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
     <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
-    <button data-nav="today">${IC.sun}Today</button><button data-nav="read">${IC.book}Read</button><button data-nav="topics">${IC.list}Topics</button><button data-nav="help">${IC.help}Help</button><button data-nav="more">${IC.more}More</button>
+    <button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button data-nav="today">${IC.sun}Today</button><button data-nav="read">${IC.book}Read</button><button data-nav="topics">${IC.list}Topics</button><button data-nav="help">${IC.help}Help</button><button data-nav="more">${IC.more}More</button>
   </nav>
   <div id="overlay" hidden></div><div id="drawer" class="drawer" hidden></div><div id="pop" class="pop" hidden></div><div id="toast" class="toast" hidden role="status"></div>`);
   document.body.style.overflow = '';
