@@ -3334,10 +3334,12 @@ const BOOK_TITLE = { PSA: 'Psalm' };
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? { ...d, ...JSON.parse(v) } : d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
 const DEF = { font: '', size: 1.16, lh: 1.72 };
-const S = load('lamp.set', { tr: 'BSB', theme: '', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
+const S = load('lamp.set', { tr: 'BSB', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
 const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
+// Ember is the default theme; a reader who never picked one moves to it, once (themeSet marks a choice)
+if (!S.themeSet && !S.theme) S.theme = 'ember';
 const saveSet = () => put('lamp.set', S);
 let syncRef = null, syncTimer = 0, dbH = null, userH = null, userId = '';
 function saveUser() {
@@ -4801,7 +4803,7 @@ document.addEventListener('click', e => {
     saveUser(); return renderStudy();
   }
   if ((el = c('[data-jump]'))) { $('#v' + el.dataset.jump)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return selectVerse(+el.dataset.jump); }
-  if ((el = c('[data-theme-id]'))) { S.theme = el.dataset.themeId; saveSet(); setTheme(); $$('.swatch').forEach(b => b.classList.toggle('on', b === el)); return; }
+  if ((el = c('[data-theme-id]'))) { S.theme = el.dataset.themeId; S.themeSet = 1; saveSet(); setTheme(); $$('.swatch').forEach(b => b.classList.toggle('on', b === el)); return; }
   if ((el = c('[data-tr]'))) { S.tr = el.dataset.tr; saveSet(); $('#trsel').value = S.tr; $$('[data-tr]').forEach(b => b.classList.toggle('on', b === el)); return route(false, current); }
   if ((el = c('[data-font]'))) { S.font = el.dataset.font; saveSet(); setTheme(); document.fonts?.load('400 18px ' + getComputedStyle(document.documentElement).getPropertyValue('--read')).catch(() => {}); $$('[data-font]').forEach(b => b.classList.toggle('on', b === el)); return; }
   if ((el = c('[data-expand]'))) return expand(el);
