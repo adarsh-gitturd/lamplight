@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "959600442269-mdjtffe551tek513tef5vq4sl7bdls2s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.adarshwilson.lamplight",
+            "certificate_hash": "a6244371e1bbac85fdb0fca29d6b0dde0bce8d46"
+          }
+        },
+        {
           "client_id": "959600442269-cvcl3roarofr9vdpnv5g9ls5l68tp50c.apps.googleusercontent.com",
           "client_type": 3
         }
