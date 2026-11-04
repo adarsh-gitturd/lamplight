@@ -908,3 +908,4 @@ body.welcoming { overflow: hidden; }
   .wl-art, .wl-lamp svg path:first-child, .wl-brand h1 { animation: none; }
   .wl-enter { animation: none; }
 }
+.rngv { float: right; font: 500 .95rem var(--ui); color: var(--gilt); font-variant-numeric: tabular-nums; }

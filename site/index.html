@@ -913,6 +913,7 @@ body.welcoming { overflow: hidden; }
   .wl-art, .wl-lamp svg path:first-child, .wl-brand h1 { animation: none; }
   .wl-enter { animation: none; }
 }
+.rngv { float: right; font: 500 .95rem var(--ui); color: var(--gilt); font-variant-numeric: tabular-nums; }
 
 </style>
 <script src="vendor/firebase.js"></script>
@@ -3370,7 +3371,11 @@ const BOOK_TITLE = { PSA: 'Psalm' };
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? { ...d, ...JSON.parse(v) } : d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
 // text size is measured against BASE, the size the styles are written for
-const BASE = 1.16, DEF = { font: 'literata', size: 1.13, lh: 1.72 };
+const BASE = 1.16, DEF = { font: 'literata', size: 1.0075, lh: 1.515 };
+// the reading sliders run from 0 to 100%, across these ranges; the defaults sit at 5% and 10%
+const SIZE_R = [.95, 2.1], LH_R = [1.45, 2.1];
+const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
+const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
 const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
@@ -3378,7 +3383,9 @@ let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
 if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
 // then every default size became 30% smaller; readers still on an old default move to the new one (dv 3)
-if (S.dv === 2) { S.size = { 1.61: DEF.size, 1.79: AGED_READING.size }[S.size] ?? S.size; S.dv = 3; put('lamp.set', S); }
+if (S.dv === 2) { S.size = { 1.61: 1.13, 1.79: AGED_READING.size }[S.size] ?? S.size; S.dv = 3; put('lamp.set', S); }
+// and then 5% along the text size slider and 10% along line spacing (dv 4)
+if (S.dv === 3) { if (S.size === 1.13) S.size = DEF.size; if (S.lh === 1.72) S.lh = DEF.lh; S.dv = 4; put('lamp.set', S); }
 const saveSet = () => put('lamp.set', S);
 let syncRef = null, syncTimer = 0, dbH = null, userH = null, userId = '';
 function saveUser() {
@@ -3999,16 +4006,16 @@ function drawer() {
   <h3>Theme</h3><div class="swatches">${THEMES.map(([id, n, art, a, g]) => `<button class="swatch ${S.theme === id ? 'on' : ''}" data-theme-id="${id}" style="--c-a:${a};--c-g:${g}">${artImg(art || (isDark() ? 'starry' : 'rainy'), true)}${n}<em></em></button>`).join('')}</div>
   <h3>Translation</h3><div class="optrow">${Object.keys(TR).map(t => `<button class="opt ${S.tr === t ? 'on' : ''}" data-tr="${t}" title="${TR[t]}">${t}</button>`).join('')}</div>
   <h3>Typeface</h3><div class="optrow">${fonts.map(([id, n]) => `<button class="opt ${S.font === id ? 'on' : ''}" data-font="${id}">${n}</button>`).join('')}</div>
-  <h3><label for="rs">Text size</label></h3><input id="rs" type="range" min=".95" max="2.1" step=".03" value="${S.size}">
-  <h3><label for="rl">Line spacing</label></h3><input id="rl" type="range" min="1.45" max="2.1" step=".03" value="${S.lh}">
+  <h3><label for="rs">Text size</label><output id="rsv" for="rs" class="rngv">${along(S.size, SIZE_R)}%</output></h3><input id="rs" type="range" min="0" max="100" step="1" value="${along(S.size, SIZE_R)}">
+  <h3><label for="rl">Line spacing</label><output id="rlv" for="rl" class="rngv">${along(S.lh, LH_R)}%</output></h3><input id="rl" type="range" min="0" max="100" step="1" value="${along(S.lh, LH_R)}">
   <p style="margin-top:12px"><button class="btn" data-act="resettext">Reset text settings</button></p>
   <h3>Layout</h3>
   <label class="tog">Words of Jesus in red<input id="optred" type="checkbox" ${S.red ? 'checked' : ''}></label>
   <label class="tog">Verse numbers<input id="optnum" type="checkbox" ${S.nums ? 'checked' : ''}></label>
   <label class="tog">Each verse on its own line<input id="optper" type="checkbox" ${S.perverse ? 'checked' : ''}></label>`;
   const rerender = () => { saveSet(); setTheme(); if (R && BM[current.split('.')[0]]) route(false, current); };
-  $('#rs').oninput = e => { S.size = +e.target.value; saveSet(); setTheme(); };
-  $('#rl').oninput = e => { S.lh = +e.target.value; saveSet(); setTheme(); };
+  $('#rs').oninput = e => { S.size = fromAlong(+e.target.value, SIZE_R); $('#rsv').value = `${e.target.value}%`; saveSet(); setTheme(); };
+  $('#rl').oninput = e => { S.lh = fromAlong(+e.target.value, LH_R); $('#rlv').value = `${e.target.value}%`; saveSet(); setTheme(); };
   $('#optred').onchange = e => { S.red = e.target.checked; $('#reader')?.classList.toggle('nored', !S.red); saveSet(); };
   $('#optnum').onchange = e => { S.nums = e.target.checked; $('#reader')?.classList.toggle('nonum', !S.nums); saveSet(); };
   $('#optper').onchange = e => { S.perverse = e.target.checked; rerender(); };
