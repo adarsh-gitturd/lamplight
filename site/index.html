@@ -2909,7 +2909,7 @@ const TODAY_PICKS = {
   aged: ['grief', 'illness', 'eternity', 'gratitude', 'loneliness', 'perseverance', 'prayer', 'resurrection'],
 };
 // what older readers start with; they can still change it in Themes and reading
-const AGED_READING = { size: 1.79, lh: 1.85 };
+const AGED_READING = { size: 1.25, lh: 1.85 };
 const topicFor = (g, group) => group !== 'child' || !ADULT_TOPICS.has(g.id);
 
 /* accounts. Firebase Auth signs readers in. users/{uid} holds a reader's name, date of birth
@@ -3370,13 +3370,15 @@ const BOOK_TITLE = { PSA: 'Psalm' };
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? { ...d, ...JSON.parse(v) } : d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
 // text size is measured against BASE, the size the styles are written for
-const BASE = 1.16, DEF = { font: 'literata', size: 1.61, lh: 1.72 };
+const BASE = 1.16, DEF = { font: 'literata', size: 1.13, lh: 1.72 };
 const S = load('lamp.set', { tr: 'BSB', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
 const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
-if (S.dv !== 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
+if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
+// then every default size became 30% smaller; readers still on an old default move to the new one (dv 3)
+if (S.dv === 2) { S.size = { 1.61: DEF.size, 1.79: AGED_READING.size }[S.size] ?? S.size; S.dv = 3; put('lamp.set', S); }
 const saveSet = () => put('lamp.set', S);
 let syncRef = null, syncTimer = 0, dbH = null, userH = null, userId = '';
 function saveUser() {
