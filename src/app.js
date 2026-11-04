@@ -849,6 +849,8 @@ function vAbout() {
   <h2>Paintings</h2>
   <p>Every painting is a public-domain work, reproduced from Wikimedia Commons and cropped to fit.</p>
   <ul class="credits">${Object.keys(ART).sort((a, b) => ART[a][1].localeCompare(ART[b][1])).map(k => `<li>${artCredit(k)}</li>`).join('')}</ul>
+  <h2>Privacy</h2>
+  <p>No ads, no tracking, and your information is never sold. Read the <a class="rf" href="${API}/privacy.html" target="_blank" rel="noopener">privacy policy</a>, or see <a class="rf" href="${API}/delete-account.html" target="_blank" rel="noopener">how to delete your account</a>.</p>
   </div></div>`;
 }
 

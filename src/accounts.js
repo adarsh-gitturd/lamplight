@@ -9,6 +9,7 @@ const FIREBASE = { apiKey: 'AIzaSyADX8FrfSNprinbhJvhQPe99Fg80cHv6Z8', authDomain
 const EMULATED = !FIREBASE.apiKey;
 // the consent email links back here: the website itself, or the public site from the apps
 const site = () => API || location.origin;
+const policyLink = (label = 'privacy policy') => `<a href="${site()}/privacy.html" target="_blank" rel="noopener">${label}</a>`;
 const USER_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>';
 const GOOGLE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4 5.6-4Z"/></svg>';
 
@@ -194,7 +195,7 @@ function renderWelcome() {
       <form class="wl-form" data-wf="signup">${wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}
       ${wField('wpw', 'Password', 'password', 'new-password', 'minlength="8"')}${wField('wbirth', 'Date of birth', 'date', 'bday', `max="${isoToday()}" min="1900-01-01"`)}
       <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account. Until they do, you can read but not save or play quizzes.</p></div>
-      <p class="wl-small left" id="wgroup"></p>${err}<button class="wl-btn" type="submit">Create account</button></form>
+      <p class="wl-small left" id="wgroup"></p>${err}<button class="wl-btn" type="submit">Create account</button><p class="wl-small">See how Lamplight keeps your information in the ${policyLink()}.</p></form>
       ${google}<p class="wl-small">Already have an account? <button class="wl-link in" data-w="screen" data-to="signin">Sign in</button></p>`,
     profile: () => `${close}<h2 id="wl-h" class="wl-h">One more step</h2><p class="wl-sub">Your date of birth sets what Lamplight puts forward for your age. It cannot be changed later.</p>
       <form class="wl-form" data-wf="profile">${wField('wname', 'Your name', 'text', 'name', `maxlength="60" value="${esc(ME?.name || '')}"`)}${wField('wbirth', 'Date of birth', 'date', 'bday', `max="${isoToday()}" min="1900-01-01"`)}
@@ -355,7 +356,7 @@ function vAccount() {
     ${ME.minor ? `<div class="acct-row"><span class="kick">Parent or guardian</span><b>${esc(ME.parentEmail)}</b><p>${ME.consent === 'ok' ? 'Confirmed your account.' : 'Has not confirmed your account yet.'}</p>${ME.consent === 'ok' ? '' : '<button class="btn" data-act="pending">Send the email again</button>'}</div>` : ''}
     ${ME.minor ? '' : `<div class="acct-row"><span class="kick">Plan</span><b>${plan ? esc(plan) : 'Free'}</b><p>${plan ? 'Works on every device you sign in to.' : 'Paid plans unlock more quizzes, packs and host mode.'}</p><button class="btn" data-go="${plan ? 'quiz' : 'support'}">${plan ? 'Go to quizzes' : 'See the plans'}</button></div>`}
   </section>
-  <section class="block"><div class="askrow"><button class="btn" data-act="signout">Sign out</button></div></section>
+  <section class="block"><div class="askrow"><button class="btn" data-act="signout">Sign out</button></div><p class="src">Read the ${policyLink()}.</p></section>
   <section class="block acct-danger"><h2 class="group-h">Delete your account</h2><p class="qz-lead">This deletes your account, your highlights, notes, bookmarks and quiz scores. It cannot be undone.${plan ? ' Your paid plan cannot be moved to another account afterwards.' : ''}</p>
     <div id="delbox" class="askrow"><button class="btn" data-act="delask">Delete my account</button></div></section></div>`;
 }

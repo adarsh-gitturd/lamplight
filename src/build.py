@@ -46,6 +46,9 @@ dist.mkdir(exist_ok=True)
 (dist / 'index.html').write_text(page, encoding='utf-8')
 for name in ('art', 'data', 'vendor'):
     shutil.copytree(site / name, dist / name, dirs_exist_ok=True)
+# the privacy policy and account deletion pages, linked from the app and the store listings
+for name in ('privacy.html', 'delete-account.html'):
+    shutil.copy(site / name, dist / name)
 
 # www/ is the copy inside the Android and iOS apps. It is dist/ with the fonts
 # bundled, so the apps look right with no connection.
