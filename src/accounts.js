@@ -175,7 +175,7 @@ async function signOutNow() {
 
 /* the welcome screen: sign in, create an account, or read as a guest */
 // shown in small type on the first screen, so testers know which version they have; update with each release
-const RELEASE = { name: 'Version 5', notes: ['A journal for your thoughts and verse notes, by day, week, month or year', 'A new bar along the bottom: Menu, Home, Back and Forward', 'Back now returns to the page, and the place on it, you came from'] };
+const RELEASE = { name: 'Version 6', notes: ['Book names on the shelf and in the book lists now change to Tamil or Malayalam with the Bible text', 'The reading settings panel no longer covers the bar along the bottom'] };
 const W = { open: false, screen: 'home', note: '', closable: true };
 const PAINTINGS = ['starry', 'morning', 'sierra'];
 function welcome(screen = 'home', note = '') {

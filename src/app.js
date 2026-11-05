@@ -342,7 +342,7 @@ function contentsHTML() {
     for (const b of BOOKS.filter(x => x.ot === t)) {
       if (b.sec !== last) { h += `<h3>${esc(b.sec)}</h3>`; last = b.sec; }
       const n = b.v.filter((_, i) => U.read[chapterKey(b.id, i + 1)]).length, pct = n / b.v.length * 100;
-      h += `<div class="bookrow"><button class="leader" data-pick="${b.id}"><span class="nm">${esc(b.name)}</span><span class="dots"></span><span class="pg">${b.v.length}</span></button>${n ? `<i class="prog" style="width:${pct}%"></i>` : ''}</div>`;
+      h += `<div class="bookrow"><button class="leader" data-pick="${b.id}"><span class="nm">${bnameHTML(b)}</span><span class="dots"></span><span class="pg">${b.v.length}</span></button>${n ? `<i class="prog" style="width:${pct}%"></i>` : ''}</div>`;
     }
     return h;
   };
@@ -352,9 +352,9 @@ const SECS = () => [...new Set(BOOKS.map(b => b.sec))];
 function shelfHTML() {
   const secs = SECS(), row = t => BOOKS.filter(b => b.ot === t).map(b => {
     const ch = b.v.length, words = b.v.reduce((a, x) => a + x, 0);
-    const w = (25 + Math.log2(words) * 1.6) / 16, h = Math.max(b.name.length * 7.6 + 62, 136 + Math.min(ch, 60) * .95) / 16;
+    const nm = bname(b), w = (25 + Math.log2(words) * 1.6) / 16, h = Math.max(nm.length * 7.6 + 62, 136 + Math.min(ch, 60) * .95) / 16;
     const n = b.v.filter((_, i) => U.read[chapterKey(b.id, i + 1)]).length;
-    return `<div class="spine-w"><button class="bk c${secs.indexOf(b.sec)}${n === ch ? ' done' : ''}" style="--w:${w.toFixed(2)}rem;--h:min(${h.toFixed(2)}rem,calc(var(--row) - 4px))" data-pick="${b.id}" title="${esc(b.name)}, ${ch} chapter${ch > 1 ? 's' : ''}" aria-label="${esc(b.name)}"><span>${esc(b.name)}</span>${n ? `<i style="height:${Math.min(100, n / ch * 100)}%"></i>` : ''}</button></div>`;
+    return `<div class="spine-w"><button class="bk c${secs.indexOf(b.sec)}${n === ch ? ' done' : ''}" style="--w:${w.toFixed(2)}rem;--h:min(${h.toFixed(2)}rem,calc(var(--row) - 4px))" data-pick="${b.id}" title="${esc(nm)}, ${ch} chapter${ch > 1 ? 's' : ''}" aria-label="${esc(nm)}"><span lang="${S.lang}">${esc(nm)}</span>${n ? `<i style="height:${Math.min(100, n / ch * 100)}%"></i>` : ''}</button></div>`;
   }).join('');
   return `<div class="tst">Old Testament</div><div class="shelf">${row(true)}</div><div class="tst" style="margin-top:34px">New Testament</div><div class="shelf">${row(false)}</div>
   <div class="legend">${secs.map((s, i) => `<span class="c${i}"><i></i>${esc(s)}</span>`).join('')}</div>`;
@@ -499,6 +499,11 @@ async function vRead(tok) {
 }
 // each book's name in the Tamil or Malayalam Bible, for the chapter's title
 const bookNames = tr => tr.startsWith('IRV') ? getJSON(`text/${tr}/names.json`).catch(() => ({})) : Promise.resolve({});
+// the names on the shelf and in the book lists follow the reader's language, once loaded (loadNames)
+const LNAMES = {};
+const loadNames = () => { const tr = readTr(); return bookNames(tr).then(n => { LNAMES[tr] = n; }); };
+const bname = b => LNAMES[readTr()]?.[b.id] || b.name;
+const bnameHTML = b => S.lang === 'en' ? esc(b.name) : `<span lang="${S.lang}">${esc(bname(b))}</span>`;
 function chTitle(b, c, names) {
   const bm = BM[b], name = names[b] || BOOK_TITLE[b] || bm.name;
   return bm.v.length === 1 ? names[b] || bm.name : `${name} ${c}`;
@@ -507,6 +512,7 @@ const trCredit = tr => tr.startsWith('IRV') ? `${esc(IRV_CREDIT)}.` : `${esc(TR[
 // a new language or version: an open chapter keeps its place and its chosen verse
 async function retext() {
   paintTr();
+  await loadNames();
   if (!R || !$('#text')) return route(false, current);
   const tr = readTr();
   let data, names;
@@ -653,8 +659,8 @@ function picker(book, sec) {
   const list = q => {
     const secs = [...new Set(BOOKS.map(b => b.sec))];
     $('#pl').innerHTML = secs.map(s => {
-      const bs = BOOKS.filter(b => b.sec === s && (!q || b.name.toLowerCase().includes(q) || aliasId(q) === b.id));
-      return bs.length ? `<section class="${s === sec ? 'at' : ''}"><div class="sh">${artImg(SECTION_ART[s], true)}<h3>${esc(s)}</h3></div><div class="bl">${bs.map(b => `<button class="b ${R?.b === b.id ? 'cur' : ''}" data-pick="${b.id}">${esc(b.name)}</button>`).join('')}</div></section>` : '';
+      const bs = BOOKS.filter(b => b.sec === s && (!q || b.name.toLowerCase().includes(q) || bname(b).toLowerCase().includes(q) || aliasId(q) === b.id));
+      return bs.length ? `<section class="${s === sec ? 'at' : ''}"><div class="sh">${artImg(SECTION_ART[s], true)}<h3>${esc(s)}</h3></div><div class="bl">${bs.map(b => `<button class="b ${R?.b === b.id ? 'cur' : ''}" data-pick="${b.id}">${bnameHTML(b)}</button>`).join('')}</div></section>` : '';
     }).join('');
   };
   list('');
@@ -667,7 +673,7 @@ function pickChapter(id) {
   const b = BM[id], o = $('#overlay'); o.hidden = false;
   if (b.v.length === 1) { closeOv(); return go(`${id}.1`); }
   const sl = BOOK_ART[id] || SECTION_ART[b.sec];
-  o.innerHTML = `<div class="ov"><header class="phead" style="margin-top:0;min-height:240px">${artImg(sl, false, true)}<div class="wrap" style="padding-block:60px 40px"><button class="back" data-act="pickbooks">‹ All books</button><h1>${esc(b.name)}</h1><p>${b.v.length} chapters · ${esc(b.sec)}</p></div></header><div class="wrap"><div style="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;color:#fff"><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div>
+  o.innerHTML = `<div class="ov"><header class="phead" style="margin-top:0;min-height:240px">${artImg(sl, false, true)}<div class="wrap" style="padding-block:60px 40px"><button class="back" data-act="pickbooks">‹ All books</button><h1>${bnameHTML(b)}</h1><p>${b.v.length} chapters · ${esc(b.sec)}</p></div></header><div class="wrap"><div style="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;color:#fff"><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div>
     <div class="chgrid">${b.v.map((_, i) => `<button class="${U.read[chapterKey(id, i + 1)] ? 'read' : ''} ${R?.b === id && R.c === i + 1 ? 'cur' : ''}" data-go="${id}.${i + 1}">${i + 1}</button>`).join('')}</div>
     <p style="margin-top:18px"><button class="rf" data-go="intro.${id}">About ${esc(b.name)}</button></p></div></div>`;
 }
@@ -1921,6 +1927,7 @@ function moreMenu() {
   BM = Object.fromEntries(BOOKS.map(b => [b.id, b]));
   initAccounts();
   applyAge();
+  await loadNames();
   route();
   document.fonts?.ready.then(fitNav);
   // a paid plan is checked again on every visit, so a refund or an ended membership takes effect, once the account is known (initAccounts)
