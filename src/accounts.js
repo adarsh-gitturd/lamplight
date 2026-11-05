@@ -174,6 +174,8 @@ async function signOutNow() {
 }
 
 /* the welcome screen: sign in, create an account, or read as a guest */
+// shown in small type on the first screen, so testers know which version they have; update with each release
+const RELEASE = { name: 'Version 5', notes: ['A journal for your thoughts and verse notes, by day, week, month or year', 'A new bar along the bottom: Menu, Home, Back and Forward', 'Back now returns to the page, and the place on it, you came from'] };
 const W = { open: false, screen: 'home', note: '', closable: true };
 const PAINTINGS = ['starry', 'morning', 'sierra'];
 function welcome(screen = 'home', note = '') {
@@ -213,7 +215,8 @@ function renderWelcome() {
       ${W.note ? `<p class="wl-note">${esc(W.note)}</p>` : ''}
       <div class="wl-acts"><button class="wl-btn" data-w="screen" data-to="signup">Create an account</button><button class="wl-btn ghost" data-w="screen" data-to="signin">Sign in</button>
       <button class="wl-link" data-w="screen" data-to="guest">Continue as a guest</button></div>
-      <p class="wl-small">Guests can read the whole Bible and every study note. Quizzes, saving and paid plans need a free account.</p>`,
+      <p class="wl-small">Guests can read the whole Bible and every study note. Quizzes, saving and paid plans need a free account.</p>
+      <div class="wl-ver"><b>${RELEASE.name}</b><ul>${RELEASE.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`,
     signin: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Welcome back</h2>
       ${google}<form class="wl-form" data-wf="signin">${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}${wField('wpw', 'Password', 'password', 'current-password')}
       <button type="button" class="wl-link sm" data-w="screen" data-to="forgot">Forgot your password?</button>${err}<button class="wl-btn" type="submit">Sign in</button></form>
