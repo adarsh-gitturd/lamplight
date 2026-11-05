@@ -19,6 +19,9 @@ const IC = {
   book: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5Zm0 0v14"/></svg>',
   list: '<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>',
   more: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16.5l-6-4-6 4z"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
+  pen: '<svg viewBox="0 0 24 24"><path d="M5 19.5 6 15 15.5 5.5a2.1 2.1 0 0 1 3 3L9 18zM13.5 7.5l3 3"/></svg>',
   notes: '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>',
   help: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.2v3.6M10.2 10h3.6"/></svg>',
   lamp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1.8 2.4 2.6 3.9 2.6 5.2a2.6 2.6 0 0 1-5.2 0c0-1.3.8-2.8 2.6-5.2Z" fill="#e6b95f" stroke="#e6b95f"/><path d="M3.5 13.5h13.2c1.6 0 2.9-1 3.8-2.2.3 2.5-.8 6.7-5 7.2H9c-3 0-5.5-2.2-5.5-5ZM8 21.5h7"/></svg>',
@@ -66,7 +69,7 @@ const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
-const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
+const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
 if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
@@ -251,25 +254,35 @@ function setTheme() {
   const h = $('#heroart');
   if (h && !h.getAttribute('src').endsWith(`/${themeArt()}.webp`)) { const k = themeArt(); h.outerHTML = artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"'); const c = $('#herocred'); if (c) c.innerHTML = artCredit(k); }
 }
-// each history entry carries how many pages deep it is, so Back knows when there is a page to return to
-let depth = history.state?.d || 0;
-try { history.replaceState({ d: depth }, '', location.href); } catch { /* sandboxed */ }
+// each history entry carries how many pages deep it is, so Back knows when there is a page to
+// return to, and where the page was scrolled to; deepest is the furthest page Forward can reach
+let depth = history.state?.d || 0, deepest = depth;
+try { deepest = Math.max(depth, +sessionStorage.getItem('lamp.top') || 0); } catch { /* private window */ }
+try { history.replaceState({ ...history.state, d: depth }, '', location.href); } catch { /* sandboxed */ }
+const setTop = t => { deepest = t; try { sessionStorage.setItem('lamp.top', t); } catch { /* private window */ } };
 // an entry with no mark is a link or address typed by hand, one page further on
 function synced() {
   if (history.state) depth = history.state.d || 0;
-  else { depth++; try { history.replaceState({ d: depth }, '', location.hash); } catch { /* sandboxed */ } }
+  else { depth++; setTop(depth); try { history.replaceState({ d: depth }, '', location.hash); } catch { /* sandboxed */ } }
 }
+const remember = () => { try { history.replaceState({ ...history.state, d: depth, y: scrollY }, ''); } catch { /* sandboxed */ } };
 function go(tok, push = true) {
-  if (push) { try { history.pushState({ d: ++depth }, '', '#' + tok); } catch { /* sandboxed */ } }
+  // opening the page already shown adds no step to Back
+  if (push && tok !== current) { remember(); try { history.pushState({ d: ++depth }, '', '#' + tok); setTop(depth); } catch { /* sandboxed */ } }
+  else if (push) { try { history.replaceState({ d: depth }, '', '#' + tok); } catch { /* sandboxed */ } }
   closeAll(); route(true, tok);
+}
+function navButtons() {
+  const bk = $('#tabback'), fw = $('#tabfwd');
+  if (bk) bk.disabled = depth < 1;
+  if (fw) fw.disabled = depth >= deepest;
 }
 let current = '';
 function route(scroll = true, tok) {
   tok = tok || location.hash.slice(1) || 'today';
   current = tok;
   stopSpeak();
-  const bk = $('#tabback');
-  if (bk) bk.disabled = depth < 1;
+  navButtons();
   $$('[data-nav]').forEach(b => {
     const n = b.dataset.nav;
     b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')));
@@ -290,6 +303,7 @@ function route(scroll = true, tok) {
   if (a === 'person') return vPerson(b);
   if (tok === 'plans') return vPlans();
   if (tok === 'saved') return vSaved();
+  if (tok === 'journal') return vJournal();
   if (tok === 'contents') return vContents();
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
@@ -306,7 +320,7 @@ function route(scroll = true, tok) {
   if (tok === 'admin') return vAdmin();
   if (tok === 'contact') return vContact();
   if (a === 'intro') return vIntro(b);
-  if (tok === 'read') { go(U.last || 'JHN.1', false); return; }
+  if (tok === 'read') { try { history.replaceState({ d: depth }, '', '#' + (U.last || 'JHN.1')); } catch { /* sandboxed */ } return route(scroll, U.last || 'JHN.1'); }
   if (BM[a]) return vRead(tok);
   vToday();
 }
@@ -584,7 +598,8 @@ async function tabCmp(b) {
 function tabMine(b) {
   const k = selKeys()[0];
   if (!canSave()) { b.innerHTML = `<p class="qz-lead">Write your own notes on any verse, and find them again on every device.</p><div class="askrow"><button class="btn solid" data-act="${ME?.consent === 'pending' ? 'pending' : 'signup'}">${ME?.consent === 'pending' ? ME.parentEmail ? 'Waiting for your parent' : 'Ask a parent to approve your account' : 'Create an account to take notes'}</button></div>`; return; }
-  b.innerHTML = `<label for="mynote" class="kick" style="display:block">Your note on ${esc(selLabel())}</label><textarea class="mynote" id="mynote" placeholder="What is this passage saying to you?">${esc(U.notes[k] || '')}</textarea><p class="src">${syncRef ? 'Saved to your account.' : 'Saved on this device.'}</p>`;
+  b.innerHTML = `<label for="mynote" class="kick" style="display:block">Your note on ${esc(selLabel())}</label><textarea class="mynote" id="mynote" placeholder="What is this passage saying to you?">${esc(U.notes[k] || '')}</textarea>
+    <div class="askrow"><button class="btn" data-j="fromnote">${U.journal?.some(e => e.from === k) ? 'Update it in your journal' : 'Add to my journal'}</button><button class="btn" data-go="journal">Open the journal</button></div><p class="src">${syncRef ? 'Saved to your account.' : 'Saved on this device.'}</p>`;
 }
 function selectVerse(n) {
   if (R.sel === n && !R.end) { R.sel = 0; R.end = 0; markSel(); renderStudy(); if (S.mode !== 'side' || innerWidth < 981) $('#study').classList.remove('open'); return; }
@@ -1709,7 +1724,8 @@ async function copy(text) {
 const ACT = {
   adminrefresh: () => { vAdmin(); },
   navmenu: navMenu,
-  back: () => { if (depth > 0) history.back(); },
+  back: () => { if (!$('#overlay').hidden || !$('#drawer').hidden) return closeAll(); if (depth > 0) history.back(); },
+  forward: () => { if (depth < deepest) history.forward(); },
   account: () => (accounts() && !ME ? welcome('home') : go('account')),
   signin: () => welcome('signin'),
   signup: () => welcome('signup'),
@@ -1736,6 +1752,7 @@ const ACT = {
   openpicker: () => picker(),
   pickbooks: () => picker(),
   closeov: () => { closeOv(); },
+  menudrawer: () => { closeOv(); drawer(); },
   closestudy() {
     R.sel = 0; R.end = 0; markSel(); renderStudy();
     $('#study').classList.remove('open');
@@ -1770,6 +1787,7 @@ document.addEventListener('click', e => {
   if ((el = c('[data-ask]'))) { $('#hq').value = el.dataset.ask; return $('#hq').focus(); }
   if ((el = c('[data-delask]'))) { U.asks.splice(+el.dataset.delask, 1); saveUser(); return vHelp(); }
   if ((el = c('[data-showask]'))) { const a = U.asks[+el.dataset.showask]; $('#hq').value = a.q; return renderAnswer(a.q, a.a); }
+  if ((el = c('[data-j]'))) return JACT[el.dataset.j]?.(el);
   if ((el = c('[data-go]'))) { document.body.style.overflow = ''; return go(el.dataset.go); }
   if ((el = c('[data-pick]'))) { return picker(el.dataset.pick); }
   if ((el = c('[data-picksec]'))) { return picker(null, el.dataset.picksec); }
@@ -1832,7 +1850,11 @@ document.addEventListener('keydown', e => {
   }
 });
 addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 40), { passive: true });
-addEventListener('popstate', () => { synced(); route(); });
+addEventListener('popstate', () => {
+  synced(); closeAll(); document.body.style.overflow = '';
+  const y = history.state?.y || 0;
+  Promise.resolve(route(false)).then(() => scrollTo(0, y));
+});
 addEventListener('hashchange', () => { if ((location.hash.slice(1) || 'today') !== current) { synced(); route(); } });
 /* the top bar: links that do not fit move, from the end, into a More menu */
 const NAV_KEEP = 4; // Today, Read, Topics and Help always stay in the bar
@@ -1863,16 +1885,23 @@ function navMenu() {
 }
 addEventListener('resize', () => { clearTimeout(fitNav.t); fitNav.t = setTimeout(fitNav, 80); });
 
+// the Menu button on phones opens every part of Lamplight, grouped
 function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
-  const items = [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in or create an account']] : []), ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['qa', 'Questions and answers'], ['people', 'People and nations'], ['plans', 'Reading plans'], ['saved', 'Saved'], ['contents', 'Contents'], ['about', 'About'], ['contact', 'Contact']];
-  o.innerHTML = `<div class="ov"><div class="ov-top"><div class="wrap"><strong style="flex:1;font:400 1.5rem var(--display)">More</strong><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div></div><div class="wrap" style="padding-top:12px">${items.map(([g, l]) => `<button class="leader" data-go="${g}"><span class="nm">${l}</span></button>`).join('')}</div></div>`;
+  const child = ageGroup() === 'child', item = ([k, l, sub, act]) => `<button class="mitem${current === k ? ' on' : ''}" ${act ? `data-act="${act}"` : `data-go="${k}"`}><b>${l}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+  const groups = [
+    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
+    ['Grow', [['journal', 'Journal', 'Your entries by day, week, month and year'], ['topics', 'Topics'], ['help', 'Help', 'Bring a question or a struggle'], ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(child ? [] : [['qa', 'Questions and answers']]), ['people', 'People and nations']]],
+    ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
+  ];
+  o.innerHTML = `<div class="ov"><div class="ov-top"><div class="wrap"><strong style="flex:1;font:400 1.5rem var(--display)">Menu</strong><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div></div>
+    <div class="wrap mgroups">${groups.map(([h, items]) => `<section><h2 class="kick">${h}</h2><div class="mgrid">${items.map(item).join('')}</div></section>`).join('')}</div></div>`;
 }
 
 /* boot */
 (async function () {
   setTheme();
-  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['stories', 'Stories'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['saved', 'Saved']];
+  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['stories', 'Stories'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['journal', 'Journal'], ['saved', 'Saved']];
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}<button id="navmore" data-act="navmenu" aria-haspopup="true" aria-expanded="false" hidden>More${IC.down}</button></nav><div id="navmenu" class="navmenu" hidden></div>
@@ -1881,9 +1910,9 @@ function moreMenu() {
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
-    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button></nav></div></footer>
+    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
-    <button data-nav="today">${IC.sun}Today</button><button data-nav="read">${IC.book}Read</button><button data-nav="topics">${IC.list}Topics</button><button data-nav="help">${IC.help}Help</button><button data-nav="more">${IC.more}More</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button>
+    <button data-nav="more" aria-haspopup="dialog">${IC.menu}Menu</button><button data-nav="today">${IC.home}Home</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button id="tabfwd" data-act="forward" aria-label="Forward to the next page" disabled>${IC.right}Forward</button>
   </nav>
   <div id="overlay" hidden></div><div id="drawer" class="drawer" hidden></div><div id="pop" class="pop" hidden></div><div id="toast" class="toast" hidden role="status"></div><div id="welcome" class="welcome" hidden></div>`);
   welcomeEvents();

@@ -647,12 +647,12 @@ body:not(.over) .foot { display: none; }
   .hres .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bar { gap: 8px; }
   .mark { font-size: 1.46rem; }
-  .tabs { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--leather); color: var(--bind-soft); padding-bottom: env(safe-area-inset-bottom, 0px); height: var(--tabs); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--leather); color: var(--bind-soft); padding-bottom: env(safe-area-inset-bottom, 0px); height: var(--tabs); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
   .tabs::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.5px; background: var(--foil); }
   .tabs button { display: grid; justify-items: center; align-content: center; gap: 1px; font-size: .78rem; }
   .tabs button.on { color: var(--bind-ink); }
   .tabs #tabback { border-left: 1px solid color-mix(in srgb, var(--bind-soft) 22%, transparent); margin-block: 9px; }
-  .tabs #tabback:disabled { opacity: .35; }
+  .tabs #tabback:disabled, .tabs #tabfwd:disabled { opacity: .35; }
   #view { padding-bottom: var(--tabs); }
   .cols2, .plans { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .plans { gap: 12px; }
@@ -1020,6 +1020,63 @@ body.welcoming { overflow: hidden; }
   .ad-grid, .ad-x { left: 30px; }
   .ad-grid { inset: 0 0 26px 30px; }
   .ad-range button { padding: 5px 11px; }
+}
+
+/* the Menu on phones: every part of Lamplight, grouped */
+.mgroups { padding-top: 14px; display: grid; gap: 22px; }
+.mgroups .kick { margin-bottom: 8px; }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 8px; }
+.mitem { display: grid; gap: 2px; text-align: left; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--leaf) 70%, transparent); }
+.mitem b { font: 400 1.18rem/1.2 var(--display); }
+.mitem small { color: var(--soft); font-size: .86rem; line-height: 1.3; }
+.mitem:hover, .mitem.on { border-color: var(--rubric); }
+.mitem.on b { color: var(--rubric); }
+@media (max-width: 760px) { .mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mitem { padding: 10px 12px; } .mitem b { font-size: 1.05rem; } .mitem small { font-size: .78rem; } }
+
+/* the journal: a timeline, grouped by day, week, month or year */
+.journal { max-width: 46rem; }
+.jnew { display: grid; gap: 10px; }
+.jnew .mynote { min-height: 130px; font: 1.05rem/1.6 var(--read); }
+.jrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.jrow .field { flex: 1 1 14rem; }
+.jimport { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.jimport p { margin: 0; }
+.jbar { display: flex; justify-content: center; margin: 26px 0 6px; }
+.jbar .seg { margin: 0; }
+.jbar .seg button { padding: 6px 16px; }
+.jempty { text-align: center; margin-top: 30px; }
+.jline { position: relative; }
+.jgroup { margin-top: 30px; }
+.jhead { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar)); z-index: 2; display: flex; align-items: baseline; gap: 12px; padding: 10px 0 8px; margin-bottom: 6px; font: 400 calc(var(--k) * 1.6rem)/1.15 var(--display); background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+.jhead small { font: 500 .8rem var(--sc); letter-spacing: .08em; text-transform: lowercase; color: var(--soft); }
+.jent { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 14px; position: relative; padding: 12px 0; }
+/* the thread down the left, with a bead at each entry */
+.jent::before { content: ""; position: absolute; left: calc(4.2rem + 6px); top: 0; bottom: 0; width: 1.5px; background: color-mix(in srgb, var(--rubric) 30%, transparent); }
+.jent::after { content: ""; position: absolute; left: calc(4.2rem + 2px); top: 21px; width: 10px; height: 10px; border-radius: 50%; background: var(--rubric); box-shadow: 0 0 0 4px var(--paper); }
+.jwhen { text-align: right; padding-top: 10px; display: grid; align-content: start; }
+.jwhen b { font: 400 1.15rem/1.1 var(--display); }
+.jwhen span { color: var(--soft); font-size: .8rem; }
+.jcard { margin-left: 14px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--leaf) 92%, var(--glow)), var(--leaf)); border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent); display: grid; gap: 8px; }
+.jref { justify-self: start; color: var(--rubric); font: 500 .86rem var(--sc); letter-spacing: .06em; text-transform: lowercase; }
+.jref:hover { text-decoration: underline; }
+.jq { margin: 0; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--rubric) 45%, transparent); font: italic 1rem/1.55 var(--read); color: var(--soft); }
+.jtext { white-space: pre-wrap; overflow-wrap: anywhere; font: 1.05rem/1.62 var(--read); }
+.jtools { display: flex; gap: 14px; }
+.jtools button { color: var(--soft); font-size: .86rem; }
+.jtools button:hover, .jtools button.on { color: var(--rubric); }
+.jtools button.sure { color: #c0392b; font-weight: 600; }
+.jent.brief .jtext { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.jent.brief .jq { display: none; }
+.jedit { min-height: 110px; }
+@media (max-width: 760px) {
+  /* the date sits on a line above each entry, beside the thread */
+  .jent { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-left: 24px; }
+  .jent::before { left: 6px; }
+  .jent::after { left: 2px; top: 17px; }
+  .jwhen { display: flex; align-items: baseline; gap: 8px; text-align: left; padding-top: 0; }
+  .jwhen b { font-size: 1.05rem; }
+  .jcard { margin-left: 0; padding: 12px 13px; }
+  .jhead { font-size: calc(var(--k) * 1.3rem); }
 }
 
 </style>
@@ -3107,6 +3164,7 @@ function mergeMarks(acct, guest) {
   for (const [g, done] of Object.entries(acct.guide || {})) out.guide[g] = { ...out.guide[g], ...done };
   out.plan = acct.plan || guest.plan; out.last = acct.last || guest.last;
   out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
+  out.journal = [...(acct.journal || []), ...(guest.journal || []).filter(e => !acct.journal?.some(x => x.id === e.id))];
   return out;
 }
 async function syncState() {
@@ -3443,6 +3501,132 @@ function vStory(id) {
   passage(s.verse).then(v => { const e = $('#keyv'); if (e) e.firstChild.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
 }
 
+/* the journal: dated entries a reader writes, or carries over from their verse notes, kept in
+   U.journal (newest last) and shown by day, week, month or year. Like every other mark it
+   needs an account, and syncs with the rest of the reader's marks. */
+const J_VIEWS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']];
+const jView = () => J_VIEWS.some(([k]) => k === S.jview) ? S.jview : 'week';
+const jid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+// weeks start on Monday
+const weekStart = d => { const x = dayStart(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+const fmt = (d, o) => d.toLocaleDateString(undefined, o);
+const timeOf = d => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+// the group an entry falls in for a view, and that group's heading
+function jGroup(d, view) {
+  const now = new Date(), days = Math.round((dayStart(now) - dayStart(d)) / 864e5);
+  if (view === 'day') {
+    const label = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+    return [dayStart(d).getTime(), days === 0 ? `Today · ${label}` : days === 1 ? `Yesterday · ${label}` : label];
+  }
+  if (view === 'week') {
+    const w = weekStart(d), ago = Math.round((weekStart(now) - w) / 6048e5);
+    return [w.getTime(), ago === 0 ? 'This week' : ago === 1 ? 'Last week' : `Week of ${fmt(w, { day: 'numeric', month: 'long', ...(w.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) })}`];
+  }
+  if (view === 'month') return [new Date(d.getFullYear(), d.getMonth()).getTime(), fmt(d, { month: 'long', year: 'numeric' })];
+  return [d.getFullYear(), String(d.getFullYear())];
+}
+// the date beside an entry says what its group heading does not
+function jWhen(d, view) {
+  if (view === 'day') return [timeOf(d), ''];
+  if (view === 'week') return [fmt(d, { weekday: 'short' }), timeOf(d)];
+  return [String(d.getDate()), fmt(d, view === 'year' ? { month: 'short' } : { weekday: 'short' })];
+}
+function jEntry(e, view) {
+  const d = new Date(e.at), [big, small] = jWhen(d, view);
+  return `<article class="jent${view === 'year' ? ' brief' : ''}" id="j-${e.id}">
+    <div class="jwhen"><b>${esc(big)}</b>${small ? `<span>${esc(small)}</span>` : ''}</div>
+    <div class="jcard">
+      ${e.ref ? `<button class="jref" data-go="${e.ref}">${esc(refLabel(e.ref))}${e.from ? ' · from your verse note' : ''}</button>` : ''}
+      ${e.quote ? `<blockquote class="jq">${esc(e.quote)}</blockquote>` : ''}
+      <div class="jtext">${esc(e.text)}</div>
+      <div class="jtools"><button data-j="edit" data-id="${e.id}">Edit</button><button data-j="del" data-id="${e.id}">Delete</button></div>
+    </div></article>`;
+}
+// verse notes that are not in the journal yet
+const looseNotes = () => Object.keys(U.notes).filter(k => U.notes[k].trim() && !U.journal.some(e => e.from === k));
+
+function vJournal() {
+  if (!canSave()) { view().innerHTML = lockedHTML('magdalen', 'Journal', 'Journals'); return; }
+  U.journal ||= [];
+  const by = jView(), all = [...U.journal].sort((a, b) => b.at - a.at), loose = looseNotes();
+  const first = all.at(-1), sub = all.length ? `${all.length} entr${all.length > 1 ? 'ies' : 'y'} since ${fmt(new Date(first.at), { month: 'long', year: 'numeric' })}.` : 'Prayers, thanks and what God is teaching you, kept day by day.';
+  const groups = [];
+  for (const e of all) {
+    const [k, label] = jGroup(new Date(e.at), by);
+    if (groups.at(-1)?.k !== k) groups.push({ k, label, items: [] });
+    groups.at(-1).items.push(e);
+  }
+  view().innerHTML = `${pageHead('magdalen', 'Journal', sub)}<div class="wrap pagebody journal">
+  <section class="block jnew">
+    <label class="kick" for="jtext">${esc(fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' }))}</label>
+    <textarea id="jtext" class="mynote" maxlength="8000" placeholder="What is on your heart today? A prayer, something you are thankful for, a verse that stayed with you…"></textarea>
+    <div class="jrow"><input id="jref" class="field" maxlength="40" placeholder="Link a verse, if you like: Psalm 23 or John 3:16" autocomplete="off"><button class="btn solid" data-j="add">Save to journal</button></div>
+    <p class="status" id="jst" role="status"></p>
+  </section>
+  ${loose.length ? `<section class="block jimport"><p>You have <b>${loose.length}</b> verse note${loose.length > 1 ? 's' : ''} not in your journal yet.</p><button class="btn" data-j="import">Add ${loose.length > 1 ? 'them' : 'it'} to the journal</button></section>` : ''}
+  ${all.length ? `<div class="jbar"><div class="seg" role="group" aria-label="Show the journal by">${J_VIEWS.map(([k, l]) => `<button data-j="view" data-v="${k}" class="${by === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+  <div class="jline">${groups.map(g => `<section class="jgroup"><h2 class="jhead">${esc(g.label)}<small>${g.items.length} entr${g.items.length > 1 ? 'ies' : 'y'}</small></h2>${g.items.map(e => jEntry(e, by)).join('')}</section>`).join('')}</div>`
+    : '<p class="empty jempty">Your first entry will appear here. Come back to it next week, next month, next year, and see how far you have come.</p>'}
+  </div>`;
+}
+// the verse's own words, kept with the entry
+async function quoteOf(ref) {
+  if (!parseRef(ref)?.v) return '';
+  const t = (await passage(ref, readTr()).catch(() => [])).map(v => v.t).join(' ');
+  return t.length > 420 ? t.slice(0, 400).replace(/\s+\S*$/, '') + '…' : t;
+}
+async function addEntry(text, ref = '', from = '') {
+  const e = { id: jid(), at: Date.now(), text, ...(ref ? { ref, quote: await quoteOf(ref) } : {}), ...(from ? { from } : {}) };
+  (U.journal ||= []).push(e); saveUser();
+  return e;
+}
+const JACT = {
+  async add() {
+    if (!needAccount('keep a journal')) return;
+    const text = $('#jtext').value.trim(), q = $('#jref').value.trim(), st = $('#jst');
+    if (!text) { st.textContent = 'Write something first.'; return $('#jtext').focus(); }
+    const ref = q ? parseQuery(q) : '';
+    if (q && !ref) { st.textContent = `“${q}” is not a verse Lamplight knows. Try Psalm 23 or John 3:16.`; return; }
+    await addEntry(text, ref);
+    vJournal(); toast('Saved to your journal');
+  },
+  view(el) { S.jview = el.dataset.v; saveSet(); vJournal(); },
+  edit(el) {
+    const e = U.journal.find(x => x.id === el.dataset.id), card = $(`#j-${e.id} .jcard`);
+    card.querySelector('.jtext').outerHTML = `<textarea class="mynote jedit" maxlength="8000">${esc(e.text)}</textarea>`;
+    card.querySelector('.jtools').innerHTML = `<button class="on" data-j="save" data-id="${e.id}">Save</button><button data-j="cancel">Cancel</button>`;
+    card.querySelector('.jedit').focus();
+  },
+  save(el) {
+    const e = U.journal.find(x => x.id === el.dataset.id), v = $(`#j-${e.id} .jedit`).value.trim();
+    if (!v) return toast('An entry needs some words. Delete it instead.');
+    e.text = v; saveUser(); vJournal();
+  },
+  cancel() { vJournal(); },
+  del(el) {
+    // the first tap asks, the second deletes
+    if (!el.classList.contains('sure')) { el.classList.add('sure'); el.textContent = 'Delete for good?'; return; }
+    U.journal = U.journal.filter(x => x.id !== el.dataset.id); saveUser(); vJournal(); toast('Entry deleted');
+  },
+  async import(el) {
+    el.disabled = true; el.textContent = 'Adding…';
+    for (const k of looseNotes()) await addEntry(U.notes[k].trim(), k, k);
+    vJournal(); toast('Your verse notes are in the journal');
+  },
+  // from the My note tab beside a verse
+  async fromnote(el) {
+    if (!needAccount('keep a journal')) return;
+    const k = selKeys()[0], text = (U.notes[k] || '').trim();
+    if (!text) return toast('Write a note first, then add it to your journal.');
+    const had = U.journal?.find(e => e.from === k);
+    if (had) { had.text = text; saveUser(); }
+    else await addEntry(text, `${R.b}.${R.c}.${R.sel}${R.end > R.sel ? '-' + R.end : ''}`, k);
+    el.textContent = 'In your journal ✓'; toast(had ? 'Journal entry updated' : 'Added to your journal');
+  },
+};
+
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -3464,6 +3648,9 @@ const IC = {
   book: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5Zm0 0v14"/></svg>',
   list: '<svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>',
   more: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16.5l-6-4-6 4z"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
+  pen: '<svg viewBox="0 0 24 24"><path d="M5 19.5 6 15 15.5 5.5a2.1 2.1 0 0 1 3 3L9 18zM13.5 7.5l3 3"/></svg>',
   notes: '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>',
   help: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.2v3.6M10.2 10h3.6"/></svg>',
   lamp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1.8 2.4 2.6 3.9 2.6 5.2a2.6 2.6 0 0 1-5.2 0c0-1.3.8-2.8 2.6-5.2Z" fill="#e6b95f" stroke="#e6b95f"/><path d="M3.5 13.5h13.2c1.6 0 2.9-1 3.8-2.2.3 2.5-.8 6.7-5 7.2H9c-3 0-5.5-2.2-5.5-5ZM8 21.5h7"/></svg>',
@@ -3511,7 +3698,7 @@ const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
-const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
+const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
 if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
@@ -3696,25 +3883,35 @@ function setTheme() {
   const h = $('#heroart');
   if (h && !h.getAttribute('src').endsWith(`/${themeArt()}.webp`)) { const k = themeArt(); h.outerHTML = artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"'); const c = $('#herocred'); if (c) c.innerHTML = artCredit(k); }
 }
-// each history entry carries how many pages deep it is, so Back knows when there is a page to return to
-let depth = history.state?.d || 0;
-try { history.replaceState({ d: depth }, '', location.href); } catch { /* sandboxed */ }
+// each history entry carries how many pages deep it is, so Back knows when there is a page to
+// return to, and where the page was scrolled to; deepest is the furthest page Forward can reach
+let depth = history.state?.d || 0, deepest = depth;
+try { deepest = Math.max(depth, +sessionStorage.getItem('lamp.top') || 0); } catch { /* private window */ }
+try { history.replaceState({ ...history.state, d: depth }, '', location.href); } catch { /* sandboxed */ }
+const setTop = t => { deepest = t; try { sessionStorage.setItem('lamp.top', t); } catch { /* private window */ } };
 // an entry with no mark is a link or address typed by hand, one page further on
 function synced() {
   if (history.state) depth = history.state.d || 0;
-  else { depth++; try { history.replaceState({ d: depth }, '', location.hash); } catch { /* sandboxed */ } }
+  else { depth++; setTop(depth); try { history.replaceState({ d: depth }, '', location.hash); } catch { /* sandboxed */ } }
 }
+const remember = () => { try { history.replaceState({ ...history.state, d: depth, y: scrollY }, ''); } catch { /* sandboxed */ } };
 function go(tok, push = true) {
-  if (push) { try { history.pushState({ d: ++depth }, '', '#' + tok); } catch { /* sandboxed */ } }
+  // opening the page already shown adds no step to Back
+  if (push && tok !== current) { remember(); try { history.pushState({ d: ++depth }, '', '#' + tok); setTop(depth); } catch { /* sandboxed */ } }
+  else if (push) { try { history.replaceState({ d: depth }, '', '#' + tok); } catch { /* sandboxed */ } }
   closeAll(); route(true, tok);
+}
+function navButtons() {
+  const bk = $('#tabback'), fw = $('#tabfwd');
+  if (bk) bk.disabled = depth < 1;
+  if (fw) fw.disabled = depth >= deepest;
 }
 let current = '';
 function route(scroll = true, tok) {
   tok = tok || location.hash.slice(1) || 'today';
   current = tok;
   stopSpeak();
-  const bk = $('#tabback');
-  if (bk) bk.disabled = depth < 1;
+  navButtons();
   $$('[data-nav]').forEach(b => {
     const n = b.dataset.nav;
     b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')));
@@ -3735,6 +3932,7 @@ function route(scroll = true, tok) {
   if (a === 'person') return vPerson(b);
   if (tok === 'plans') return vPlans();
   if (tok === 'saved') return vSaved();
+  if (tok === 'journal') return vJournal();
   if (tok === 'contents') return vContents();
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
@@ -3751,7 +3949,7 @@ function route(scroll = true, tok) {
   if (tok === 'admin') return vAdmin();
   if (tok === 'contact') return vContact();
   if (a === 'intro') return vIntro(b);
-  if (tok === 'read') { go(U.last || 'JHN.1', false); return; }
+  if (tok === 'read') { try { history.replaceState({ d: depth }, '', '#' + (U.last || 'JHN.1')); } catch { /* sandboxed */ } return route(scroll, U.last || 'JHN.1'); }
   if (BM[a]) return vRead(tok);
   vToday();
 }
@@ -4029,7 +4227,8 @@ async function tabCmp(b) {
 function tabMine(b) {
   const k = selKeys()[0];
   if (!canSave()) { b.innerHTML = `<p class="qz-lead">Write your own notes on any verse, and find them again on every device.</p><div class="askrow"><button class="btn solid" data-act="${ME?.consent === 'pending' ? 'pending' : 'signup'}">${ME?.consent === 'pending' ? ME.parentEmail ? 'Waiting for your parent' : 'Ask a parent to approve your account' : 'Create an account to take notes'}</button></div>`; return; }
-  b.innerHTML = `<label for="mynote" class="kick" style="display:block">Your note on ${esc(selLabel())}</label><textarea class="mynote" id="mynote" placeholder="What is this passage saying to you?">${esc(U.notes[k] || '')}</textarea><p class="src">${syncRef ? 'Saved to your account.' : 'Saved on this device.'}</p>`;
+  b.innerHTML = `<label for="mynote" class="kick" style="display:block">Your note on ${esc(selLabel())}</label><textarea class="mynote" id="mynote" placeholder="What is this passage saying to you?">${esc(U.notes[k] || '')}</textarea>
+    <div class="askrow"><button class="btn" data-j="fromnote">${U.journal?.some(e => e.from === k) ? 'Update it in your journal' : 'Add to my journal'}</button><button class="btn" data-go="journal">Open the journal</button></div><p class="src">${syncRef ? 'Saved to your account.' : 'Saved on this device.'}</p>`;
 }
 function selectVerse(n) {
   if (R.sel === n && !R.end) { R.sel = 0; R.end = 0; markSel(); renderStudy(); if (S.mode !== 'side' || innerWidth < 981) $('#study').classList.remove('open'); return; }
@@ -5154,7 +5353,8 @@ async function copy(text) {
 const ACT = {
   adminrefresh: () => { vAdmin(); },
   navmenu: navMenu,
-  back: () => { if (depth > 0) history.back(); },
+  back: () => { if (!$('#overlay').hidden || !$('#drawer').hidden) return closeAll(); if (depth > 0) history.back(); },
+  forward: () => { if (depth < deepest) history.forward(); },
   account: () => (accounts() && !ME ? welcome('home') : go('account')),
   signin: () => welcome('signin'),
   signup: () => welcome('signup'),
@@ -5181,6 +5381,7 @@ const ACT = {
   openpicker: () => picker(),
   pickbooks: () => picker(),
   closeov: () => { closeOv(); },
+  menudrawer: () => { closeOv(); drawer(); },
   closestudy() {
     R.sel = 0; R.end = 0; markSel(); renderStudy();
     $('#study').classList.remove('open');
@@ -5215,6 +5416,7 @@ document.addEventListener('click', e => {
   if ((el = c('[data-ask]'))) { $('#hq').value = el.dataset.ask; return $('#hq').focus(); }
   if ((el = c('[data-delask]'))) { U.asks.splice(+el.dataset.delask, 1); saveUser(); return vHelp(); }
   if ((el = c('[data-showask]'))) { const a = U.asks[+el.dataset.showask]; $('#hq').value = a.q; return renderAnswer(a.q, a.a); }
+  if ((el = c('[data-j]'))) return JACT[el.dataset.j]?.(el);
   if ((el = c('[data-go]'))) { document.body.style.overflow = ''; return go(el.dataset.go); }
   if ((el = c('[data-pick]'))) { return picker(el.dataset.pick); }
   if ((el = c('[data-picksec]'))) { return picker(null, el.dataset.picksec); }
@@ -5277,7 +5479,11 @@ document.addEventListener('keydown', e => {
   }
 });
 addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 40), { passive: true });
-addEventListener('popstate', () => { synced(); route(); });
+addEventListener('popstate', () => {
+  synced(); closeAll(); document.body.style.overflow = '';
+  const y = history.state?.y || 0;
+  Promise.resolve(route(false)).then(() => scrollTo(0, y));
+});
 addEventListener('hashchange', () => { if ((location.hash.slice(1) || 'today') !== current) { synced(); route(); } });
 /* the top bar: links that do not fit move, from the end, into a More menu */
 const NAV_KEEP = 4; // Today, Read, Topics and Help always stay in the bar
@@ -5308,16 +5514,23 @@ function navMenu() {
 }
 addEventListener('resize', () => { clearTimeout(fitNav.t); fitNav.t = setTimeout(fitNav, 80); });
 
+// the Menu button on phones opens every part of Lamplight, grouped
 function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
-  const items = [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in or create an account']] : []), ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['qa', 'Questions and answers'], ['people', 'People and nations'], ['plans', 'Reading plans'], ['saved', 'Saved'], ['contents', 'Contents'], ['about', 'About'], ['contact', 'Contact']];
-  o.innerHTML = `<div class="ov"><div class="ov-top"><div class="wrap"><strong style="flex:1;font:400 1.5rem var(--display)">More</strong><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div></div><div class="wrap" style="padding-top:12px">${items.map(([g, l]) => `<button class="leader" data-go="${g}"><span class="nm">${l}</span></button>`).join('')}</div></div>`;
+  const child = ageGroup() === 'child', item = ([k, l, sub, act]) => `<button class="mitem${current === k ? ' on' : ''}" ${act ? `data-act="${act}"` : `data-go="${k}"`}><b>${l}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+  const groups = [
+    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
+    ['Grow', [['journal', 'Journal', 'Your entries by day, week, month and year'], ['topics', 'Topics'], ['help', 'Help', 'Bring a question or a struggle'], ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(child ? [] : [['qa', 'Questions and answers']]), ['people', 'People and nations']]],
+    ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
+  ];
+  o.innerHTML = `<div class="ov"><div class="ov-top"><div class="wrap"><strong style="flex:1;font:400 1.5rem var(--display)">Menu</strong><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div></div>
+    <div class="wrap mgroups">${groups.map(([h, items]) => `<section><h2 class="kick">${h}</h2><div class="mgrid">${items.map(item).join('')}</div></section>`).join('')}</div></div>`;
 }
 
 /* boot */
 (async function () {
   setTheme();
-  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['stories', 'Stories'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['saved', 'Saved']];
+  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['stories', 'Stories'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['journal', 'Journal'], ['saved', 'Saved']];
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}<button id="navmore" data-act="navmenu" aria-haspopup="true" aria-expanded="false" hidden>More${IC.down}</button></nav><div id="navmenu" class="navmenu" hidden></div>
@@ -5326,9 +5539,9 @@ function moreMenu() {
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
-    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button></nav></div></footer>
+    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
-    <button data-nav="today">${IC.sun}Today</button><button data-nav="read">${IC.book}Read</button><button data-nav="topics">${IC.list}Topics</button><button data-nav="help">${IC.help}Help</button><button data-nav="more">${IC.more}More</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button>
+    <button data-nav="more" aria-haspopup="dialog">${IC.menu}Menu</button><button data-nav="today">${IC.home}Home</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button id="tabfwd" data-act="forward" aria-label="Forward to the next page" disabled>${IC.right}Forward</button>
   </nav>
   <div id="overlay" hidden></div><div id="drawer" class="drawer" hidden></div><div id="pop" class="pop" hidden></div><div id="toast" class="toast" hidden role="status"></div><div id="welcome" class="welcome" hidden></div>`);
   welcomeEvents();

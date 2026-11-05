@@ -84,6 +84,7 @@ function mergeMarks(acct, guest) {
   for (const [g, done] of Object.entries(acct.guide || {})) out.guide[g] = { ...out.guide[g], ...done };
   out.plan = acct.plan || guest.plan; out.last = acct.last || guest.last;
   out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
+  out.journal = [...(acct.journal || []), ...(guest.journal || []).filter(e => !acct.journal?.some(x => x.id === e.id))];
   return out;
 }
 async function syncState() {

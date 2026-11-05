@@ -6,7 +6,7 @@ import subprocess
 
 src = pathlib.Path(__file__).parent
 css = (src / 'style.css').read_text(encoding='utf-8')
-js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ('content.js', 'topics.js', 'qa.js', 'quiz.js', 'plans.js', 'shop.js', 'stories.js', 'ages.js', 'accounts.js', 'app.js'))
+js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ('content.js', 'topics.js', 'qa.js', 'quiz.js', 'plans.js', 'shop.js', 'stories.js', 'ages.js', 'accounts.js', 'journal.js', 'app.js'))
 fonts = ('https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400'
          '&family=Alegreya+Sans+SC:wght@500&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400'
          '&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Libre+Caslon+Display'
