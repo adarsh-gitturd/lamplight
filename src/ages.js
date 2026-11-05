@@ -1,5 +1,5 @@
-/* Age groups. An account's group comes from its date of birth; a guest picks one on the
-   welcome screen. The whole Bible is open to everyone; what changes is what the app puts
+/* Age groups. A reader chooses theirs when they make an account (older accounts work it out
+   from a date of birth); a guest picks one on the welcome screen. The whole Bible is open to everyone; what changes is what the app puts
    forward: the topics on Today, the topics a child can open, the children's stories, and
    larger reading for older readers. */
 const AGES = {
@@ -16,6 +16,7 @@ function groupOf(birth) {
   return years < 13 ? 'child' : daysSince(birth) < ADULT_DAYS ? 'teen' : years < 60 ? 'adult' : 'aged';
 }
 const isMinor = birth => daysSince(birth) < ADULT_DAYS;
+const minorGroup = g => g === 'child' || g === 'teen';
 
 // topics about adult life, and the two written for adults' struggles, are not offered to children
 const ADULT_TOPICS = new Set(['overcoming-lust', 'addiction', 'marriage', 'singleness', 'love-relationships', 'parenting',

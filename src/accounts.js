@@ -1,8 +1,9 @@
-/* accounts. Firebase Auth signs readers in. users/{uid} holds a reader's name, date of birth
-   and, under 18, whether a parent has confirmed the account; users/{uid}/data/state holds
-   their marks. The apps open on the welcome screen; the website opens on the Bible with a
-   Sign in button. Guests can read everything, but quizzes, paid plans and saving need an
-   account, and a child's or teen's account waits for a parent before it can save. */
+/* accounts. Firebase Auth signs readers in. users/{uid} holds a reader's name, age group
+   (accounts made before version 1.3 hold a date of birth instead) and, under 18, whether a
+   parent has confirmed the account; users/{uid}/data/state holds their marks. The apps open
+   on the welcome screen; the website opens on the Bible with a Sign in button. Guests can
+   read everything, but quizzes, paid plans and saving need an account, and a child's or
+   teen's account waits for a parent before it can save. */
 // The Firebase web app's settings, from the Firebase console under Project settings > Your apps.
 // With apiKey left empty, sign-in runs against the local emulators instead (npm run emulators).
 const FIREBASE = { apiKey: 'AIzaSyADX8FrfSNprinbhJvhQPe99Fg80cHv6Z8', authDomain: 'bible-test-ed96c.firebaseapp.com', projectId: 'bible-test-ed96c', appId: '1:959600442269:web:61418a63e5e87e80528d74' };
@@ -69,8 +70,9 @@ async function loadProfile(user) {
     return last.uid === user.uid ? last : { ...base, incomplete: true };
   }
   if (!snap.exists()) return { ...base, incomplete: true };
-  const d = snap.data(), birth = d.birth.toDate().toISOString().slice(0, 10);
-  const me = { ...base, name: d.name || base.name, birth, group: groupOf(birth), minor: isMinor(birth), consent: d.consent, parentEmail: d.parentEmail || '' };
+  const d = snap.data(), birth = d.birth?.toDate().toISOString().slice(0, 10);
+  const group = AGES[d.group] ? d.group : birth ? groupOf(birth) : 'adult';
+  const me = { ...base, name: d.name || base.name, group, minor: d.group ? minorGroup(group) : !birth || isMinor(birth), consent: d.consent, parentEmail: d.parentEmail || '' };
   put('lamp.me', me);
   return me;
 }
@@ -194,7 +196,9 @@ function closeWelcome() {
   document.body.classList.remove('welcoming');
 }
 const wField = (id, label, type, ac, extra = '') => `<label class="wl-f"><span>${label}</span><input id="${id}" name="${id}" type="${type}" autocomplete="${ac}" required ${extra}></label>`;
-const isoToday = () => new Date().toLocaleDateString('en-CA');
+// the age groups as choices in a form; a child or teen also gives a parent's email
+const groupPick = () => `<fieldset class="wl-pick"><legend>Who is reading?</legend><div class="wl-ages pick">${Object.entries(AGES).map(([k, a]) => `<label class="wl-age"><input type="radio" name="wgroup" value="${k}" required><img src="art/${a.art}-s.webp" alt="" decoding="async"><b>${esc(a.name)}</b><span>${esc(a.range)}</span></label>`).join('')}</div></fieldset>`;
+const firstName = n => (n || '').trim().split(/\s+/)[0];
 function renderWelcome() {
   const box = $('#wl-in'), s = W.screen;
   const back = to => `<button type="button" class="wl-back" data-w="screen" data-to="${to}" aria-label="Back">${IC.left}</button>`;
@@ -214,14 +218,14 @@ function renderWelcome() {
       ${google}<p class="wl-small">New here? <button class="wl-link in" data-w="screen" data-to="signup">Create an account</button></p>`,
     signup: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Create your account</h2>
       <form class="wl-form" data-wf="signup">${wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}
-      ${wField('wpw', 'Password', 'password', 'new-password', 'minlength="8"')}${wField('wbirth', 'Date of birth', 'date', 'bday', `max="${isoToday()}" min="1900-01-01"`)}
+      ${wField('wpw', 'Password', 'password', 'new-password', 'minlength="8"')}${groupPick()}
       <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account. Until they do, you can read but not save or play quizzes.</p></div>
-      <p class="wl-small left" id="wgroup"></p>${err}<button class="wl-btn" type="submit">Create account</button><p class="wl-small">See how Lamplight keeps your information in the ${policyLink()}.</p></form>
+      ${err}<button class="wl-btn" type="submit">Create account</button><p class="wl-small">See how Lamplight keeps your information in the ${policyLink()}.</p></form>
       ${google}<p class="wl-small">Already have an account? <button class="wl-link in" data-w="screen" data-to="signin">Sign in</button></p>`,
-    profile: () => `${close}<h2 id="wl-h" class="wl-h">One more step</h2><p class="wl-sub">Your date of birth sets what Lamplight puts forward for your age. It cannot be changed later.</p>
-      <form class="wl-form" data-wf="profile">${wField('wname', 'Your name', 'text', 'name', `maxlength="60" value="${esc(ME?.name || '')}"`)}${wField('wbirth', 'Date of birth', 'date', 'bday', `max="${isoToday()}" min="1900-01-01"`)}
+    profile: () => `${close}<h2 id="wl-h" class="wl-h">${ME?.name ? `Hello, ${esc(firstName(ME.name))}` : 'One more step'}</h2><p class="wl-sub">Choose your age group, and Lamplight will put forward stories and topics for it. It cannot be changed later.</p>
+      <form class="wl-form" data-wf="profile">${ME?.name ? '' : wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${groupPick()}
       <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account.</p></div>
-      <p class="wl-small left" id="wgroup"></p>${err}<button class="wl-btn" type="submit">Continue</button></form>
+      ${err}<button class="wl-btn" type="submit">Continue</button></form>
       <button class="wl-link" data-w="signout">Sign out</button>`,
     forgot: () => `${back('signin')}${close}<h2 id="wl-h" class="wl-h">Reset your password</h2><p class="wl-sub">Enter your email and we will send you a link to choose a new password.</p>
       <form class="wl-form" data-wf="forgot">${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}${err}<button class="wl-btn" type="submit">Send the link</button></form>`,
@@ -233,7 +237,7 @@ function renderWelcome() {
       ${W.note ? `<p class="wl-note">${esc(W.note)}</p>` : ''}${err}<div class="wl-acts"><button class="wl-btn" data-w="close">Keep reading</button><button class="wl-btn ghost" data-w="resend">Send the email again</button><button class="wl-link" data-w="signout">Sign out</button></div>`,
     consent: () => `${brand}<h2 id="wl-h" class="wl-h">Confirm your child's account</h2><p class="wl-sub">Your child asked to create a Lamplight account. To confirm it, enter the email address this link was sent to.</p>
       <form class="wl-form" data-wf="consent">${wField('wemail', 'Your email', 'email', 'email', 'maxlength="200"')}${err}<button class="wl-btn" type="submit">Confirm the account</button></form>
-      <p class="wl-small">Lamplight keeps your child's name, email, date of birth and their own highlights, notes and quiz scores, so they can use them on any device. You can ask us to delete the account at any time from the Contact page.</p>`,
+      <p class="wl-small">Lamplight keeps your child's name, email, age group and their own highlights, notes and quiz scores, so they can use them on any device. You can ask us to delete the account at any time from the Contact page.</p>`,
     consented: () => `${brand}<h2 id="wl-h" class="wl-h">Thank you</h2><p class="wl-sub">${esc(W.note)}</p><div class="wl-acts"><button class="wl-btn" data-w="close">Open Lamplight</button></div>`,
   };
   box.innerHTML = screens[s]();
@@ -241,11 +245,10 @@ function renderWelcome() {
   box.querySelector('input')?.focus({ preventScroll: true });
 }
 function showGroup() {
-  const b = $('#wbirth')?.value, p = $('#wparent'), g = $('#wgroup');
-  if (!b || !p) return;
-  const minor = isMinor(b), a = AGES[groupOf(b)];
+  const g = $('#welcome input[name="wgroup"]:checked')?.value, p = $('#wparent');
+  if (!g || !p) return;
+  const minor = minorGroup(g);
   p.hidden = !minor; $('#wparentemail').required = minor;
-  g.textContent = `You will see Lamplight for the ${a.name.toLowerCase()} group (${a.range.toLowerCase()}).`;
 }
 const wErr = m => { const e = $('#wl-err'); if (e) e.textContent = m; };
 async function busy(form, fn) {
@@ -253,15 +256,10 @@ async function busy(form, fn) {
   b.disabled = true; b.textContent = 'One moment…'; wErr('');
   try { await fn(); } catch (e) { console.error(e); wErr(authError(e)); } finally { if (b.isConnected) { b.disabled = false; b.textContent = label; } }
 }
-function birthOK(b) {
-  if (!b || b > isoToday()) { wErr('Enter your date of birth.'); return false; }
-  if (b < '1900-01-01') { wErr('Check the year of your date of birth.'); return false; }
-  return true;
-}
-async function saveProfile(user, name, birth, parent) {
-  const minor = isMinor(birth);
+async function saveProfile(user, name, group, parent) {
+  const minor = minorGroup(group);
   await FB.setDoc(FB.doc(FBX.db, 'users', user.uid), {
-    name, birth: FB.Timestamp.fromDate(new Date(birth + 'T00:00:00Z')), consent: minor ? 'pending' : 'none',
+    name, group, consent: minor ? 'pending' : 'none',
     ...(minor ? { parentEmail: parent } : {}), created: FB.serverTimestamp(),
   });
   if (minor) await askParent(user.uid, parent);
@@ -278,21 +276,21 @@ const FORMS = {
     await FB.signInWithEmailAndPassword(FBX.auth, f.wemail.value.trim(), f.wpw.value);
   },
   async signup(f) {
-    const name = f.wname.value.trim(), email = f.wemail.value.trim(), birth = f.wbirth.value, parent = f.wparentemail.value.trim();
+    const name = f.wname.value.trim(), email = f.wemail.value.trim(), group = f.wgroup.value, parent = f.wparentemail.value.trim();
     if (!name) return wErr('Enter your name.');
     if (f.wpw.value.length < 8) return wErr('Choose a password of at least 8 characters.');
-    if (!birthOK(birth)) return;
-    if (isMinor(birth) && (!parent || parent.toLowerCase() === email.toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
+    if (!AGES[group]) return wErr('Choose who is reading.');
+    if (minorGroup(group) && (!parent || parent.toLowerCase() === email.toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
     const cred = await FB.createUserWithEmailAndPassword(FBX.auth, email, f.wpw.value);
     await FB.updateProfile(cred.user, { displayName: name });
-    await saveProfile(cred.user, name, birth, parent);
+    await saveProfile(cred.user, name, group, parent);
   },
   async profile(f) {
-    const name = f.wname.value.trim(), birth = f.wbirth.value, parent = f.wparentemail.value.trim(), user = FBX.auth.currentUser;
+    const user = FBX.auth.currentUser, name = (f.wname?.value || ME?.name || '').trim().slice(0, 60), group = f.wgroup.value, parent = f.wparentemail.value.trim();
     if (!name) return wErr('Enter your name.');
-    if (!birthOK(birth)) return;
-    if (isMinor(birth) && (!parent || parent.toLowerCase() === (user.email || '').toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
-    await saveProfile(user, name, birth, parent);
+    if (!AGES[group]) return wErr('Choose who is reading.');
+    if (minorGroup(group) && (!parent || parent.toLowerCase() === (user.email || '').toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
+    await saveProfile(user, name, group, parent);
   },
   async forgot(f) {
     const email = f.wemail.value.trim();
@@ -342,7 +340,7 @@ function welcomeEvents() {
     const f = e.target;
     busy(f, () => FORMS[f.dataset.wf](f));
   });
-  el.addEventListener('input', e => { if (e.target.id === 'wbirth') showGroup(); });
+  el.addEventListener('change', e => { if (e.target.name === 'wgroup') showGroup(); });
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && W.closable) { e.stopPropagation(); closeWelcome(); } });
 }
 
@@ -375,7 +373,7 @@ function vAccount() {
   view().innerHTML = `${pageHead(a.art, ME.name || 'Your account', esc(ME.email))}<div class="wrap pagebody">
   <section class="block acct-rows">
     ${isAdmin() ? '<div class="acct-row acct-admin"><span class="kick">Owner</span><b>Analytics</b><p>Visitors, sign-ins and where they come from, on the website and the apps.</p><button class="btn solid" data-go="admin">Open analytics</button></div>' : ''}
-    <div class="acct-row"><span class="kick">Age group</span><b>${esc(a.name)} · ${esc(a.range.toLowerCase())}</b><p>${esc(a.line)} It follows your date of birth.</p></div>
+    <div class="acct-row"><span class="kick">Age group</span><b>${esc(a.name)} · ${esc(a.range.toLowerCase())}</b><p>${esc(a.line)}</p></div>
     ${ME.minor ? `<div class="acct-row"><span class="kick">Parent or guardian</span><b>${esc(ME.parentEmail)}</b><p>${ME.consent === 'ok' ? 'Confirmed your account.' : 'Has not confirmed your account yet.'}</p>${ME.consent === 'ok' ? '' : '<button class="btn" data-act="pending">Send the email again</button>'}</div>` : ''}
     ${ME.minor ? '' : `<div class="acct-row"><span class="kick">Plan</span><b>${plan ? esc(plan) : 'Free'}</b><p>${plan ? 'Works on every device you sign in to.' : 'Paid plans unlock more quizzes, packs and host mode.'}</p><button class="btn" data-go="${plan ? 'quiz' : 'support'}">${plan ? 'Go to quizzes' : 'See the plans'}</button></div>`}
   </section>

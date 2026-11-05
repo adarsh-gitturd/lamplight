@@ -74,7 +74,7 @@ export async function quizPass(body, env) {
   try {
     const profile = await getDoc(env, `users/${user.sub}`);
     if (!profile) return [403, { code: 'no_profile' }];
-    if (isMinor(profile.birth)) return [403, { code: 'minor' }];
+    if (isMinor(profile)) return [403, { code: 'minor' }];
     const ent = await getDoc(env, `entitlements/${user.sub}`);
     const held = ent?.plan ? { kind: ent.kind, value: ent.value } : null, c = claim || held;
     if (!c) return [200, { plan: '' }];

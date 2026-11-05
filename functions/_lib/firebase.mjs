@@ -75,8 +75,9 @@ export async function since(env, collection, field, after, limit) {
   return (rows || []).filter(r => r.document).map(r => Object.fromEntries(Object.entries(r.document.fields || {}).map(([k, v]) => [k, fromValue(v)])));
 }
 
-// 18 years, in days, the same number as firestore.rules and the app
-export const isMinor = birth => !(birth instanceof Date) || Date.now() - birth < 6575 * 864e5;
+// a profile's age group, or for profiles from before version 1.3 its date of birth: 18 years,
+// in days, the same number as firestore.rules and the app
+export const isMinor = p => p.group ? !['adult', 'aged'].includes(p.group) : !(p.birth instanceof Date) || Date.now() - p.birth < 6575 * 864e5;
 export async function sha256(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');

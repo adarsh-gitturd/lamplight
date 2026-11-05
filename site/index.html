@@ -192,6 +192,13 @@ img { display: block; }
 .votd { font: 400 calc(var(--k) * clamp(29px, 3.7vw, 50px))/calc(var(--lh) * .7) var(--display); margin: 0; text-shadow: 0 2px 22px rgba(0, 0, 0, .5); max-width: 19em; min-height: 2.4em; }
 .votd-ref { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 1.1rem; }
 .votd-ref b { font-weight: 500; margin-right: 8px; }
+.votd-go { display: inline-flex; align-items: center; gap: 2px; font-weight: 500; margin-right: 8px; color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.votd-go svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.votd-go:hover { text-decoration-color: #fff; }
+/* the language and English version switches; phones only, as wider screens have the menu in the bar */
+.trsw { display: none; flex-wrap: wrap; gap: 8px; }
+.trsw .seg { margin-left: 0; }
+.trsw .seg button { padding: 6px 12px; font-size: .92rem; }
 .gbtn { border: 1px solid rgba(255, 255, 255, .34); border-radius: 999px; padding: 5px 15px; color: #fff; background: rgba(255, 255, 255, .1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .gbtn:hover { background: rgba(255, 255, 255, .24); }
 .glass { display: grid; gap: 18px; padding: 20px 22px; border-radius: 14px; background: rgba(12, 12, 14, .38); border: 1px solid rgba(255, 255, 255, .17); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); }
@@ -649,14 +656,10 @@ body:not(.over) .foot { display: none; }
   #view { padding-bottom: var(--tabs); }
   .cols2, .plans { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .plans { gap: 12px; }
-  .hero { min-height: min(140vw, 648px); }
-  .hero .wrap { padding-block: 72px 58px; }
   .hero::after { background: linear-gradient(0deg, var(--paper) 0%, transparent 8%), linear-gradient(0deg, rgba(0, 0, 0, .8) 6%, rgba(0, 0, 0, .5) 62%, rgba(0, 0, 0, .46)); }
   .hero .credit { display: none; }
-  .glass { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px; }
-  .votd { min-height: 0; font-size: calc(var(--k) * clamp(22px, 6.6vw, 30px)); }
   .ribbon { display: none; }
-  .home { padding-block: 22px 44px; gap: 46px; }
+  .home { padding-block: 14px 44px; gap: 46px; }
   .tile { padding: 12px 13px; }
   .tile h3 { font-size: 1.22rem; }
   .tile p { display: none; }
@@ -667,6 +670,28 @@ body:not(.over) .foot { display: none; }
   .seg button { padding: 3px 9px; }
   .pick .cols { columns: 2 150px; column-gap: 10px; }
   .chopen { margin-top: -64px; }
+  .trsw { display: flex; }
+  .home .trsw { margin: -4px 0 14px; }
+  .trsw { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .trsw .seg button { padding: 5px 9px; font-size: .86rem; }
+  .trsw [lang="ta"], .trsw [lang="ml"] { font-size: .9rem; }
+  .chopen .trsw { justify-content: center; margin-top: 16px; }
+  .s-head .trsw { margin: 2px 0 10px; }
+  .s-head .trsw .seg button { padding: 4px 10px; font-size: .86rem; }
+  /* Today: a smaller verse and the reading cards side by side, so the library starts halfway down */
+  .hero { min-height: 0; }
+  .hero .wrap { padding-block: calc(var(--bar) + 18px) 22px; gap: 16px; }
+  .hero .when { font-size: .88rem; margin-bottom: 8px; }
+  .votd { min-height: 0; font-size: calc(var(--k) * clamp(18px, 5.1vw, 22px)); line-height: 1.32; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+  .votd-ref { margin-top: 10px; font-size: 1rem; }
+  .votd-ref .gbtn { display: none; }
+  .glass { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 11px 14px; }
+  .glass h3 { font-size: .82rem; }
+  .glass .big { font-size: 1.12rem; }
+  .glass small { font-size: .8rem; display: block; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .glass .meter { margin-top: 5px; }
+  .home .sect-h { margin-bottom: 12px; }
+  .home .tst { font-size: 1.3rem; margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ov, .drawer, .v.flash { animation: none; }
@@ -870,6 +895,16 @@ body.welcoming { overflow: hidden; }
 .wl-age span { font: 500 .82rem var(--sc); letter-spacing: .08em; text-transform: lowercase; color: #f0d48a; }
 .wl-age:hover, .wl-age.on { transform: translateY(-3px); box-shadow: inset 0 0 0 2px #e6b95f, 0 16px 30px -14px rgba(0, 0, 0, .8); }
 .wl-age:hover img { transform: scale(1.06); }
+/* the age groups as a choice in the sign-up and profile forms */
+.wl-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wl-pick legend { padding: 0; margin-bottom: 8px; font: 500 .86rem var(--sc); letter-spacing: .08em; text-transform: lowercase; color: #cdbf9c; }
+.wl-ages.pick { gap: 10px; margin: 0; }
+.wl-ages.pick .wl-age { aspect-ratio: 16 / 10; padding: 10px 12px; cursor: pointer; }
+.wl-ages.pick .wl-age input { position: absolute; opacity: 0; pointer-events: none; }
+.wl-ages.pick .wl-age:has(input:checked) { transform: none; box-shadow: inset 0 0 0 3px #e6b95f, 0 10px 24px -12px rgba(0, 0, 0, .8); }
+.wl-ages.pick .wl-age:has(input:checked)::before { content: "✓"; position: absolute; top: 8px; right: 9px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #e6b95f; color: #2a1a06; font: 700 .8rem var(--ui); }
+.wl-ages.pick .wl-age:has(input:focus-visible) { outline: 2px solid #f6dc98; outline-offset: 2px; }
+.wl-ages.pick .wl-age:not(:has(input:checked)):hover { transform: none; }
 @media (max-width: 520px) {
   .welcome { padding-inline: 10px; }
   .wl-card { margin: auto 0 0; }
@@ -2953,8 +2988,8 @@ const STORIES = [
   },
 ];
 
-/* Age groups. An account's group comes from its date of birth; a guest picks one on the
-   welcome screen. The whole Bible is open to everyone; what changes is what the app puts
+/* Age groups. A reader chooses theirs when they make an account (older accounts work it out
+   from a date of birth); a guest picks one on the welcome screen. The whole Bible is open to everyone; what changes is what the app puts
    forward: the topics on Today, the topics a child can open, the children's stories, and
    larger reading for older readers. */
 const AGES = {
@@ -2971,6 +3006,7 @@ function groupOf(birth) {
   return years < 13 ? 'child' : daysSince(birth) < ADULT_DAYS ? 'teen' : years < 60 ? 'adult' : 'aged';
 }
 const isMinor = birth => daysSince(birth) < ADULT_DAYS;
+const minorGroup = g => g === 'child' || g === 'teen';
 
 // topics about adult life, and the two written for adults' struggles, are not offered to children
 const ADULT_TOPICS = new Set(['overcoming-lust', 'addiction', 'marriage', 'singleness', 'love-relationships', 'parenting',
@@ -2985,11 +3021,12 @@ const TODAY_PICKS = {
 const AGED_READING = { size: 1.25, lh: 1.85 };
 const topicFor = (g, group) => group !== 'child' || !ADULT_TOPICS.has(g.id);
 
-/* accounts. Firebase Auth signs readers in. users/{uid} holds a reader's name, date of birth
-   and, under 18, whether a parent has confirmed the account; users/{uid}/data/state holds
-   their marks. The apps open on the welcome screen; the website opens on the Bible with a
-   Sign in button. Guests can read everything, but quizzes, paid plans and saving need an
-   account, and a child's or teen's account waits for a parent before it can save. */
+/* accounts. Firebase Auth signs readers in. users/{uid} holds a reader's name, age group
+   (accounts made before version 1.3 hold a date of birth instead) and, under 18, whether a
+   parent has confirmed the account; users/{uid}/data/state holds their marks. The apps open
+   on the welcome screen; the website opens on the Bible with a Sign in button. Guests can
+   read everything, but quizzes, paid plans and saving need an account, and a child's or
+   teen's account waits for a parent before it can save. */
 // The Firebase web app's settings, from the Firebase console under Project settings > Your apps.
 // With apiKey left empty, sign-in runs against the local emulators instead (npm run emulators).
 const FIREBASE = { apiKey: 'AIzaSyADX8FrfSNprinbhJvhQPe99Fg80cHv6Z8', authDomain: 'bible-test-ed96c.firebaseapp.com', projectId: 'bible-test-ed96c', appId: '1:959600442269:web:61418a63e5e87e80528d74' };
@@ -3056,8 +3093,9 @@ async function loadProfile(user) {
     return last.uid === user.uid ? last : { ...base, incomplete: true };
   }
   if (!snap.exists()) return { ...base, incomplete: true };
-  const d = snap.data(), birth = d.birth.toDate().toISOString().slice(0, 10);
-  const me = { ...base, name: d.name || base.name, birth, group: groupOf(birth), minor: isMinor(birth), consent: d.consent, parentEmail: d.parentEmail || '' };
+  const d = snap.data(), birth = d.birth?.toDate().toISOString().slice(0, 10);
+  const group = AGES[d.group] ? d.group : birth ? groupOf(birth) : 'adult';
+  const me = { ...base, name: d.name || base.name, group, minor: d.group ? minorGroup(group) : !birth || isMinor(birth), consent: d.consent, parentEmail: d.parentEmail || '' };
   put('lamp.me', me);
   return me;
 }
@@ -3181,7 +3219,9 @@ function closeWelcome() {
   document.body.classList.remove('welcoming');
 }
 const wField = (id, label, type, ac, extra = '') => `<label class="wl-f"><span>${label}</span><input id="${id}" name="${id}" type="${type}" autocomplete="${ac}" required ${extra}></label>`;
-const isoToday = () => new Date().toLocaleDateString('en-CA');
+// the age groups as choices in a form; a child or teen also gives a parent's email
+const groupPick = () => `<fieldset class="wl-pick"><legend>Who is reading?</legend><div class="wl-ages pick">${Object.entries(AGES).map(([k, a]) => `<label class="wl-age"><input type="radio" name="wgroup" value="${k}" required><img src="art/${a.art}-s.webp" alt="" decoding="async"><b>${esc(a.name)}</b><span>${esc(a.range)}</span></label>`).join('')}</div></fieldset>`;
+const firstName = n => (n || '').trim().split(/\s+/)[0];
 function renderWelcome() {
   const box = $('#wl-in'), s = W.screen;
   const back = to => `<button type="button" class="wl-back" data-w="screen" data-to="${to}" aria-label="Back">${IC.left}</button>`;
@@ -3201,14 +3241,14 @@ function renderWelcome() {
       ${google}<p class="wl-small">New here? <button class="wl-link in" data-w="screen" data-to="signup">Create an account</button></p>`,
     signup: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Create your account</h2>
       <form class="wl-form" data-wf="signup">${wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}
-      ${wField('wpw', 'Password', 'password', 'new-password', 'minlength="8"')}${wField('wbirth', 'Date of birth', 'date', 'bday', `max="${isoToday()}" min="1900-01-01"`)}
+      ${wField('wpw', 'Password', 'password', 'new-password', 'minlength="8"')}${groupPick()}
       <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account. Until they do, you can read but not save or play quizzes.</p></div>
-      <p class="wl-small left" id="wgroup"></p>${err}<button class="wl-btn" type="submit">Create account</button><p class="wl-small">See how Lamplight keeps your information in the ${policyLink()}.</p></form>
+      ${err}<button class="wl-btn" type="submit">Create account</button><p class="wl-small">See how Lamplight keeps your information in the ${policyLink()}.</p></form>
       ${google}<p class="wl-small">Already have an account? <button class="wl-link in" data-w="screen" data-to="signin">Sign in</button></p>`,
-    profile: () => `${close}<h2 id="wl-h" class="wl-h">One more step</h2><p class="wl-sub">Your date of birth sets what Lamplight puts forward for your age. It cannot be changed later.</p>
-      <form class="wl-form" data-wf="profile">${wField('wname', 'Your name', 'text', 'name', `maxlength="60" value="${esc(ME?.name || '')}"`)}${wField('wbirth', 'Date of birth', 'date', 'bday', `max="${isoToday()}" min="1900-01-01"`)}
+    profile: () => `${close}<h2 id="wl-h" class="wl-h">${ME?.name ? `Hello, ${esc(firstName(ME.name))}` : 'One more step'}</h2><p class="wl-sub">Choose your age group, and Lamplight will put forward stories and topics for it. It cannot be changed later.</p>
+      <form class="wl-form" data-wf="profile">${ME?.name ? '' : wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${groupPick()}
       <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account.</p></div>
-      <p class="wl-small left" id="wgroup"></p>${err}<button class="wl-btn" type="submit">Continue</button></form>
+      ${err}<button class="wl-btn" type="submit">Continue</button></form>
       <button class="wl-link" data-w="signout">Sign out</button>`,
     forgot: () => `${back('signin')}${close}<h2 id="wl-h" class="wl-h">Reset your password</h2><p class="wl-sub">Enter your email and we will send you a link to choose a new password.</p>
       <form class="wl-form" data-wf="forgot">${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}${err}<button class="wl-btn" type="submit">Send the link</button></form>`,
@@ -3220,7 +3260,7 @@ function renderWelcome() {
       ${W.note ? `<p class="wl-note">${esc(W.note)}</p>` : ''}${err}<div class="wl-acts"><button class="wl-btn" data-w="close">Keep reading</button><button class="wl-btn ghost" data-w="resend">Send the email again</button><button class="wl-link" data-w="signout">Sign out</button></div>`,
     consent: () => `${brand}<h2 id="wl-h" class="wl-h">Confirm your child's account</h2><p class="wl-sub">Your child asked to create a Lamplight account. To confirm it, enter the email address this link was sent to.</p>
       <form class="wl-form" data-wf="consent">${wField('wemail', 'Your email', 'email', 'email', 'maxlength="200"')}${err}<button class="wl-btn" type="submit">Confirm the account</button></form>
-      <p class="wl-small">Lamplight keeps your child's name, email, date of birth and their own highlights, notes and quiz scores, so they can use them on any device. You can ask us to delete the account at any time from the Contact page.</p>`,
+      <p class="wl-small">Lamplight keeps your child's name, email, age group and their own highlights, notes and quiz scores, so they can use them on any device. You can ask us to delete the account at any time from the Contact page.</p>`,
     consented: () => `${brand}<h2 id="wl-h" class="wl-h">Thank you</h2><p class="wl-sub">${esc(W.note)}</p><div class="wl-acts"><button class="wl-btn" data-w="close">Open Lamplight</button></div>`,
   };
   box.innerHTML = screens[s]();
@@ -3228,11 +3268,10 @@ function renderWelcome() {
   box.querySelector('input')?.focus({ preventScroll: true });
 }
 function showGroup() {
-  const b = $('#wbirth')?.value, p = $('#wparent'), g = $('#wgroup');
-  if (!b || !p) return;
-  const minor = isMinor(b), a = AGES[groupOf(b)];
+  const g = $('#welcome input[name="wgroup"]:checked')?.value, p = $('#wparent');
+  if (!g || !p) return;
+  const minor = minorGroup(g);
   p.hidden = !minor; $('#wparentemail').required = minor;
-  g.textContent = `You will see Lamplight for the ${a.name.toLowerCase()} group (${a.range.toLowerCase()}).`;
 }
 const wErr = m => { const e = $('#wl-err'); if (e) e.textContent = m; };
 async function busy(form, fn) {
@@ -3240,15 +3279,10 @@ async function busy(form, fn) {
   b.disabled = true; b.textContent = 'One moment…'; wErr('');
   try { await fn(); } catch (e) { console.error(e); wErr(authError(e)); } finally { if (b.isConnected) { b.disabled = false; b.textContent = label; } }
 }
-function birthOK(b) {
-  if (!b || b > isoToday()) { wErr('Enter your date of birth.'); return false; }
-  if (b < '1900-01-01') { wErr('Check the year of your date of birth.'); return false; }
-  return true;
-}
-async function saveProfile(user, name, birth, parent) {
-  const minor = isMinor(birth);
+async function saveProfile(user, name, group, parent) {
+  const minor = minorGroup(group);
   await FB.setDoc(FB.doc(FBX.db, 'users', user.uid), {
-    name, birth: FB.Timestamp.fromDate(new Date(birth + 'T00:00:00Z')), consent: minor ? 'pending' : 'none',
+    name, group, consent: minor ? 'pending' : 'none',
     ...(minor ? { parentEmail: parent } : {}), created: FB.serverTimestamp(),
   });
   if (minor) await askParent(user.uid, parent);
@@ -3265,21 +3299,21 @@ const FORMS = {
     await FB.signInWithEmailAndPassword(FBX.auth, f.wemail.value.trim(), f.wpw.value);
   },
   async signup(f) {
-    const name = f.wname.value.trim(), email = f.wemail.value.trim(), birth = f.wbirth.value, parent = f.wparentemail.value.trim();
+    const name = f.wname.value.trim(), email = f.wemail.value.trim(), group = f.wgroup.value, parent = f.wparentemail.value.trim();
     if (!name) return wErr('Enter your name.');
     if (f.wpw.value.length < 8) return wErr('Choose a password of at least 8 characters.');
-    if (!birthOK(birth)) return;
-    if (isMinor(birth) && (!parent || parent.toLowerCase() === email.toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
+    if (!AGES[group]) return wErr('Choose who is reading.');
+    if (minorGroup(group) && (!parent || parent.toLowerCase() === email.toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
     const cred = await FB.createUserWithEmailAndPassword(FBX.auth, email, f.wpw.value);
     await FB.updateProfile(cred.user, { displayName: name });
-    await saveProfile(cred.user, name, birth, parent);
+    await saveProfile(cred.user, name, group, parent);
   },
   async profile(f) {
-    const name = f.wname.value.trim(), birth = f.wbirth.value, parent = f.wparentemail.value.trim(), user = FBX.auth.currentUser;
+    const user = FBX.auth.currentUser, name = (f.wname?.value || ME?.name || '').trim().slice(0, 60), group = f.wgroup.value, parent = f.wparentemail.value.trim();
     if (!name) return wErr('Enter your name.');
-    if (!birthOK(birth)) return;
-    if (isMinor(birth) && (!parent || parent.toLowerCase() === (user.email || '').toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
-    await saveProfile(user, name, birth, parent);
+    if (!AGES[group]) return wErr('Choose who is reading.');
+    if (minorGroup(group) && (!parent || parent.toLowerCase() === (user.email || '').toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
+    await saveProfile(user, name, group, parent);
   },
   async forgot(f) {
     const email = f.wemail.value.trim();
@@ -3329,7 +3363,7 @@ function welcomeEvents() {
     const f = e.target;
     busy(f, () => FORMS[f.dataset.wf](f));
   });
-  el.addEventListener('input', e => { if (e.target.id === 'wbirth') showGroup(); });
+  el.addEventListener('change', e => { if (e.target.name === 'wgroup') showGroup(); });
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && W.closable) { e.stopPropagation(); closeWelcome(); } });
 }
 
@@ -3362,7 +3396,7 @@ function vAccount() {
   view().innerHTML = `${pageHead(a.art, ME.name || 'Your account', esc(ME.email))}<div class="wrap pagebody">
   <section class="block acct-rows">
     ${isAdmin() ? '<div class="acct-row acct-admin"><span class="kick">Owner</span><b>Analytics</b><p>Visitors, sign-ins and where they come from, on the website and the apps.</p><button class="btn solid" data-go="admin">Open analytics</button></div>' : ''}
-    <div class="acct-row"><span class="kick">Age group</span><b>${esc(a.name)} · ${esc(a.range.toLowerCase())}</b><p>${esc(a.line)} It follows your date of birth.</p></div>
+    <div class="acct-row"><span class="kick">Age group</span><b>${esc(a.name)} · ${esc(a.range.toLowerCase())}</b><p>${esc(a.line)}</p></div>
     ${ME.minor ? `<div class="acct-row"><span class="kick">Parent or guardian</span><b>${esc(ME.parentEmail)}</b><p>${ME.consent === 'ok' ? 'Confirmed your account.' : 'Has not confirmed your account yet.'}</p>${ME.consent === 'ok' ? '' : '<button class="btn" data-act="pending">Send the email again</button>'}</div>` : ''}
     ${ME.minor ? '' : `<div class="acct-row"><span class="kick">Plan</span><b>${plan ? esc(plan) : 'Free'}</b><p>${plan ? 'Works on every device you sign in to.' : 'Paid plans unlock more quizzes, packs and host mode.'}</p><button class="btn" data-go="${plan ? 'quiz' : 'support'}">${plan ? 'Go to quizzes' : 'See the plans'}</button></div>`}
   </section>
@@ -3459,6 +3493,10 @@ function pageHead(slug, title, sub = '', back = '') {
   return `<header class="phead">${artImg(slug, false, true)}<div class="wrap">${back}<h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div><span class="credit">${artCredit(slug)}</span></header>`;
 }
 const TR = { BSB: 'Berean Standard Bible', KJV: 'King James Version', WEB: 'World English Bible' };
+// the Bible itself can also be read in Tamil or Malayalam, in the Indian Revised Version; the rest of the app stays in English
+const LANGS = { en: { name: 'English' }, ta: { name: 'தமிழ்', tr: 'IRVTA', voice: 'ta-IN' }, ml: { name: 'മലയാളം', tr: 'IRVML', voice: 'ml-IN' } };
+const TR_NAME = { ...TR, IRVTA: 'Indian Revised Version (Tamil)', IRVML: 'Indian Revised Version (Malayalam)' };
+const IRV_CREDIT = 'Indian Revised Version © 2017, 2019 Bridge Connectivity Solutions, from eBible.org, CC BY-SA 4.0';
 const THUMB = { 'Law': 'Law', 'History': 'History', 'Poetry & Wisdom': 'Wisdom', 'Major Prophets': 'Prophets', 'Minor Prophets': 'Minor', 'Gospels': 'Gospels', 'Acts': 'Acts', "Paul's Letters": 'Paul', 'General Letters': 'Letters', 'Revelation': 'Rev' };
 const BOOK_TITLE = { PSA: 'Psalm' };
 
@@ -3471,7 +3509,7 @@ const BASE = 1.16, DEF = { font: 'literata', size: 1.0075, lh: 1.515 };
 const SIZE_R = [.95, 2.1], LH_R = [1.45, 2.1];
 const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
-const S = load('lamp.set', { tr: 'BSB', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
+const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
 const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
@@ -3528,6 +3566,18 @@ function getJSON(p) {
   return cache.get(p);
 }
 const getText = (b, tr = S.tr) => getJSON(`text/${tr}/${b}.json`);
+// the text the reader reads: an English version, or the Tamil or Malayalam Bible
+const readTr = () => LANGS[S.lang]?.tr || S.tr;
+const trShort = tr => tr.startsWith('IRV') ? 'IRV' : tr;
+// the language and English version, shown on phones above the shelf, on each chapter and with a chosen verse
+const trSwitch = () => `<div class="trsw"><div class="seg" role="group" aria-label="Language">${Object.entries(LANGS).map(([k, l]) => `<button data-lang="${k}" lang="${k}" class="${S.lang === k ? 'on' : ''}">${l.name}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="English version">${Object.keys(TR).map(t => `<button data-tr="${t}" title="${TR[t]}" class="${S.lang === 'en' && S.tr === t ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+const trValue = () => S.lang === 'en' ? S.tr : S.lang;
+function paintTr() {
+  $$('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
+  $$('[data-tr]').forEach(b => b.classList.toggle('on', S.lang === 'en' && b.dataset.tr === S.tr));
+  const t = $('#trsel'); if (t) t.value = trValue();
+}
 
 /* reference parsing, shared by search, note links and guides */
 const ALIASES = {
@@ -3752,19 +3802,19 @@ function vToday() {
   view().innerHTML = `
   <section class="hero">${artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"')}<div class="wrap">
     <div><div class="when"><span class="foil">${now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} · verse of the day</span></div>
-      <blockquote class="votd" id="votd">&nbsp;</blockquote>
-      <div class="votd-ref"><b id="votdr">${esc(refLabel(ref))}</b><button class="gbtn" data-go="${ref}">Read in context</button><button class="gbtn" data-act="copyvotd">Copy</button></div></div>
+      <blockquote class="votd" id="votd" lang="${S.lang}">&nbsp;</blockquote>
+      <div class="votd-ref"><button class="votd-go" id="votdr" data-go="${ref}">${esc(refLabel(ref))}${IC.right}</button><button class="gbtn" data-go="${ref}">Read in context</button><button class="gbtn" data-act="copyvotd">Copy</button></div></div>
     <div class="glass">
       <div><h3>${U.last ? 'Continue reading' : 'Start reading'}</h3><button class="big" data-go="${last}">${esc(refLabel(last))}</button><small>${readN ? `${readN} of 1,189 chapters read` : U.last ? 'Pick up where you left off' : 'John is a good place to begin'}</small><div class="meter"><i style="width:${readN / 11.89}%"></i></div></div>
       <div><h3>Reading plan</h3>${np ? `<button class="big" data-go="${np.day[0]}">${esc(dayLabel(np.day))}</button><small>Day ${np.i + 1} of ${np.total}</small>` : `<button class="big" data-go="plans">Choose a plan</button><small>The Bible in a year, the Gospels in a month and more</small>`}</div>
     </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
     ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
-    <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${shelfHTML()}</section>
+    <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${trSwitch()}${shelfHTML()}</section>
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
   </div>`;
-  passage(ref).then(v => { const e = $('#votd'); if (e) e.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
+  passage(ref, readTr()).then(v => { const e = $('#votd'); if (e) e.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
 }
 function vContents() {
   view().innerHTML = `${pageHead('babel', 'Contents', '66 books, 1,189 chapters.')}<div class="wrap pagebody"><div class="block">${contentsHTML()}</div></div>`;
@@ -3827,22 +3877,21 @@ function factsHTML(sum) {
 async function vRead(tok) {
   const p = parseRef(tok.includes('.') ? tok : tok + '.1');
   if (!p || !BM[p.b]) return vToday();
-  const bm = BM[p.b], c = Math.min(p.c, bm.v.length);
-  if (!cache.has(`text/${S.tr}/${p.b}.json`)) view().innerHTML = '<div class="loading">Opening…</div>';
-  let data, notes = null, xref = {}, jfb = {};
-  try { data = (await getText(p.b))[c - 1]; } catch { return fail(`${bm.name} could not be loaded.`); }
-  [notes, jfb, xref] = await Promise.all([getJSON(`notes/${p.b}.json`).catch(() => null), getJSON(`jfb/${p.b}.json`).catch(() => ({})), getJSON(`xref/${p.b}.json`).catch(() => ({}))]);
+  const bm = BM[p.b], c = Math.min(p.c, bm.v.length), tr = readTr();
+  if (!cache.has(`text/${tr}/${p.b}.json`)) view().innerHTML = '<div class="loading">Opening…</div>';
+  let data, notes = null, xref = {}, jfb = {}, names = {};
+  try { data = (await getText(p.b, tr))[c - 1]; } catch { return fail(`${bm.name} could not be loaded.`); }
+  [notes, jfb, xref, names] = await Promise.all([getJSON(`notes/${p.b}.json`).catch(() => null), getJSON(`jfb/${p.b}.json`).catch(() => ({})), getJSON(`xref/${p.b}.json`).catch(() => ({})), bookNames(tr)]);
   if (current !== tok) return;
   U.last = chapterKey(p.b, c); saveUser();
   const cn = notes?.c?.[c] || [], cj = jfb[c] || [];
   const has = {};
   cn.forEach(r => { if (r[1] === r[0] || r[1] - r[0] < 12) has[r[0]] = 1; });
   cj.forEach(r => { has[r[0]] = 1; });
-  R = { b: p.b, c, data, notes: cn, jfb: cj, xref: xref[c] || {}, sum: notes?.sum, sel: p.v ? p.v : 0, end: p.v ? p.v2 : 0, tab: S.tab };
+  R = { b: p.b, c, data, notes: cn, jfb: cj, xref: xref[c] || {}, sum: notes?.sum, sel: p.v ? p.v : 0, end: p.v ? p.v2 : 0, tab: S.tab, st: { has, notes: cn } };
   const sheeted = S.mode !== 'side';
   const bmk = Object.keys(U.bm).some(k => k.startsWith(`${p.b}.${c}.`));
   const slug = BOOK_ART[p.b] || SECTION_ART[bm.sec];
-  const title = bm.v.length === 1 ? bm.name : `${(BOOK_TITLE[p.b] || bm.name)} ${c}`;
   view().innerHTML = `
   <div class="reader ${sheeted ? 'sheeted' : ''} ${S.mode === 'side' && !S.panel && !p.v ? 'shut' : ''} ${S.nums ? '' : 'nonum'} ${S.red ? '' : 'nored'}" id="reader">
     <article class="page">
@@ -3858,13 +3907,13 @@ async function vRead(tok) {
       ${bmk ? '<div class="ribbon" aria-hidden="true"></div>' : ''}
       <div class="banner"><img src="art/${slug}.webp" alt="${esc(ART[slug][0])} by ${esc(ART[slug][1])}" style="object-position:${ART[slug][3]}" decoding="async"></div>
       <div class="page-in">
-        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1>${esc(title)}</h1><span class="credit">${artCredit(slug)}</span>${c === 1 ? factsHTML(R.sum) : ''}</header>
+        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1 id="chtitle" lang="${S.lang}">${esc(chTitle(p.b, c, names))}</h1><span class="credit">${artCredit(slug)}</span>${trSwitch()}${c === 1 ? factsHTML(R.sum) : ''}</header>
         <div class="orn" aria-hidden="true"><i></i></div>
-        <div class="text ${S.perverse || S.mode === 'under' ? 'perverse' : ''}" id="text">${renderText(data, p.b, c, { has, notes: cn })}</div>
+        <div class="text ${S.perverse || S.mode === 'under' ? 'perverse' : ''}" id="text" lang="${S.lang}">${renderText(data, p.b, c, R.st)}</div>
         <div class="endnav">
           <div class="row"><button class="btn ${U.read[chapterKey(p.b, c)] ? 'done' : 'solid'}" data-act="markread">${U.read[chapterKey(p.b, c)] ? 'Read ✓' : 'Mark as read and continue'}</button>
           <button class="btn" data-go="${nextCh(p.b, c)}">Next: ${esc(refLabel(nextCh(p.b, c)))}</button></div>
-          <div class="ext">${esc(TR[S.tr])}. Compare this chapter on Bible Gateway: <a href="${gateway(p.b, c, 0, 'NIV')}" target="_blank" rel="noopener">NIV</a> · <a href="${gateway(p.b, c, 0, 'ESV')}" target="_blank" rel="noopener">ESV</a></div>
+          <div class="ext"><span id="trname">${trCredit(tr)}</span> Compare this chapter on Bible Gateway: <a href="${gateway(p.b, c, 0, 'NIV')}" target="_blank" rel="noopener">NIV</a> · <a href="${gateway(p.b, c, 0, 'ESV')}" target="_blank" rel="noopener">ESV</a></div>
         </div>
       </div>
     </article>
@@ -3878,6 +3927,29 @@ async function vRead(tok) {
     if (e) { e.scrollIntoView({ block: 'center' }); e.classList.add('flash'); }
     $('#study').classList.add('open');
   }
+}
+// each book's name in the Tamil or Malayalam Bible, for the chapter's title
+const bookNames = tr => tr.startsWith('IRV') ? getJSON(`text/${tr}/names.json`).catch(() => ({})) : Promise.resolve({});
+function chTitle(b, c, names) {
+  const bm = BM[b], name = names[b] || BOOK_TITLE[b] || bm.name;
+  return bm.v.length === 1 ? names[b] || bm.name : `${name} ${c}`;
+}
+const trCredit = tr => tr.startsWith('IRV') ? `${esc(IRV_CREDIT)}.` : `${esc(TR[tr])}.`;
+// a new language or version: an open chapter keeps its place and its chosen verse
+async function retext() {
+  paintTr();
+  if (!R || !$('#text')) return route(false, current);
+  const tr = readTr();
+  let data, names;
+  try { [data, names] = await Promise.all([getText(R.b, tr).then(t => t[R.c - 1]), bookNames(tr)]); } catch { return toast('That translation could not be loaded.'); }
+  if (!$('#text') || tr !== readTr()) return;
+  stopSpeak();
+  R.data = data;
+  $('#text').lang = $('#chtitle').lang = S.lang;
+  $('#text').innerHTML = renderText(data, R.b, R.c, R.st);
+  $('#chtitle').textContent = chTitle(R.b, R.c, names);
+  $('#trname').innerHTML = trCredit(tr);
+  markSel(); renderStudy();
 }
 const gateway = (b, c, v, ver) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${BM[b].name.replace('Song of Solomon', 'Song of Songs')} ${c}${v ? ':' + v : ''}`)}&version=${ver}`;
 function nextCh(b, c) { if (c < BM[b].v.length) return `${b}.${c + 1}`; const i = BOOKS.indexOf(BM[b]); return `${BOOKS[(i + 1) % 66].id}.1`; }
@@ -3897,7 +3969,7 @@ function renderStudy() {
   const wasOpen = el.classList.contains('open');
   el.innerHTML = `<div class="s-head">
     <div class="s-title"><h2>${sel ? esc(selLabel()) : 'In this chapter'}</h2><button class="icon" data-act="closestudy" aria-label="Close study notes">${IC.x}</button></div>
-    ${sel ? `<div class="s-tools">${[1, 2, 3, 4].map(n => `<button class="dot d${n} ${cur === n ? 'on' : ''}" data-hl="${n}" aria-label="Highlight colour ${n}"></button>`).join('')}
+    ${sel ? `${trSwitch()}<div class="s-tools">${[1, 2, 3, 4].map(n => `<button class="dot d${n} ${cur === n ? 'on' : ''}" data-hl="${n}" aria-label="Highlight colour ${n}"></button>`).join('')}
       <button class="t" data-act="nextv">+ Next verse</button><button class="t ${U.bm[keys[0]] ? 'on' : ''}" data-act="bm">${U.bm[keys[0]] ? 'Saved' : 'Save'}</button><button class="t" data-act="copy">Copy</button></div>
     <div class="s-tabs">${tabs.map(([t, l]) => `<button class="${R.tab === t ? 'on' : ''}" data-tab="${t}">${l}</button>`).join('')}</div>` : ''}
   </div><div class="s-body" id="sbody"></div>`;
@@ -3948,9 +4020,9 @@ async function tabXref(b) {
 }
 async function tabCmp(b) {
   const r = `${R.b}.${R.c}.${R.sel}${R.end > R.sel ? '-' + R.end : ''}`;
-  const rows = await Promise.all(Object.keys(TR).map(async t => {
+  const rows = await Promise.all([...Object.keys(TR).map(t => [t, t, 'en']), ...Object.entries(LANGS).filter(([, l]) => l.tr).map(([k, l]) => [l.tr, l.name, k])].map(async ([t, label, lang]) => {
     const v = await passage(r, t).catch(() => []);
-    return `<div class="cmp"><b>${t}</b>${esc(v.map(x => x.t).join(' ') || 'Not in this translation.')}</div>`;
+    return `<div class="cmp" lang="${lang}"><b>${label}</b>${esc(v.map(x => x.t).join(' ') || 'Not in this translation.')}</div>`;
   }));
   if ($('#sbody') === b) b.innerHTML = rows.join('') + `<p class="src">Also read it in the <a class="rf" href="${gateway(R.b, R.c, R.sel, 'NIV')}" target="_blank" rel="noopener">NIV</a> or <a class="rf" href="${gateway(R.b, R.c, R.sel, 'ESV')}" target="_blank" rel="noopener">ESV</a> on Bible Gateway.</p>`;
 }
@@ -3990,9 +4062,10 @@ function listen() {
     const e = $('#v' + vs[i][0]);
     e?.classList.add('speak'); e?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const done = () => { i++; next(); };
-    if (TTS) { TTS.speak({ text: plain(vs[i]), rate: .95 }).then(done, stopSpeak); return; }
+    const voice = LANGS[S.lang]?.voice;
+    if (TTS) { TTS.speak({ text: plain(vs[i]), rate: .95, ...(voice ? { lang: voice } : {}) }).then(done, stopSpeak); return; }
     const u = new SpeechSynthesisUtterance(plain(vs[i]));
-    u.rate = .95;
+    u.rate = .95; if (voice) u.lang = voice;
     u.onend = done;
     speechSynthesis.speak(u);
   };
@@ -4100,7 +4173,8 @@ function drawer() {
   d.innerHTML = `<div class="dhead"><h2>Reading</h2><button class="icon" data-act="closedrawer" aria-label="Close">${IC.x}</button></div>
   <div class="preview"><small>Preview</small>The LORD is my shepherd; I shall not want. He makes me lie down in green pastures.</div>
   <h3>Theme</h3><div class="swatches">${THEMES.map(([id, n, art, a, g]) => `<button class="swatch ${S.theme === id ? 'on' : ''}" data-theme-id="${id}" style="--c-a:${a};--c-g:${g}">${artImg(art || (isDark() ? 'starry' : 'rainy'), true)}${n}<em></em></button>`).join('')}</div>
-  <h3>Translation</h3><div class="optrow">${Object.keys(TR).map(t => `<button class="opt ${S.tr === t ? 'on' : ''}" data-tr="${t}" title="${TR[t]}">${t}</button>`).join('')}</div>
+  <h3>Language</h3><div class="optrow">${Object.entries(LANGS).map(([k, l]) => `<button class="opt ${S.lang === k ? 'on' : ''}" data-lang="${k}" lang="${k}">${l.name}</button>`).join('')}</div>
+  <h3>English version</h3><div class="optrow">${Object.keys(TR).map(t => `<button class="opt ${S.lang === 'en' && S.tr === t ? 'on' : ''}" data-tr="${t}" title="${TR[t]}">${t}</button>`).join('')}</div>
   <h3>Typeface</h3><div class="optrow">${fonts.map(([id, n]) => `<button class="opt ${S.font === id ? 'on' : ''}" data-font="${id}">${n}</button>`).join('')}</div>
   <h3><label for="rs">Text size</label><output id="rsv" for="rs" class="rngv">${along(S.size, SIZE_R)}%</output></h3><input id="rs" type="range" min="0" max="100" step="1" value="${along(S.size, SIZE_R)}">
   <h3><label for="rl">Line spacing</label><output id="rlv" for="rl" class="rngv">${along(S.lh, LH_R)}%</output></h3><input id="rl" type="range" min="0" max="100" step="1" value="${along(S.lh, LH_R)}">
@@ -4254,6 +4328,7 @@ function vAbout() {
   <p>Reading, notes, topics, Help and the free quizzes stay free. Gifts, the Quiz Pass, the supporter plan, the church licence and printable study packs pay for the rest. ${SELLS ? 'Payments are handled by Gumroad, which sends the receipt and license key; Lamplight never sees card details. Book links on topic pages may be affiliate links.' : 'The Quiz Pass is bought through Google Play.'} <button class="rf" data-go="support">See the ways to help</button>.</p>` : ''}
   <h2>Translations</h2>
   <p>The default text is the Berean Standard Bible, a modern English translation dedicated to the public domain. You can also read the King James Version and the World English Bible, and compare all three verse by verse.</p>
+  <p>The Bible can also be read in Tamil and Malayalam, in the Indian Revised Version by Bridge Connectivity Solutions (© 2017, 2019), from eBible.org under the Creative Commons Attribution-ShareAlike 4.0 licence. Lamplight shows it in its own layout but does not change its words. The notes, topics and the rest of the app stay in English.</p>
   <p>The NIV and ESV are copyrighted, so their text cannot be included here. Every chapter and verse links to them on Bible Gateway.</p>
   <p>The BSB leaves out 16 verses found in the KJV, because the oldest manuscripts do not contain them (for example Matthew 17:21). Modern translations, including the NIV, treat these verses the same way. Switch to the KJV to read them.</p>
   <h2>Red letters</h2>
@@ -5117,8 +5192,8 @@ const ACT = {
   search: () => searchOv(),
   drawer: () => $('#drawer').hidden ? drawer() : closeDrawer(),
   listen,
-  async copyvotd() { const r = dailyRef(), v = await passage(r); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${S.tr})`); },
-  async copy() { const r = `${R.b}.${R.c}.${R.sel}${R.end > R.sel ? '-' + R.end : ''}`, v = await passage(r); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${S.tr})`); },
+  async copyvotd() { const r = dailyRef(), tr = readTr(), v = await passage(r, tr); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${trShort(tr)})`); },
+  async copy() { const r = `${R.b}.${R.c}.${R.sel}${R.end > R.sel ? '-' + R.end : ''}`, tr = readTr(), v = await passage(r, tr); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${trShort(tr)})`); },
   nextv() { const m = BM[R.b].v[R.c - 1], e = R.end || R.sel; if (e < m) { R.end = e + 1; markSel(); renderStudy(); } },
   bm() { if (!needAccount('save bookmarks')) return; const k = selKeys()[0]; if (U.bm[k]) delete U.bm[k]; else U.bm[k] = Date.now(); saveUser(); renderStudy(); },
   markread() { if (!needAccount('track the chapters you have read')) return; const k = chapterKey(R.b, R.c); if (U.read[k]) { delete U.read[k]; saveUser(); route(false, current); } else { U.read[k] = 1; saveUser(); go(nextCh(R.b, R.c)); } },
@@ -5155,7 +5230,8 @@ document.addEventListener('click', e => {
   }
   if ((el = c('[data-jump]'))) { $('#v' + el.dataset.jump)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return selectVerse(+el.dataset.jump); }
   if ((el = c('[data-theme-id]'))) { S.theme = el.dataset.themeId; S.themeSet = 1; saveSet(); setTheme(); $$('.swatch').forEach(b => b.classList.toggle('on', b === el)); return; }
-  if ((el = c('[data-tr]'))) { S.tr = el.dataset.tr; saveSet(); $('#trsel').value = S.tr; $$('[data-tr]').forEach(b => b.classList.toggle('on', b === el)); return route(false, current); }
+  if ((el = c('[data-tr]'))) { S.tr = el.dataset.tr; S.lang = 'en'; saveSet(); return retext(); }
+  if ((el = c('[data-lang]'))) { S.lang = el.dataset.lang; saveSet(); return retext(); }
   if ((el = c('[data-font]'))) { S.font = el.dataset.font; saveSet(); setTheme(); document.fonts?.load('400 18px ' + getComputedStyle(document.documentElement).getPropertyValue('--read')).catch(() => {}); $$('[data-font]').forEach(b => b.classList.toggle('on', b === el)); return; }
   if ((el = c('[data-expand]'))) return expand(el);
   if ((el = c('[data-plan]'))) { if (!needAccount('follow a reading plan')) return; U.plan = U.plan === el.dataset.plan ? null : el.dataset.plan; saveUser(); return vPlans(); }
@@ -5165,7 +5241,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if ((t.dataset.gdone || t.dataset.pday) && !needAccount('keep track of your readings')) { t.checked = !t.checked; return; }
-  if (t.id === 'trsel') { S.tr = t.value; saveSet(); return route(false, current); }
+  if (t.id === 'trsel') { if (LANGS[t.value]) S.lang = t.value; else { S.tr = t.value; S.lang = 'en'; } saveSet(); return retext(); }
   if (t.dataset.gdone) { const [g, i] = t.dataset.gdone.split(':'); U.guide[g] = U.guide[g] || {}; if (t.checked) U.guide[g][i] = 1; else delete U.guide[g][i]; saveUser(); }
   if (t.dataset.pday) { const d = U.planDone[U.plan] = U.planDone[U.plan] || {}; if (t.checked) { d[t.dataset.pday] = 1; planDays(U.plan)[t.dataset.pday].forEach(k => { U.read[k] = 1; }); } else delete d[t.dataset.pday]; saveUser(); }
 });
@@ -5246,7 +5322,7 @@ function moreMenu() {
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}<button id="navmore" data-act="navmenu" aria-haspopup="true" aria-expanded="false" hidden>More${IC.down}</button></nav><div id="navmenu" class="navmenu" hidden></div>
     <div class="bar-end"><nav class="nav nav-end" aria-label="About and support"><button data-nav="about">About</button>${SELLS || PLAY ? '<button data-nav="support">Support</button>' : ''}</nav><button class="find" data-act="search" aria-label="Search">${IC.search}<span>Search the Bible</span><kbd>/</kbd></button>
-    <select class="trsel" id="trsel" aria-label="Translation">${Object.keys(TR).map(t => `<option value="${t}" ${S.tr === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select class="trsel" id="trsel" aria-label="Translation">${[...Object.keys(TR).map(t => [t, t]), ...Object.entries(LANGS).filter(([, l]) => l.tr).map(([k, l]) => [k, l.name])].map(([v, l]) => `<option value="${v}" ${trValue() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>

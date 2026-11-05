@@ -187,6 +187,13 @@ img { display: block; }
 .votd { font: 400 calc(var(--k) * clamp(29px, 3.7vw, 50px))/calc(var(--lh) * .7) var(--display); margin: 0; text-shadow: 0 2px 22px rgba(0, 0, 0, .5); max-width: 19em; min-height: 2.4em; }
 .votd-ref { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 1.1rem; }
 .votd-ref b { font-weight: 500; margin-right: 8px; }
+.votd-go { display: inline-flex; align-items: center; gap: 2px; font-weight: 500; margin-right: 8px; color: #fff; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.votd-go svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.votd-go:hover { text-decoration-color: #fff; }
+/* the language and English version switches; phones only, as wider screens have the menu in the bar */
+.trsw { display: none; flex-wrap: wrap; gap: 8px; }
+.trsw .seg { margin-left: 0; }
+.trsw .seg button { padding: 6px 12px; font-size: .92rem; }
 .gbtn { border: 1px solid rgba(255, 255, 255, .34); border-radius: 999px; padding: 5px 15px; color: #fff; background: rgba(255, 255, 255, .1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .gbtn:hover { background: rgba(255, 255, 255, .24); }
 .glass { display: grid; gap: 18px; padding: 20px 22px; border-radius: 14px; background: rgba(12, 12, 14, .38); border: 1px solid rgba(255, 255, 255, .17); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); }
@@ -644,14 +651,10 @@ body:not(.over) .foot { display: none; }
   #view { padding-bottom: var(--tabs); }
   .cols2, .plans { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .plans { gap: 12px; }
-  .hero { min-height: min(140vw, 648px); }
-  .hero .wrap { padding-block: 72px 58px; }
   .hero::after { background: linear-gradient(0deg, var(--paper) 0%, transparent 8%), linear-gradient(0deg, rgba(0, 0, 0, .8) 6%, rgba(0, 0, 0, .5) 62%, rgba(0, 0, 0, .46)); }
   .hero .credit { display: none; }
-  .glass { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px; }
-  .votd { min-height: 0; font-size: calc(var(--k) * clamp(22px, 6.6vw, 30px)); }
   .ribbon { display: none; }
-  .home { padding-block: 22px 44px; gap: 46px; }
+  .home { padding-block: 14px 44px; gap: 46px; }
   .tile { padding: 12px 13px; }
   .tile h3 { font-size: 1.22rem; }
   .tile p { display: none; }
@@ -662,6 +665,28 @@ body:not(.over) .foot { display: none; }
   .seg button { padding: 3px 9px; }
   .pick .cols { columns: 2 150px; column-gap: 10px; }
   .chopen { margin-top: -64px; }
+  .trsw { display: flex; }
+  .home .trsw { margin: -4px 0 14px; }
+  .trsw { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .trsw .seg button { padding: 5px 9px; font-size: .86rem; }
+  .trsw [lang="ta"], .trsw [lang="ml"] { font-size: .9rem; }
+  .chopen .trsw { justify-content: center; margin-top: 16px; }
+  .s-head .trsw { margin: 2px 0 10px; }
+  .s-head .trsw .seg button { padding: 4px 10px; font-size: .86rem; }
+  /* Today: a smaller verse and the reading cards side by side, so the library starts halfway down */
+  .hero { min-height: 0; }
+  .hero .wrap { padding-block: calc(var(--bar) + 18px) 22px; gap: 16px; }
+  .hero .when { font-size: .88rem; margin-bottom: 8px; }
+  .votd { min-height: 0; font-size: calc(var(--k) * clamp(18px, 5.1vw, 22px)); line-height: 1.32; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+  .votd-ref { margin-top: 10px; font-size: 1rem; }
+  .votd-ref .gbtn { display: none; }
+  .glass { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 11px 14px; }
+  .glass h3 { font-size: .82rem; }
+  .glass .big { font-size: 1.12rem; }
+  .glass small { font-size: .8rem; display: block; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .glass .meter { margin-top: 5px; }
+  .home .sect-h { margin-bottom: 12px; }
+  .home .tst { font-size: 1.3rem; margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ov, .drawer, .v.flash { animation: none; }
@@ -865,6 +890,16 @@ body.welcoming { overflow: hidden; }
 .wl-age span { font: 500 .82rem var(--sc); letter-spacing: .08em; text-transform: lowercase; color: #f0d48a; }
 .wl-age:hover, .wl-age.on { transform: translateY(-3px); box-shadow: inset 0 0 0 2px #e6b95f, 0 16px 30px -14px rgba(0, 0, 0, .8); }
 .wl-age:hover img { transform: scale(1.06); }
+/* the age groups as a choice in the sign-up and profile forms */
+.wl-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+.wl-pick legend { padding: 0; margin-bottom: 8px; font: 500 .86rem var(--sc); letter-spacing: .08em; text-transform: lowercase; color: #cdbf9c; }
+.wl-ages.pick { gap: 10px; margin: 0; }
+.wl-ages.pick .wl-age { aspect-ratio: 16 / 10; padding: 10px 12px; cursor: pointer; }
+.wl-ages.pick .wl-age input { position: absolute; opacity: 0; pointer-events: none; }
+.wl-ages.pick .wl-age:has(input:checked) { transform: none; box-shadow: inset 0 0 0 3px #e6b95f, 0 10px 24px -12px rgba(0, 0, 0, .8); }
+.wl-ages.pick .wl-age:has(input:checked)::before { content: "✓"; position: absolute; top: 8px; right: 9px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #e6b95f; color: #2a1a06; font: 700 .8rem var(--ui); }
+.wl-ages.pick .wl-age:has(input:focus-visible) { outline: 2px solid #f6dc98; outline-offset: 2px; }
+.wl-ages.pick .wl-age:not(:has(input:checked)):hover { transform: none; }
 @media (max-width: 520px) {
   .welcome { padding-inline: 10px; }
   .wl-card { margin: auto 0 0; }

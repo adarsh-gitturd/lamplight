@@ -48,6 +48,10 @@ function pageHead(slug, title, sub = '', back = '') {
   return `<header class="phead">${artImg(slug, false, true)}<div class="wrap">${back}<h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div><span class="credit">${artCredit(slug)}</span></header>`;
 }
 const TR = { BSB: 'Berean Standard Bible', KJV: 'King James Version', WEB: 'World English Bible' };
+// the Bible itself can also be read in Tamil or Malayalam, in the Indian Revised Version; the rest of the app stays in English
+const LANGS = { en: { name: 'English' }, ta: { name: 'தமிழ்', tr: 'IRVTA', voice: 'ta-IN' }, ml: { name: 'മലയാളം', tr: 'IRVML', voice: 'ml-IN' } };
+const TR_NAME = { ...TR, IRVTA: 'Indian Revised Version (Tamil)', IRVML: 'Indian Revised Version (Malayalam)' };
+const IRV_CREDIT = 'Indian Revised Version © 2017, 2019 Bridge Connectivity Solutions, from eBible.org, CC BY-SA 4.0';
 const THUMB = { 'Law': 'Law', 'History': 'History', 'Poetry & Wisdom': 'Wisdom', 'Major Prophets': 'Prophets', 'Minor Prophets': 'Minor', 'Gospels': 'Gospels', 'Acts': 'Acts', "Paul's Letters": 'Paul', 'General Letters': 'Letters', 'Revelation': 'Rev' };
 const BOOK_TITLE = { PSA: 'Psalm' };
 
@@ -60,7 +64,7 @@ const BASE = 1.16, DEF = { font: 'literata', size: 1.0075, lh: 1.515 };
 const SIZE_R = [.95, 2.1], LH_R = [1.45, 2.1];
 const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
-const S = load('lamp.set', { tr: 'BSB', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
+const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
 const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
@@ -117,6 +121,18 @@ function getJSON(p) {
   return cache.get(p);
 }
 const getText = (b, tr = S.tr) => getJSON(`text/${tr}/${b}.json`);
+// the text the reader reads: an English version, or the Tamil or Malayalam Bible
+const readTr = () => LANGS[S.lang]?.tr || S.tr;
+const trShort = tr => tr.startsWith('IRV') ? 'IRV' : tr;
+// the language and English version, shown on phones above the shelf, on each chapter and with a chosen verse
+const trSwitch = () => `<div class="trsw"><div class="seg" role="group" aria-label="Language">${Object.entries(LANGS).map(([k, l]) => `<button data-lang="${k}" lang="${k}" class="${S.lang === k ? 'on' : ''}">${l.name}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="English version">${Object.keys(TR).map(t => `<button data-tr="${t}" title="${TR[t]}" class="${S.lang === 'en' && S.tr === t ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+const trValue = () => S.lang === 'en' ? S.tr : S.lang;
+function paintTr() {
+  $$('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
+  $$('[data-tr]').forEach(b => b.classList.toggle('on', S.lang === 'en' && b.dataset.tr === S.tr));
+  const t = $('#trsel'); if (t) t.value = trValue();
+}
 
 /* reference parsing, shared by search, note links and guides */
 const ALIASES = {
@@ -341,19 +357,19 @@ function vToday() {
   view().innerHTML = `
   <section class="hero">${artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"')}<div class="wrap">
     <div><div class="when"><span class="foil">${now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} · verse of the day</span></div>
-      <blockquote class="votd" id="votd">&nbsp;</blockquote>
-      <div class="votd-ref"><b id="votdr">${esc(refLabel(ref))}</b><button class="gbtn" data-go="${ref}">Read in context</button><button class="gbtn" data-act="copyvotd">Copy</button></div></div>
+      <blockquote class="votd" id="votd" lang="${S.lang}">&nbsp;</blockquote>
+      <div class="votd-ref"><button class="votd-go" id="votdr" data-go="${ref}">${esc(refLabel(ref))}${IC.right}</button><button class="gbtn" data-go="${ref}">Read in context</button><button class="gbtn" data-act="copyvotd">Copy</button></div></div>
     <div class="glass">
       <div><h3>${U.last ? 'Continue reading' : 'Start reading'}</h3><button class="big" data-go="${last}">${esc(refLabel(last))}</button><small>${readN ? `${readN} of 1,189 chapters read` : U.last ? 'Pick up where you left off' : 'John is a good place to begin'}</small><div class="meter"><i style="width:${readN / 11.89}%"></i></div></div>
       <div><h3>Reading plan</h3>${np ? `<button class="big" data-go="${np.day[0]}">${esc(dayLabel(np.day))}</button><small>Day ${np.i + 1} of ${np.total}</small>` : `<button class="big" data-go="plans">Choose a plan</button><small>The Bible in a year, the Gospels in a month and more</small>`}</div>
     </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
     ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
-    <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${shelfHTML()}</section>
+    <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${trSwitch()}${shelfHTML()}</section>
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
   </div>`;
-  passage(ref).then(v => { const e = $('#votd'); if (e) e.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
+  passage(ref, readTr()).then(v => { const e = $('#votd'); if (e) e.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
 }
 function vContents() {
   view().innerHTML = `${pageHead('babel', 'Contents', '66 books, 1,189 chapters.')}<div class="wrap pagebody"><div class="block">${contentsHTML()}</div></div>`;
@@ -416,22 +432,21 @@ function factsHTML(sum) {
 async function vRead(tok) {
   const p = parseRef(tok.includes('.') ? tok : tok + '.1');
   if (!p || !BM[p.b]) return vToday();
-  const bm = BM[p.b], c = Math.min(p.c, bm.v.length);
-  if (!cache.has(`text/${S.tr}/${p.b}.json`)) view().innerHTML = '<div class="loading">Opening…</div>';
-  let data, notes = null, xref = {}, jfb = {};
-  try { data = (await getText(p.b))[c - 1]; } catch { return fail(`${bm.name} could not be loaded.`); }
-  [notes, jfb, xref] = await Promise.all([getJSON(`notes/${p.b}.json`).catch(() => null), getJSON(`jfb/${p.b}.json`).catch(() => ({})), getJSON(`xref/${p.b}.json`).catch(() => ({}))]);
+  const bm = BM[p.b], c = Math.min(p.c, bm.v.length), tr = readTr();
+  if (!cache.has(`text/${tr}/${p.b}.json`)) view().innerHTML = '<div class="loading">Opening…</div>';
+  let data, notes = null, xref = {}, jfb = {}, names = {};
+  try { data = (await getText(p.b, tr))[c - 1]; } catch { return fail(`${bm.name} could not be loaded.`); }
+  [notes, jfb, xref, names] = await Promise.all([getJSON(`notes/${p.b}.json`).catch(() => null), getJSON(`jfb/${p.b}.json`).catch(() => ({})), getJSON(`xref/${p.b}.json`).catch(() => ({})), bookNames(tr)]);
   if (current !== tok) return;
   U.last = chapterKey(p.b, c); saveUser();
   const cn = notes?.c?.[c] || [], cj = jfb[c] || [];
   const has = {};
   cn.forEach(r => { if (r[1] === r[0] || r[1] - r[0] < 12) has[r[0]] = 1; });
   cj.forEach(r => { has[r[0]] = 1; });
-  R = { b: p.b, c, data, notes: cn, jfb: cj, xref: xref[c] || {}, sum: notes?.sum, sel: p.v ? p.v : 0, end: p.v ? p.v2 : 0, tab: S.tab };
+  R = { b: p.b, c, data, notes: cn, jfb: cj, xref: xref[c] || {}, sum: notes?.sum, sel: p.v ? p.v : 0, end: p.v ? p.v2 : 0, tab: S.tab, st: { has, notes: cn } };
   const sheeted = S.mode !== 'side';
   const bmk = Object.keys(U.bm).some(k => k.startsWith(`${p.b}.${c}.`));
   const slug = BOOK_ART[p.b] || SECTION_ART[bm.sec];
-  const title = bm.v.length === 1 ? bm.name : `${(BOOK_TITLE[p.b] || bm.name)} ${c}`;
   view().innerHTML = `
   <div class="reader ${sheeted ? 'sheeted' : ''} ${S.mode === 'side' && !S.panel && !p.v ? 'shut' : ''} ${S.nums ? '' : 'nonum'} ${S.red ? '' : 'nored'}" id="reader">
     <article class="page">
@@ -447,13 +462,13 @@ async function vRead(tok) {
       ${bmk ? '<div class="ribbon" aria-hidden="true"></div>' : ''}
       <div class="banner"><img src="art/${slug}.webp" alt="${esc(ART[slug][0])} by ${esc(ART[slug][1])}" style="object-position:${ART[slug][3]}" decoding="async"></div>
       <div class="page-in">
-        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1>${esc(title)}</h1><span class="credit">${artCredit(slug)}</span>${c === 1 ? factsHTML(R.sum) : ''}</header>
+        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1 id="chtitle" lang="${S.lang}">${esc(chTitle(p.b, c, names))}</h1><span class="credit">${artCredit(slug)}</span>${trSwitch()}${c === 1 ? factsHTML(R.sum) : ''}</header>
         <div class="orn" aria-hidden="true"><i></i></div>
-        <div class="text ${S.perverse || S.mode === 'under' ? 'perverse' : ''}" id="text">${renderText(data, p.b, c, { has, notes: cn })}</div>
+        <div class="text ${S.perverse || S.mode === 'under' ? 'perverse' : ''}" id="text" lang="${S.lang}">${renderText(data, p.b, c, R.st)}</div>
         <div class="endnav">
           <div class="row"><button class="btn ${U.read[chapterKey(p.b, c)] ? 'done' : 'solid'}" data-act="markread">${U.read[chapterKey(p.b, c)] ? 'Read ✓' : 'Mark as read and continue'}</button>
           <button class="btn" data-go="${nextCh(p.b, c)}">Next: ${esc(refLabel(nextCh(p.b, c)))}</button></div>
-          <div class="ext">${esc(TR[S.tr])}. Compare this chapter on Bible Gateway: <a href="${gateway(p.b, c, 0, 'NIV')}" target="_blank" rel="noopener">NIV</a> · <a href="${gateway(p.b, c, 0, 'ESV')}" target="_blank" rel="noopener">ESV</a></div>
+          <div class="ext"><span id="trname">${trCredit(tr)}</span> Compare this chapter on Bible Gateway: <a href="${gateway(p.b, c, 0, 'NIV')}" target="_blank" rel="noopener">NIV</a> · <a href="${gateway(p.b, c, 0, 'ESV')}" target="_blank" rel="noopener">ESV</a></div>
         </div>
       </div>
     </article>
@@ -467,6 +482,29 @@ async function vRead(tok) {
     if (e) { e.scrollIntoView({ block: 'center' }); e.classList.add('flash'); }
     $('#study').classList.add('open');
   }
+}
+// each book's name in the Tamil or Malayalam Bible, for the chapter's title
+const bookNames = tr => tr.startsWith('IRV') ? getJSON(`text/${tr}/names.json`).catch(() => ({})) : Promise.resolve({});
+function chTitle(b, c, names) {
+  const bm = BM[b], name = names[b] || BOOK_TITLE[b] || bm.name;
+  return bm.v.length === 1 ? names[b] || bm.name : `${name} ${c}`;
+}
+const trCredit = tr => tr.startsWith('IRV') ? `${esc(IRV_CREDIT)}.` : `${esc(TR[tr])}.`;
+// a new language or version: an open chapter keeps its place and its chosen verse
+async function retext() {
+  paintTr();
+  if (!R || !$('#text')) return route(false, current);
+  const tr = readTr();
+  let data, names;
+  try { [data, names] = await Promise.all([getText(R.b, tr).then(t => t[R.c - 1]), bookNames(tr)]); } catch { return toast('That translation could not be loaded.'); }
+  if (!$('#text') || tr !== readTr()) return;
+  stopSpeak();
+  R.data = data;
+  $('#text').lang = $('#chtitle').lang = S.lang;
+  $('#text').innerHTML = renderText(data, R.b, R.c, R.st);
+  $('#chtitle').textContent = chTitle(R.b, R.c, names);
+  $('#trname').innerHTML = trCredit(tr);
+  markSel(); renderStudy();
 }
 const gateway = (b, c, v, ver) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${BM[b].name.replace('Song of Solomon', 'Song of Songs')} ${c}${v ? ':' + v : ''}`)}&version=${ver}`;
 function nextCh(b, c) { if (c < BM[b].v.length) return `${b}.${c + 1}`; const i = BOOKS.indexOf(BM[b]); return `${BOOKS[(i + 1) % 66].id}.1`; }
@@ -486,7 +524,7 @@ function renderStudy() {
   const wasOpen = el.classList.contains('open');
   el.innerHTML = `<div class="s-head">
     <div class="s-title"><h2>${sel ? esc(selLabel()) : 'In this chapter'}</h2><button class="icon" data-act="closestudy" aria-label="Close study notes">${IC.x}</button></div>
-    ${sel ? `<div class="s-tools">${[1, 2, 3, 4].map(n => `<button class="dot d${n} ${cur === n ? 'on' : ''}" data-hl="${n}" aria-label="Highlight colour ${n}"></button>`).join('')}
+    ${sel ? `${trSwitch()}<div class="s-tools">${[1, 2, 3, 4].map(n => `<button class="dot d${n} ${cur === n ? 'on' : ''}" data-hl="${n}" aria-label="Highlight colour ${n}"></button>`).join('')}
       <button class="t" data-act="nextv">+ Next verse</button><button class="t ${U.bm[keys[0]] ? 'on' : ''}" data-act="bm">${U.bm[keys[0]] ? 'Saved' : 'Save'}</button><button class="t" data-act="copy">Copy</button></div>
     <div class="s-tabs">${tabs.map(([t, l]) => `<button class="${R.tab === t ? 'on' : ''}" data-tab="${t}">${l}</button>`).join('')}</div>` : ''}
   </div><div class="s-body" id="sbody"></div>`;
@@ -537,9 +575,9 @@ async function tabXref(b) {
 }
 async function tabCmp(b) {
   const r = `${R.b}.${R.c}.${R.sel}${R.end > R.sel ? '-' + R.end : ''}`;
-  const rows = await Promise.all(Object.keys(TR).map(async t => {
+  const rows = await Promise.all([...Object.keys(TR).map(t => [t, t, 'en']), ...Object.entries(LANGS).filter(([, l]) => l.tr).map(([k, l]) => [l.tr, l.name, k])].map(async ([t, label, lang]) => {
     const v = await passage(r, t).catch(() => []);
-    return `<div class="cmp"><b>${t}</b>${esc(v.map(x => x.t).join(' ') || 'Not in this translation.')}</div>`;
+    return `<div class="cmp" lang="${lang}"><b>${label}</b>${esc(v.map(x => x.t).join(' ') || 'Not in this translation.')}</div>`;
   }));
   if ($('#sbody') === b) b.innerHTML = rows.join('') + `<p class="src">Also read it in the <a class="rf" href="${gateway(R.b, R.c, R.sel, 'NIV')}" target="_blank" rel="noopener">NIV</a> or <a class="rf" href="${gateway(R.b, R.c, R.sel, 'ESV')}" target="_blank" rel="noopener">ESV</a> on Bible Gateway.</p>`;
 }
@@ -579,9 +617,10 @@ function listen() {
     const e = $('#v' + vs[i][0]);
     e?.classList.add('speak'); e?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const done = () => { i++; next(); };
-    if (TTS) { TTS.speak({ text: plain(vs[i]), rate: .95 }).then(done, stopSpeak); return; }
+    const voice = LANGS[S.lang]?.voice;
+    if (TTS) { TTS.speak({ text: plain(vs[i]), rate: .95, ...(voice ? { lang: voice } : {}) }).then(done, stopSpeak); return; }
     const u = new SpeechSynthesisUtterance(plain(vs[i]));
-    u.rate = .95;
+    u.rate = .95; if (voice) u.lang = voice;
     u.onend = done;
     speechSynthesis.speak(u);
   };
@@ -689,7 +728,8 @@ function drawer() {
   d.innerHTML = `<div class="dhead"><h2>Reading</h2><button class="icon" data-act="closedrawer" aria-label="Close">${IC.x}</button></div>
   <div class="preview"><small>Preview</small>The LORD is my shepherd; I shall not want. He makes me lie down in green pastures.</div>
   <h3>Theme</h3><div class="swatches">${THEMES.map(([id, n, art, a, g]) => `<button class="swatch ${S.theme === id ? 'on' : ''}" data-theme-id="${id}" style="--c-a:${a};--c-g:${g}">${artImg(art || (isDark() ? 'starry' : 'rainy'), true)}${n}<em></em></button>`).join('')}</div>
-  <h3>Translation</h3><div class="optrow">${Object.keys(TR).map(t => `<button class="opt ${S.tr === t ? 'on' : ''}" data-tr="${t}" title="${TR[t]}">${t}</button>`).join('')}</div>
+  <h3>Language</h3><div class="optrow">${Object.entries(LANGS).map(([k, l]) => `<button class="opt ${S.lang === k ? 'on' : ''}" data-lang="${k}" lang="${k}">${l.name}</button>`).join('')}</div>
+  <h3>English version</h3><div class="optrow">${Object.keys(TR).map(t => `<button class="opt ${S.lang === 'en' && S.tr === t ? 'on' : ''}" data-tr="${t}" title="${TR[t]}">${t}</button>`).join('')}</div>
   <h3>Typeface</h3><div class="optrow">${fonts.map(([id, n]) => `<button class="opt ${S.font === id ? 'on' : ''}" data-font="${id}">${n}</button>`).join('')}</div>
   <h3><label for="rs">Text size</label><output id="rsv" for="rs" class="rngv">${along(S.size, SIZE_R)}%</output></h3><input id="rs" type="range" min="0" max="100" step="1" value="${along(S.size, SIZE_R)}">
   <h3><label for="rl">Line spacing</label><output id="rlv" for="rl" class="rngv">${along(S.lh, LH_R)}%</output></h3><input id="rl" type="range" min="0" max="100" step="1" value="${along(S.lh, LH_R)}">
@@ -843,6 +883,7 @@ function vAbout() {
   <p>Reading, notes, topics, Help and the free quizzes stay free. Gifts, the Quiz Pass, the supporter plan, the church licence and printable study packs pay for the rest. ${SELLS ? 'Payments are handled by Gumroad, which sends the receipt and license key; Lamplight never sees card details. Book links on topic pages may be affiliate links.' : 'The Quiz Pass is bought through Google Play.'} <button class="rf" data-go="support">See the ways to help</button>.</p>` : ''}
   <h2>Translations</h2>
   <p>The default text is the Berean Standard Bible, a modern English translation dedicated to the public domain. You can also read the King James Version and the World English Bible, and compare all three verse by verse.</p>
+  <p>The Bible can also be read in Tamil and Malayalam, in the Indian Revised Version by Bridge Connectivity Solutions (© 2017, 2019), from eBible.org under the Creative Commons Attribution-ShareAlike 4.0 licence. Lamplight shows it in its own layout but does not change its words. The notes, topics and the rest of the app stay in English.</p>
   <p>The NIV and ESV are copyrighted, so their text cannot be included here. Every chapter and verse links to them on Bible Gateway.</p>
   <p>The BSB leaves out 16 verses found in the KJV, because the oldest manuscripts do not contain them (for example Matthew 17:21). Modern translations, including the NIV, treat these verses the same way. Switch to the KJV to read them.</p>
   <h2>Red letters</h2>
@@ -1706,8 +1747,8 @@ const ACT = {
   search: () => searchOv(),
   drawer: () => $('#drawer').hidden ? drawer() : closeDrawer(),
   listen,
-  async copyvotd() { const r = dailyRef(), v = await passage(r); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${S.tr})`); },
-  async copy() { const r = `${R.b}.${R.c}.${R.sel}${R.end > R.sel ? '-' + R.end : ''}`, v = await passage(r); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${S.tr})`); },
+  async copyvotd() { const r = dailyRef(), tr = readTr(), v = await passage(r, tr); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${trShort(tr)})`); },
+  async copy() { const r = `${R.b}.${R.c}.${R.sel}${R.end > R.sel ? '-' + R.end : ''}`, tr = readTr(), v = await passage(r, tr); copy(`“${v.map(x => x.t).join(' ')}” ${refLabel(r)} (${trShort(tr)})`); },
   nextv() { const m = BM[R.b].v[R.c - 1], e = R.end || R.sel; if (e < m) { R.end = e + 1; markSel(); renderStudy(); } },
   bm() { if (!needAccount('save bookmarks')) return; const k = selKeys()[0]; if (U.bm[k]) delete U.bm[k]; else U.bm[k] = Date.now(); saveUser(); renderStudy(); },
   markread() { if (!needAccount('track the chapters you have read')) return; const k = chapterKey(R.b, R.c); if (U.read[k]) { delete U.read[k]; saveUser(); route(false, current); } else { U.read[k] = 1; saveUser(); go(nextCh(R.b, R.c)); } },
@@ -1744,7 +1785,8 @@ document.addEventListener('click', e => {
   }
   if ((el = c('[data-jump]'))) { $('#v' + el.dataset.jump)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return selectVerse(+el.dataset.jump); }
   if ((el = c('[data-theme-id]'))) { S.theme = el.dataset.themeId; S.themeSet = 1; saveSet(); setTheme(); $$('.swatch').forEach(b => b.classList.toggle('on', b === el)); return; }
-  if ((el = c('[data-tr]'))) { S.tr = el.dataset.tr; saveSet(); $('#trsel').value = S.tr; $$('[data-tr]').forEach(b => b.classList.toggle('on', b === el)); return route(false, current); }
+  if ((el = c('[data-tr]'))) { S.tr = el.dataset.tr; S.lang = 'en'; saveSet(); return retext(); }
+  if ((el = c('[data-lang]'))) { S.lang = el.dataset.lang; saveSet(); return retext(); }
   if ((el = c('[data-font]'))) { S.font = el.dataset.font; saveSet(); setTheme(); document.fonts?.load('400 18px ' + getComputedStyle(document.documentElement).getPropertyValue('--read')).catch(() => {}); $$('[data-font]').forEach(b => b.classList.toggle('on', b === el)); return; }
   if ((el = c('[data-expand]'))) return expand(el);
   if ((el = c('[data-plan]'))) { if (!needAccount('follow a reading plan')) return; U.plan = U.plan === el.dataset.plan ? null : el.dataset.plan; saveUser(); return vPlans(); }
@@ -1754,7 +1796,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if ((t.dataset.gdone || t.dataset.pday) && !needAccount('keep track of your readings')) { t.checked = !t.checked; return; }
-  if (t.id === 'trsel') { S.tr = t.value; saveSet(); return route(false, current); }
+  if (t.id === 'trsel') { if (LANGS[t.value]) S.lang = t.value; else { S.tr = t.value; S.lang = 'en'; } saveSet(); return retext(); }
   if (t.dataset.gdone) { const [g, i] = t.dataset.gdone.split(':'); U.guide[g] = U.guide[g] || {}; if (t.checked) U.guide[g][i] = 1; else delete U.guide[g][i]; saveUser(); }
   if (t.dataset.pday) { const d = U.planDone[U.plan] = U.planDone[U.plan] || {}; if (t.checked) { d[t.dataset.pday] = 1; planDays(U.plan)[t.dataset.pday].forEach(k => { U.read[k] = 1; }); } else delete d[t.dataset.pday]; saveUser(); }
 });
@@ -1835,7 +1877,7 @@ function moreMenu() {
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}<button id="navmore" data-act="navmenu" aria-haspopup="true" aria-expanded="false" hidden>More${IC.down}</button></nav><div id="navmenu" class="navmenu" hidden></div>
     <div class="bar-end"><nav class="nav nav-end" aria-label="About and support"><button data-nav="about">About</button>${SELLS || PLAY ? '<button data-nav="support">Support</button>' : ''}</nav><button class="find" data-act="search" aria-label="Search">${IC.search}<span>Search the Bible</span><kbd>/</kbd></button>
-    <select class="trsel" id="trsel" aria-label="Translation">${Object.keys(TR).map(t => `<option value="${t}" ${S.tr === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select class="trsel" id="trsel" aria-label="Translation">${[...Object.keys(TR).map(t => [t, t]), ...Object.entries(LANGS).filter(([, l]) => l.tr).map(([k, l]) => [k, l.name])].map(([v, l]) => `<option value="${v}" ${trValue() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>

@@ -20,7 +20,7 @@ export async function recordEvent(body, env, geo = {}) {
     let who = {}, minor = false;
     if (claims) {
       const p = await getDoc(env, `users/${claims.sub}`);
-      minor = !p || isMinor(p.birth);
+      minor = !p || isMinor(p);
       if (!minor) who = { uid: claims.sub, email: clip(claims.email, 200), name: clip(p.name || claims.name, 60) };
     }
     await addDoc(env, 'events', {
