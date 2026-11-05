@@ -119,6 +119,23 @@ function applyAge() {
   if (a) { a.classList.toggle('in', !!ME); a.setAttribute('aria-label', ME ? 'Your account' : 'Sign in'); a.innerHTML = ME?.name ? `<span>${esc(ME.name.trim()[0].toUpperCase())}</span>` : USER_IC; }
 }
 
+/* visits and sign-ins, counted for the owner's admin page; privacy.html says what is kept */
+const ADMIN_EMAIL = 'adarshwilsona@gmail.com';
+const isAdmin = () => ME?.email?.toLowerCase() === ADMIN_EMAIL;
+function visitorId() {
+  let v = '';
+  try { v = localStorage.getItem('lamp.vid') || ''; if (!v) { v = crypto.randomUUID().replace(/-/g, ''); localStorage.setItem('lamp.vid', v); } } catch { /* private window */ }
+  return v;
+}
+async function track(kind) {
+  const visitor = visitorId();
+  if (!visitor) return;
+  // a visit counts once per session, however many pages it opens
+  if (kind === 'visit') { try { if (sessionStorage.getItem('lamp.seen')) return; sessionStorage.setItem('lamp.seen', '1'); } catch { /* private window */ } }
+  const platform = window.Capacitor?.getPlatform?.() || 'web';
+  fetch(API + '/api/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, platform, visitor, token: await idToken().catch(() => '') }) }).catch(() => {});
+}
+
 function initAccounts() {
   if (!fb()) return initSync();
   const q = new URLSearchParams(location.search);
@@ -127,14 +144,18 @@ function initAccounts() {
     if (consenting) return;
     const first = !authReady; authReady = true;
     if (!user) {
+      if (first) track('visit');
       if (ME) signedOut();
       ME = null; applyAge();
       // the apps open on the welcome screen until the reader signs in or chooses to be a guest
       if (first && API && !S.welcomed) welcome('home');
-      if (!first) route(false);
+      // the admin page waits for this first answer before it decides what to show
+      if (!first || current === 'admin') route(false);
       return;
     }
     ME = await loadProfile(user);
+    // a new account is counted once its profile is saved (saveProfile)
+    if (first) track('visit'); else if (!ME.incomplete) track('signin');
     applyAge();
     await syncState();
     if (ME.incomplete) welcome('profile');
@@ -245,6 +266,7 @@ async function saveProfile(user, name, birth, parent) {
   });
   if (minor) await askParent(user.uid, parent);
   ME = await loadProfile(user);
+  track('signin');
   applyAge(); await syncState();
   if (ME.consent === 'pending') welcome('pending'); else { closeWelcome(); toast(`Welcome, ${ME.name.split(' ')[0]}`); }
   route(false);
@@ -352,6 +374,7 @@ function vAccount() {
   const a = AGES[ME.group] || AGES.adult, plan = PASS ? PLAN_INFO[TIER]?.name : '';
   view().innerHTML = `${pageHead(a.art, ME.name || 'Your account', esc(ME.email))}<div class="wrap pagebody">
   <section class="block acct-rows">
+    ${isAdmin() ? '<div class="acct-row acct-admin"><span class="kick">Owner</span><b>Analytics</b><p>Visitors, sign-ins and where they come from, on the website and the apps.</p><button class="btn solid" data-go="admin">Open analytics</button></div>' : ''}
     <div class="acct-row"><span class="kick">Age group</span><b>${esc(a.name)} · ${esc(a.range.toLowerCase())}</b><p>${esc(a.line)} It follows your date of birth.</p></div>
     ${ME.minor ? `<div class="acct-row"><span class="kick">Parent or guardian</span><b>${esc(ME.parentEmail)}</b><p>${ME.consent === 'ok' ? 'Confirmed your account.' : 'Has not confirmed your account yet.'}</p>${ME.consent === 'ok' ? '' : '<button class="btn" data-act="pending">Send the email again</button>'}</div>` : ''}
     ${ME.minor ? '' : `<div class="acct-row"><span class="kick">Plan</span><b>${plan ? esc(plan) : 'Free'}</b><p>${plan ? 'Works on every device you sign in to.' : 'Paid plans unlock more quizzes, packs and host mode.'}</p><button class="btn" data-go="${plan ? 'quiz' : 'support'}">${plan ? 'Go to quizzes' : 'See the plans'}</button></div>`}

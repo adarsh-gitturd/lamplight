@@ -52,6 +52,18 @@
         "/home/adarshwilson/Coding/Bible/src/serve.js"
       ],
       "port": 8795
+    },
+    {
+      "name": "bible-emulated",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=8796",
+        "FIREBASE_SERVICE_ACCOUNT=",
+        "FIREBASE_PROJECT_ID=",
+        "node",
+        "/home/adarshwilson/Coding/Bible/src/serve.js"
+      ],
+      "port": 8796
     }
   ]
 }

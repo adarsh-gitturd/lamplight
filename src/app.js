@@ -287,6 +287,7 @@ function route(scroll = true, tok) {
   if (tok === 'stories') return vStories();
   if (a === 'story') return vStory(b);
   if (tok === 'support') return vSupport();
+  if (tok === 'admin') return vAdmin();
   if (tok === 'contact') return vContact();
   if (a === 'intro') return vIntro(b);
   if (tok === 'read') { go(U.last || 'JHN.1', false); return; }
@@ -858,7 +859,7 @@ function vAbout() {
   <p>Every painting is a public-domain work, reproduced from Wikimedia Commons and cropped to fit.</p>
   <ul class="credits">${Object.keys(ART).sort((a, b) => ART[a][1].localeCompare(ART[b][1])).map(k => `<li>${artCredit(k)}</li>`).join('')}</ul>
   <h2>Privacy</h2>
-  <p>No ads, no tracking, and your information is never sold. Read the <a class="rf" href="${API}/privacy.html" target="_blank" rel="noopener">privacy policy</a>, or see <a class="rf" href="${API}/delete-account.html" target="_blank" rel="noopener">how to delete your account</a>.</p>
+  <p>No ads, no tracking across other sites or apps, and your information is never sold. Read the <a class="rf" href="${API}/privacy.html" target="_blank" rel="noopener">privacy policy</a>, or see <a class="rf" href="${API}/delete-account.html" target="_blank" rel="noopener">how to delete your account</a>.</p>
   </div></div>`;
 }
 
@@ -1506,7 +1507,7 @@ function giftHTML() {
     <div class="askrow">${sh.coffee ? `<a class="btn solid coffee" href="${esc(sh.coffee)}" target="_blank" rel="noopener">${IC.cup}Buy me a coffee</a>` : ''}${sh.donate ? `<a class="btn ${sh.coffee ? '' : 'solid'}" href="${esc(sh.donate)}" target="_blank" rel="noopener">Give to Lamplight</a>` : SHOP && !sh.coffee ? '<span class="status">Giving is not set up yet.</span>' : ''}</div></section>`;
 }
 function vSupport() {
-  const head = pageHead('sower', 'Support Lamplight', 'Lamplight is free, with no ads and no tracking. These are the ways to help keep it that way.');
+  const head = pageHead('sower', 'Support Lamplight', 'Lamplight is free, with no ads. These are the ways to help keep it that way.');
   if (accounts() && !buyer()) {
     view().innerHTML = `${head}<div class="wrap pagebody">${SELLS && !ME?.minor ? giftHTML() : ''}<section class="block acct-lock"><p class="qa-lead">${ME?.minor ? 'Plans are bought by a parent or guardian, on their own account.' : 'Plans belong to your account, so they work on every device you sign in to.'}</p>${ME ? '' : '<div class="askrow"><button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button></div>'}</section></div>`;
     if (SELLS && !SHOP) loadShop().then(() => { if (SHOP && current === 'support') vSupport(); });
@@ -1531,6 +1532,90 @@ function vSupport() {
   if (!SHOP) loadShop().then(() => { if (SHOP && current === 'support') vSupport(); });
   if (!PASS) loadPass().then(p => { if (p && current === 'support') vSupport(); });
 }
+
+/* the owner's analytics: who opened Lamplight, from where, on what. /api/admin checks the account */
+const AD = { days: 7, data: null, err: '' };
+const PLATFORM_NAMES = { web: 'Website', android: 'Android app', ios: 'iPhone app' };
+const nf = n => n.toLocaleString();
+let regionNames = null;
+const countryName = c => { try { regionNames ||= new Intl.DisplayNames(undefined, { type: 'region' }); return regionNames.of(c) || c; } catch { return c; } };
+// a country code as its flag, from the two regional-indicator letters
+const flag = c => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 0x1f1a5 + x.charCodeAt(0))) : '';
+function agoText(iso) {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'just now';
+  for (const [n, u] of [[86400 * 30, 'month'], [86400, 'day'], [3600, 'hour'], [60, 'minute']]) if (s >= n) { const k = Math.floor(s / n); return `${k} ${u}${k > 1 ? 's' : ''} ago`; }
+}
+async function loadAdmin() {
+  AD.err = '';
+  try {
+    const r = await fetch(API + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: await idToken(), days: AD.days, tz: new Date().getTimezoneOffset() }) });
+    if (r.ok) AD.data = await r.json();
+    else AD.err = r.status === 403 ? 'forbidden' : 'unavailable';
+  } catch { AD.err = 'offline'; }
+  if (current === 'admin') vAdmin(true);
+}
+function vAdmin(loaded) {
+  const head = pageHead('philosopher', 'Analytics', 'Who has opened Lamplight, from where, and on what.').replace('class="phead"', 'class="phead slim"');
+  const page = body => { view().innerHTML = `${head}<div class="wrap pagebody ad">${body}</div>`; };
+  if (accounts() && !authReady) return page('<p class="status">Loading…</p>');
+  if (!isAdmin()) return page(`<section class="block ad-card ad-empty"><h2 class="group-h">Only the owner can see this page</h2><p class="qz-lead">${ME ? 'This account does not have access.' : 'Sign in with the owner\'s account to see the analytics.'}</p>${ME ? '' : '<div class="askrow"><button class="btn solid" data-act="signin">Sign in</button></div>'}</section>`);
+  if (!loaded) { page('<p class="status">Loading the latest figures…</p>'); return loadAdmin(); }
+  const ranges = [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']];
+  const bar = `<div class="ad-bar"><div class="seg ad-range" role="group" aria-label="Time range">${ranges.map(([d, l]) => `<button class="${AD.days === d ? 'on' : ''}" data-addays="${d}" aria-pressed="${AD.days === d}">${l}</button>`).join('')}</div><button class="btn" data-act="adminrefresh">Refresh</button></div>`;
+  if (AD.err || !AD.data) return page(`${bar}<section class="block ad-card ad-empty"><h2 class="group-h">The figures could not be loaded</h2><p class="qz-lead">${AD.err === 'forbidden' ? 'Your sign-in could not be confirmed as the owner\'s. Sign out and in again.' : AD.err === 'offline' ? 'You seem to be offline. Check your connection and refresh.' : 'The analytics service did not answer. Try again in a minute.'}</p></section>`);
+  const d = AD.data, t = d.totals, span = d.days === 1 ? 'today' : `in the last ${d.days} days`;
+  const tiles = [
+    ['Visitors', t.visitors, 'different devices'], ['Visits', t.visits, 'sessions opened'],
+    ['Sign-ins', t.signins, 'times someone signed in'], ['Accounts', t.accounts, 'signed-in readers seen'],
+  ].map(([l, n, s]) => `<div class="ad-tile"><span class="ad-k">${l}</span><b>${nf(n)}</b><small>${s} ${span}</small></div>`).join('');
+
+  // visitors per day, or per hour when the range is today
+  const series = d.days === 1 ? d.hours.map((v, h) => ({ label: `${h}:00`, short: h % 6 ? '' : `${h}:00`, n: v, tip: `${h}:00 to ${h + 1}:00 · ${nf(v)} visit${v === 1 ? '' : 's'}` }))
+    : d.daily.map((x, i) => { const dt = new Date(x.d + 'T12:00:00'); const lbl = dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); const every = Math.ceil(d.daily.length / 7);
+      return { label: lbl, short: (d.daily.length - 1 - i) % every ? '' : lbl, n: x.visitors, tip: `${dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} · ${nf(x.visitors)} visitor${x.visitors === 1 ? '' : 's'}, ${nf(x.visits)} visit${x.visits === 1 ? '' : 's'}${x.signins ? `, ${nf(x.signins)} sign-in${x.signins === 1 ? '' : 's'}` : ''}` }; });
+  const max = Math.max(1, ...series.map(s => s.n)), step = Math.max(1, Math.ceil(max / 4)), top = step * 4;
+  const chart = `<div class="ad-chart" style="--n:${series.length}">
+    <div class="ad-grid">${[4, 3, 2, 1, 0].map(k => `<span style="bottom:${k * 25}%"><i>${nf(k * step)}</i></span>`).join('')}</div>
+    <div class="ad-cols">${series.map(s => `<button class="ad-col" data-tip="${esc(s.tip)}" aria-label="${esc(s.tip)}"><i style="height:${s.n / top * 100}%"></i></button>`).join('')}</div>
+    <div class="ad-x">${series.map(s => `<span>${esc(s.short)}</span>`).join('')}</div><div class="ad-tip" id="adtip" hidden></div></div>`;
+
+  const list = (rows, name, total) => rows.length ? `<ol class="ad-list">${rows.map(r => `<li><span class="ad-nm">${name(r)}</span><span class="ad-n">${nf(r.visitors)}</span><span class="ad-meter"><i style="width:${r.visitors / Math.max(1, total) * 100}%"></i></span></li>`).join('')}</ol>` : '<p class="status">No visits yet.</p>';
+  const maxC = Math.max(1, ...d.countries.map(r => r.visitors)), maxT = Math.max(1, ...d.cities.map(r => r.visitors));
+  const plat = d.platforms.filter(p => p.visits || p.key !== 'ios');
+  const totalV = Math.max(1, plat.reduce((a, p) => a + p.visitors, 0));
+  const people = d.people.length ? `<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Reader</th><th>Last seen</th><th>Where</th><th>On</th><th class="num">Visits</th><th class="num">Sign-ins</th></tr></thead><tbody>
+    ${d.people.map(p => `<tr><td><b>${esc(p.name || 'No name')}</b><small>${esc(p.email)}</small></td><td title="${esc(new Date(p.last).toLocaleString())}">${agoText(p.last)}</td><td>${esc(p.place || '—')}</td><td>${p.platforms.map(x => `<span class="ad-pill">${esc(PLATFORM_NAMES[x] || x)}</span>`).join('')}</td><td class="num">${nf(p.visits)}</td><td class="num">${nf(p.signins)}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="status">No one has signed in during this time.</p>';
+  const feed = d.recent.length ? `<ol class="ad-feed">${d.recent.map(e => `<li class="${e.kind}"><span class="ad-dot"></span><div><p>${e.name ? `<b>${esc(e.name)}</b>` : 'Someone'}${e.place ? ` in ${esc(e.place)}` : ''} ${e.kind === 'signin' ? 'signed in on' : 'opened'} the ${esc((PLATFORM_NAMES[e.platform] || e.platform).replace('Website', 'website'))}</p><small title="${esc(new Date(e.at).toLocaleString())}">${agoText(e.at)}</small></div></li>`).join('')}</ol>` : '<p class="status">Nothing yet.</p>';
+
+  page(`${bar}
+  <section class="ad-tiles">${tiles}</section>
+  <section class="ad-card"><div class="ad-h"><h2>${d.days === 1 ? 'Visits by hour' : 'Visitors per day'}</h2><span>${d.days === 1 ? 'Each bar is one hour today' : 'Each bar counts the different devices that opened Lamplight that day'}</span></div>${chart}</section>
+  <div class="ad-two">
+    <section class="ad-card"><div class="ad-h"><h2>Countries</h2><span>${nf(t.countries)} in all</span></div>${list(d.countries, r => `<em class="ad-flag">${flag(r.key)}</em>${esc(countryName(r.key))}`, maxC)}</section>
+    <section class="ad-card"><div class="ad-h"><h2>Cities</h2><span>From the connection, so approximate</span></div>${list(d.cities, r => esc(r.key), maxT)}</section>
+  </div>
+  <div class="ad-two">
+    <section class="ad-card"><div class="ad-h"><h2>Website and apps</h2><span>Share of visitors</span></div><div class="ad-plat">${plat.map(p => `<div class="ad-plat-row"><span>${esc(PLATFORM_NAMES[p.key])}</span><b>${Math.round(p.visitors / totalV * 100)}%</b><span class="ad-meter"><i style="width:${p.visitors / totalV * 100}%"></i></span><small>${nf(p.visitors)} visitor${p.visitors === 1 ? '' : 's'} · ${nf(p.visits)} visit${p.visits === 1 ? '' : 's'}</small></div>`).join('')}</div></section>
+    <section class="ad-card"><div class="ad-h"><h2>Latest activity</h2><span>The 40 most recent</span></div>${feed}</section>
+  </div>
+  <section class="ad-card"><div class="ad-h"><h2>Signed-in readers</h2><span>Adults only; readers under 18 are counted but not named</span></div>${people}</section>
+  <p class="src">${d.truncated ? 'Only the latest 5,000 events are counted for this range. ' : ''}Places come from each connection's network, not from GPS, and IP addresses are never kept. Visitors are counted by a random id each device keeps, so clearing a browser counts it again.</p>`);
+}
+// the chart's tooltip follows the bar under the pointer or keyboard focus
+function adTip(col) {
+  const tip = $('#adtip');
+  if (!tip) return;
+  if (!col) { tip.hidden = true; return; }
+  const box = col.closest('.ad-chart').getBoundingClientRect(), r = col.getBoundingClientRect();
+  tip.textContent = col.dataset.tip; tip.hidden = false;
+  const bar = col.firstElementChild.getBoundingClientRect();
+  tip.style.left = Math.min(Math.max(r.left + r.width / 2 - box.left, 90), box.width - 90) + 'px';
+  tip.style.top = Math.max(bar.top - box.top - 8, 24) + 'px';
+}
+document.addEventListener('pointerover', e => { if (e.target.closest?.('#adtip')) return; adTip(e.target.closest?.('.ad-col')); });
+document.addEventListener('focusin', e => adTip(e.target.closest?.('.ad-col')));
 
 /* contact */
 async function vContact() {
@@ -1581,6 +1666,7 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Copying is blocked here. Select the text instead.'); }
 }
 const ACT = {
+  adminrefresh: () => { vAdmin(); },
   navmenu: navMenu,
   back: () => { if (depth > 0) history.back(); },
   account: () => (accounts() && !ME ? welcome('home') : go('account')),
@@ -1633,6 +1719,7 @@ document.addEventListener('click', e => {
   if (!$('#drawer').hidden && !c('#drawer') && !c('[data-act="drawer"]')) closeDrawer();
   if (!c('#navmore')) closeNavMenu();
   if ((el = c('[data-act]'))) return ACT[el.dataset.act]?.();
+  if ((el = c('[data-addays]'))) { AD.days = +el.dataset.addays; return vAdmin(); }
   if ((el = c('[data-sq]'))) { $('#sq').value = el.dataset.sq; return runSearch(el.dataset.sq); }
   if ((el = c('[data-qaby]'))) { qaFilter(el.dataset.qaby); return; }
   if ((el = c('[data-qopt]'))) return pickAnswer(+el.dataset.qopt);

@@ -38,7 +38,8 @@ async function store(env, method, path, body) {
   const host = env.FIRESTORE_EMULATOR_HOST;
   const base = host ? `http://${host}` : 'https://firestore.googleapis.com';
   const auth = host ? 'Bearer owner' : `Bearer ${await accessToken(JSON.parse(env.FIREBASE_SERVICE_ACCOUNT), 'https://www.googleapis.com/auth/datastore')}`;
-  const r = await fetch(`${base}/v1/projects/${project(env)}/databases/(default)/documents/${path}`, {
+  // a path starting with ':' is an action on the whole database, like :runQuery
+  const r = await fetch(`${base}/v1/projects/${project(env)}/databases/(default)/documents${path.startsWith(':') ? '' : '/'}${path}`, {
     method, headers: { authorization: auth, 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}),
   });
   if (r.status === 404) return null;
@@ -58,6 +59,20 @@ export async function getDoc(env, path) {
 export async function setFields(env, path, fields) {
   const mask = Object.keys(fields).map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
   await store(env, 'PATCH', `${path}?${mask}`, { fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, toValue(v)])) });
+}
+
+// Adds a document with a new id to the collection.
+export async function addDoc(env, collection, fields) {
+  await store(env, 'POST', collection, { fields: Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, toValue(v)])) });
+}
+// Resolves to the collection's documents with a timestamp field at or after `since`, newest first.
+export async function since(env, collection, field, after, limit) {
+  const rows = await store(env, 'POST', ':runQuery', { structuredQuery: {
+    from: [{ collectionId: collection }],
+    where: { fieldFilter: { field: { fieldPath: field }, op: 'GREATER_THAN_OR_EQUAL', value: { timestampValue: after.toISOString() } } },
+    orderBy: [{ field: { fieldPath: field }, direction: 'DESCENDING' }], limit,
+  } });
+  return (rows || []).filter(r => r.document).map(r => Object.fromEntries(Object.entries(r.document.fields || {}).map(([k, v]) => [k, fromValue(v)])));
 }
 
 // 18 years, in days, the same number as firestore.rules and the app

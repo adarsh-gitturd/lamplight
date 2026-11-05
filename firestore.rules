@@ -1,6 +1,7 @@
 rules_version = '2';
 // users/{uid} is a reader's profile and users/{uid}/data/state their marks.
 // Purchases (entitlements, keys) and parent consent are written only by the server.
+// events/ holds visits and sign-ins for the owner's admin page; only the server reads or writes it.
 service cloud.firestore {
   match /databases/{db}/documents {
     function mine(uid) { return request.auth != null && request.auth.uid == uid; }

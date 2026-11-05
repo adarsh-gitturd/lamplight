@@ -915,6 +915,78 @@ body.welcoming { overflow: hidden; }
 }
 .rngv { float: right; font: 500 .95rem var(--ui); color: var(--gilt); font-variant-numeric: tabular-nums; }
 
+/* the owner's analytics page */
+.ad { padding-bottom: 70px; }
+.ad-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+.ad-range { margin-left: 0; }
+.ad-range button { padding: 6px 16px; }
+.ad-bar .btn { margin-left: auto; }
+.ad-card { background: var(--leaf); border: 1px solid var(--rule); border-radius: 16px; padding: 20px 22px 22px; margin-bottom: 18px; min-width: 0; }
+.ad-empty { text-align: left; }
+.ad-h { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.ad-h h2 { font: 400 1.35rem var(--display); }
+.ad-h span { color: var(--soft); font-size: .88rem; }
+.ad-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.ad-tile { position: relative; overflow: hidden; display: grid; gap: 2px; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--rule); background: linear-gradient(150deg, color-mix(in srgb, var(--leaf) 86%, var(--gilt)), var(--leaf) 70%); }
+.ad-tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--foil); }
+.ad-k { font-family: var(--sc); font-weight: 500; letter-spacing: .06em; text-transform: lowercase; color: var(--soft); font-size: .92rem; }
+.ad-tile b { font: 400 2.4rem/1.1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.ad-tile small { color: var(--soft); font-size: .8rem; }
+.ad-chart { position: relative; height: 230px; padding: 0 0 26px 38px; }
+.ad-grid { position: absolute; inset: 0 0 26px 38px; pointer-events: none; }
+.ad-grid span { position: absolute; left: 0; right: 0; border-top: 1px dashed color-mix(in srgb, var(--rule) 80%, transparent); }
+.ad-grid span:last-child { border-top: 1px solid var(--rule); }
+.ad-grid i { position: absolute; right: calc(100% + 8px); top: -.6em; font-style: normal; font-size: .72rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.ad-cols { position: relative; height: 100%; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; gap: 2px; }
+.ad-col { height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; border-radius: 4px; }
+.ad-col i { display: block; width: 100%; max-width: 34px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--gilt); opacity: .85; transition: opacity .12s; }
+.ad-col:hover i, .ad-col:focus-visible i { opacity: 1; }
+.ad-col:hover, .ad-col:focus-visible { background: color-mix(in srgb, var(--gilt) 9%, transparent); outline: none; }
+.ad-x { position: absolute; left: 38px; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; }
+.ad-x span { font-size: .72rem; color: var(--soft); text-align: center; white-space: nowrap; overflow: visible; }
+.ad-tip { position: absolute; transform: translate(-50%, -100%); padding: 7px 11px; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: .82rem; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6); z-index: 2; }
+.ad-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.ad-two > .ad-card { margin-bottom: 18px; }
+.ad-list { list-style: none; display: grid; gap: 11px; }
+.ad-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.ad-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-flag { font-style: normal; margin-right: 8px; }
+.ad-n { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 500; }
+.ad-meter { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--rule) 70%, transparent); overflow: hidden; }
+.ad-meter i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--gilt); }
+.ad-plat { display: grid; gap: 16px; }
+.ad-plat-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; align-items: baseline; }
+.ad-plat-row b { font: 400 1.5rem var(--display); }
+.ad-plat-row small { grid-column: 1 / -1; color: var(--soft); font-size: .8rem; }
+.ad-feed { list-style: none; display: grid; gap: 0; max-height: 26rem; overflow-y: auto; margin-right: -8px; padding-right: 8px; }
+.ad-feed li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent); }
+.ad-feed li:last-child { border-bottom: 0; }
+.ad-feed p { margin: 0; font-size: .95rem; line-height: 1.4; }
+.ad-feed small { color: var(--soft); font-size: .78rem; }
+.ad-dot { width: 9px; height: 9px; margin-top: .45em; border-radius: 50%; background: var(--soft); opacity: .6; }
+.ad-feed .signin .ad-dot { background: var(--gilt); opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gilt) 25%, transparent); }
+.ad-table-wrap { overflow-x: auto; margin: 0 -22px; padding: 0 22px; }
+.ad-table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 40rem; }
+.ad-table th { text-align: left; font-family: var(--sc); font-weight: 500; letter-spacing: .05em; text-transform: lowercase; color: var(--soft); font-size: .85rem; padding: 0 12px 10px 0; border-bottom: 1px solid var(--rule); }
+.ad-table td { padding: 11px 12px 11px 0; border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent); vertical-align: top; }
+.ad-table tr:last-child td { border-bottom: 0; }
+.ad-table td b { display: block; font-weight: 500; }
+.ad-table td small { color: var(--soft); font-size: .8rem; }
+.ad-table .num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; }
+.ad-pill { display: inline-block; margin: 0 4px 4px 0; padding: 1px 9px; border-radius: 999px; font-size: .78rem; border: 1px solid var(--rule); white-space: nowrap; }
+.acct-admin { border-color: var(--gilt) !important; }
+@media (max-width: 980px) { .ad-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ad-two { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media (max-width: 760px) {
+  .ad-card { padding: 16px; border-radius: 14px; }
+  .ad-table-wrap { margin: 0 -16px; padding: 0 16px; }
+  .ad-tile { padding: 14px 16px; }
+  .ad-tile b { font-size: 1.9rem; }
+  .ad-chart { height: 190px; padding-left: 30px; }
+  .ad-grid, .ad-x { left: 30px; }
+  .ad-grid { inset: 0 0 26px 30px; }
+  .ad-range button { padding: 5px 11px; }
+}
+
 </style>
 <script src="vendor/firebase.js"></script>
 <script>
@@ -3034,6 +3106,23 @@ function applyAge() {
   if (a) { a.classList.toggle('in', !!ME); a.setAttribute('aria-label', ME ? 'Your account' : 'Sign in'); a.innerHTML = ME?.name ? `<span>${esc(ME.name.trim()[0].toUpperCase())}</span>` : USER_IC; }
 }
 
+/* visits and sign-ins, counted for the owner's admin page; privacy.html says what is kept */
+const ADMIN_EMAIL = 'adarshwilsona@gmail.com';
+const isAdmin = () => ME?.email?.toLowerCase() === ADMIN_EMAIL;
+function visitorId() {
+  let v = '';
+  try { v = localStorage.getItem('lamp.vid') || ''; if (!v) { v = crypto.randomUUID().replace(/-/g, ''); localStorage.setItem('lamp.vid', v); } } catch { /* private window */ }
+  return v;
+}
+async function track(kind) {
+  const visitor = visitorId();
+  if (!visitor) return;
+  // a visit counts once per session, however many pages it opens
+  if (kind === 'visit') { try { if (sessionStorage.getItem('lamp.seen')) return; sessionStorage.setItem('lamp.seen', '1'); } catch { /* private window */ } }
+  const platform = window.Capacitor?.getPlatform?.() || 'web';
+  fetch(API + '/api/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, platform, visitor, token: await idToken().catch(() => '') }) }).catch(() => {});
+}
+
 function initAccounts() {
   if (!fb()) return initSync();
   const q = new URLSearchParams(location.search);
@@ -3042,14 +3131,18 @@ function initAccounts() {
     if (consenting) return;
     const first = !authReady; authReady = true;
     if (!user) {
+      if (first) track('visit');
       if (ME) signedOut();
       ME = null; applyAge();
       // the apps open on the welcome screen until the reader signs in or chooses to be a guest
       if (first && API && !S.welcomed) welcome('home');
-      if (!first) route(false);
+      // the admin page waits for this first answer before it decides what to show
+      if (!first || current === 'admin') route(false);
       return;
     }
     ME = await loadProfile(user);
+    // a new account is counted once its profile is saved (saveProfile)
+    if (first) track('visit'); else if (!ME.incomplete) track('signin');
     applyAge();
     await syncState();
     if (ME.incomplete) welcome('profile');
@@ -3160,6 +3253,7 @@ async function saveProfile(user, name, birth, parent) {
   });
   if (minor) await askParent(user.uid, parent);
   ME = await loadProfile(user);
+  track('signin');
   applyAge(); await syncState();
   if (ME.consent === 'pending') welcome('pending'); else { closeWelcome(); toast(`Welcome, ${ME.name.split(' ')[0]}`); }
   route(false);
@@ -3267,6 +3361,7 @@ function vAccount() {
   const a = AGES[ME.group] || AGES.adult, plan = PASS ? PLAN_INFO[TIER]?.name : '';
   view().innerHTML = `${pageHead(a.art, ME.name || 'Your account', esc(ME.email))}<div class="wrap pagebody">
   <section class="block acct-rows">
+    ${isAdmin() ? '<div class="acct-row acct-admin"><span class="kick">Owner</span><b>Analytics</b><p>Visitors, sign-ins and where they come from, on the website and the apps.</p><button class="btn solid" data-go="admin">Open analytics</button></div>' : ''}
     <div class="acct-row"><span class="kick">Age group</span><b>${esc(a.name)} · ${esc(a.range.toLowerCase())}</b><p>${esc(a.line)} It follows your date of birth.</p></div>
     ${ME.minor ? `<div class="acct-row"><span class="kick">Parent or guardian</span><b>${esc(ME.parentEmail)}</b><p>${ME.consent === 'ok' ? 'Confirmed your account.' : 'Has not confirmed your account yet.'}</p>${ME.consent === 'ok' ? '' : '<button class="btn" data-act="pending">Send the email again</button>'}</div>` : ''}
     ${ME.minor ? '' : `<div class="acct-row"><span class="kick">Plan</span><b>${plan ? esc(plan) : 'Free'}</b><p>${plan ? 'Works on every device you sign in to.' : 'Paid plans unlock more quizzes, packs and host mode.'}</p><button class="btn" data-go="${plan ? 'quiz' : 'support'}">${plan ? 'Go to quizzes' : 'See the plans'}</button></div>`}
@@ -3603,6 +3698,7 @@ function route(scroll = true, tok) {
   if (tok === 'stories') return vStories();
   if (a === 'story') return vStory(b);
   if (tok === 'support') return vSupport();
+  if (tok === 'admin') return vAdmin();
   if (tok === 'contact') return vContact();
   if (a === 'intro') return vIntro(b);
   if (tok === 'read') { go(U.last || 'JHN.1', false); return; }
@@ -4174,7 +4270,7 @@ function vAbout() {
   <p>Every painting is a public-domain work, reproduced from Wikimedia Commons and cropped to fit.</p>
   <ul class="credits">${Object.keys(ART).sort((a, b) => ART[a][1].localeCompare(ART[b][1])).map(k => `<li>${artCredit(k)}</li>`).join('')}</ul>
   <h2>Privacy</h2>
-  <p>No ads, no tracking, and your information is never sold. Read the <a class="rf" href="${API}/privacy.html" target="_blank" rel="noopener">privacy policy</a>, or see <a class="rf" href="${API}/delete-account.html" target="_blank" rel="noopener">how to delete your account</a>.</p>
+  <p>No ads, no tracking across other sites or apps, and your information is never sold. Read the <a class="rf" href="${API}/privacy.html" target="_blank" rel="noopener">privacy policy</a>, or see <a class="rf" href="${API}/delete-account.html" target="_blank" rel="noopener">how to delete your account</a>.</p>
   </div></div>`;
 }
 
@@ -4822,7 +4918,7 @@ function giftHTML() {
     <div class="askrow">${sh.coffee ? `<a class="btn solid coffee" href="${esc(sh.coffee)}" target="_blank" rel="noopener">${IC.cup}Buy me a coffee</a>` : ''}${sh.donate ? `<a class="btn ${sh.coffee ? '' : 'solid'}" href="${esc(sh.donate)}" target="_blank" rel="noopener">Give to Lamplight</a>` : SHOP && !sh.coffee ? '<span class="status">Giving is not set up yet.</span>' : ''}</div></section>`;
 }
 function vSupport() {
-  const head = pageHead('sower', 'Support Lamplight', 'Lamplight is free, with no ads and no tracking. These are the ways to help keep it that way.');
+  const head = pageHead('sower', 'Support Lamplight', 'Lamplight is free, with no ads. These are the ways to help keep it that way.');
   if (accounts() && !buyer()) {
     view().innerHTML = `${head}<div class="wrap pagebody">${SELLS && !ME?.minor ? giftHTML() : ''}<section class="block acct-lock"><p class="qa-lead">${ME?.minor ? 'Plans are bought by a parent or guardian, on their own account.' : 'Plans belong to your account, so they work on every device you sign in to.'}</p>${ME ? '' : '<div class="askrow"><button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button></div>'}</section></div>`;
     if (SELLS && !SHOP) loadShop().then(() => { if (SHOP && current === 'support') vSupport(); });
@@ -4847,6 +4943,90 @@ function vSupport() {
   if (!SHOP) loadShop().then(() => { if (SHOP && current === 'support') vSupport(); });
   if (!PASS) loadPass().then(p => { if (p && current === 'support') vSupport(); });
 }
+
+/* the owner's analytics: who opened Lamplight, from where, on what. /api/admin checks the account */
+const AD = { days: 7, data: null, err: '' };
+const PLATFORM_NAMES = { web: 'Website', android: 'Android app', ios: 'iPhone app' };
+const nf = n => n.toLocaleString();
+let regionNames = null;
+const countryName = c => { try { regionNames ||= new Intl.DisplayNames(undefined, { type: 'region' }); return regionNames.of(c) || c; } catch { return c; } };
+// a country code as its flag, from the two regional-indicator letters
+const flag = c => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 0x1f1a5 + x.charCodeAt(0))) : '';
+function agoText(iso) {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'just now';
+  for (const [n, u] of [[86400 * 30, 'month'], [86400, 'day'], [3600, 'hour'], [60, 'minute']]) if (s >= n) { const k = Math.floor(s / n); return `${k} ${u}${k > 1 ? 's' : ''} ago`; }
+}
+async function loadAdmin() {
+  AD.err = '';
+  try {
+    const r = await fetch(API + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: await idToken(), days: AD.days, tz: new Date().getTimezoneOffset() }) });
+    if (r.ok) AD.data = await r.json();
+    else AD.err = r.status === 403 ? 'forbidden' : 'unavailable';
+  } catch { AD.err = 'offline'; }
+  if (current === 'admin') vAdmin(true);
+}
+function vAdmin(loaded) {
+  const head = pageHead('philosopher', 'Analytics', 'Who has opened Lamplight, from where, and on what.').replace('class="phead"', 'class="phead slim"');
+  const page = body => { view().innerHTML = `${head}<div class="wrap pagebody ad">${body}</div>`; };
+  if (accounts() && !authReady) return page('<p class="status">Loading…</p>');
+  if (!isAdmin()) return page(`<section class="block ad-card ad-empty"><h2 class="group-h">Only the owner can see this page</h2><p class="qz-lead">${ME ? 'This account does not have access.' : 'Sign in with the owner\'s account to see the analytics.'}</p>${ME ? '' : '<div class="askrow"><button class="btn solid" data-act="signin">Sign in</button></div>'}</section>`);
+  if (!loaded) { page('<p class="status">Loading the latest figures…</p>'); return loadAdmin(); }
+  const ranges = [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']];
+  const bar = `<div class="ad-bar"><div class="seg ad-range" role="group" aria-label="Time range">${ranges.map(([d, l]) => `<button class="${AD.days === d ? 'on' : ''}" data-addays="${d}" aria-pressed="${AD.days === d}">${l}</button>`).join('')}</div><button class="btn" data-act="adminrefresh">Refresh</button></div>`;
+  if (AD.err || !AD.data) return page(`${bar}<section class="block ad-card ad-empty"><h2 class="group-h">The figures could not be loaded</h2><p class="qz-lead">${AD.err === 'forbidden' ? 'Your sign-in could not be confirmed as the owner\'s. Sign out and in again.' : AD.err === 'offline' ? 'You seem to be offline. Check your connection and refresh.' : 'The analytics service did not answer. Try again in a minute.'}</p></section>`);
+  const d = AD.data, t = d.totals, span = d.days === 1 ? 'today' : `in the last ${d.days} days`;
+  const tiles = [
+    ['Visitors', t.visitors, 'different devices'], ['Visits', t.visits, 'sessions opened'],
+    ['Sign-ins', t.signins, 'times someone signed in'], ['Accounts', t.accounts, 'signed-in readers seen'],
+  ].map(([l, n, s]) => `<div class="ad-tile"><span class="ad-k">${l}</span><b>${nf(n)}</b><small>${s} ${span}</small></div>`).join('');
+
+  // visitors per day, or per hour when the range is today
+  const series = d.days === 1 ? d.hours.map((v, h) => ({ label: `${h}:00`, short: h % 6 ? '' : `${h}:00`, n: v, tip: `${h}:00 to ${h + 1}:00 · ${nf(v)} visit${v === 1 ? '' : 's'}` }))
+    : d.daily.map((x, i) => { const dt = new Date(x.d + 'T12:00:00'); const lbl = dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); const every = Math.ceil(d.daily.length / 7);
+      return { label: lbl, short: (d.daily.length - 1 - i) % every ? '' : lbl, n: x.visitors, tip: `${dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} · ${nf(x.visitors)} visitor${x.visitors === 1 ? '' : 's'}, ${nf(x.visits)} visit${x.visits === 1 ? '' : 's'}${x.signins ? `, ${nf(x.signins)} sign-in${x.signins === 1 ? '' : 's'}` : ''}` }; });
+  const max = Math.max(1, ...series.map(s => s.n)), step = Math.max(1, Math.ceil(max / 4)), top = step * 4;
+  const chart = `<div class="ad-chart" style="--n:${series.length}">
+    <div class="ad-grid">${[4, 3, 2, 1, 0].map(k => `<span style="bottom:${k * 25}%"><i>${nf(k * step)}</i></span>`).join('')}</div>
+    <div class="ad-cols">${series.map(s => `<button class="ad-col" data-tip="${esc(s.tip)}" aria-label="${esc(s.tip)}"><i style="height:${s.n / top * 100}%"></i></button>`).join('')}</div>
+    <div class="ad-x">${series.map(s => `<span>${esc(s.short)}</span>`).join('')}</div><div class="ad-tip" id="adtip" hidden></div></div>`;
+
+  const list = (rows, name, total) => rows.length ? `<ol class="ad-list">${rows.map(r => `<li><span class="ad-nm">${name(r)}</span><span class="ad-n">${nf(r.visitors)}</span><span class="ad-meter"><i style="width:${r.visitors / Math.max(1, total) * 100}%"></i></span></li>`).join('')}</ol>` : '<p class="status">No visits yet.</p>';
+  const maxC = Math.max(1, ...d.countries.map(r => r.visitors)), maxT = Math.max(1, ...d.cities.map(r => r.visitors));
+  const plat = d.platforms.filter(p => p.visits || p.key !== 'ios');
+  const totalV = Math.max(1, plat.reduce((a, p) => a + p.visitors, 0));
+  const people = d.people.length ? `<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Reader</th><th>Last seen</th><th>Where</th><th>On</th><th class="num">Visits</th><th class="num">Sign-ins</th></tr></thead><tbody>
+    ${d.people.map(p => `<tr><td><b>${esc(p.name || 'No name')}</b><small>${esc(p.email)}</small></td><td title="${esc(new Date(p.last).toLocaleString())}">${agoText(p.last)}</td><td>${esc(p.place || '—')}</td><td>${p.platforms.map(x => `<span class="ad-pill">${esc(PLATFORM_NAMES[x] || x)}</span>`).join('')}</td><td class="num">${nf(p.visits)}</td><td class="num">${nf(p.signins)}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="status">No one has signed in during this time.</p>';
+  const feed = d.recent.length ? `<ol class="ad-feed">${d.recent.map(e => `<li class="${e.kind}"><span class="ad-dot"></span><div><p>${e.name ? `<b>${esc(e.name)}</b>` : 'Someone'}${e.place ? ` in ${esc(e.place)}` : ''} ${e.kind === 'signin' ? 'signed in on' : 'opened'} the ${esc((PLATFORM_NAMES[e.platform] || e.platform).replace('Website', 'website'))}</p><small title="${esc(new Date(e.at).toLocaleString())}">${agoText(e.at)}</small></div></li>`).join('')}</ol>` : '<p class="status">Nothing yet.</p>';
+
+  page(`${bar}
+  <section class="ad-tiles">${tiles}</section>
+  <section class="ad-card"><div class="ad-h"><h2>${d.days === 1 ? 'Visits by hour' : 'Visitors per day'}</h2><span>${d.days === 1 ? 'Each bar is one hour today' : 'Each bar counts the different devices that opened Lamplight that day'}</span></div>${chart}</section>
+  <div class="ad-two">
+    <section class="ad-card"><div class="ad-h"><h2>Countries</h2><span>${nf(t.countries)} in all</span></div>${list(d.countries, r => `<em class="ad-flag">${flag(r.key)}</em>${esc(countryName(r.key))}`, maxC)}</section>
+    <section class="ad-card"><div class="ad-h"><h2>Cities</h2><span>From the connection, so approximate</span></div>${list(d.cities, r => esc(r.key), maxT)}</section>
+  </div>
+  <div class="ad-two">
+    <section class="ad-card"><div class="ad-h"><h2>Website and apps</h2><span>Share of visitors</span></div><div class="ad-plat">${plat.map(p => `<div class="ad-plat-row"><span>${esc(PLATFORM_NAMES[p.key])}</span><b>${Math.round(p.visitors / totalV * 100)}%</b><span class="ad-meter"><i style="width:${p.visitors / totalV * 100}%"></i></span><small>${nf(p.visitors)} visitor${p.visitors === 1 ? '' : 's'} · ${nf(p.visits)} visit${p.visits === 1 ? '' : 's'}</small></div>`).join('')}</div></section>
+    <section class="ad-card"><div class="ad-h"><h2>Latest activity</h2><span>The 40 most recent</span></div>${feed}</section>
+  </div>
+  <section class="ad-card"><div class="ad-h"><h2>Signed-in readers</h2><span>Adults only; readers under 18 are counted but not named</span></div>${people}</section>
+  <p class="src">${d.truncated ? 'Only the latest 5,000 events are counted for this range. ' : ''}Places come from each connection's network, not from GPS, and IP addresses are never kept. Visitors are counted by a random id each device keeps, so clearing a browser counts it again.</p>`);
+}
+// the chart's tooltip follows the bar under the pointer or keyboard focus
+function adTip(col) {
+  const tip = $('#adtip');
+  if (!tip) return;
+  if (!col) { tip.hidden = true; return; }
+  const box = col.closest('.ad-chart').getBoundingClientRect(), r = col.getBoundingClientRect();
+  tip.textContent = col.dataset.tip; tip.hidden = false;
+  const bar = col.firstElementChild.getBoundingClientRect();
+  tip.style.left = Math.min(Math.max(r.left + r.width / 2 - box.left, 90), box.width - 90) + 'px';
+  tip.style.top = Math.max(bar.top - box.top - 8, 24) + 'px';
+}
+document.addEventListener('pointerover', e => { if (e.target.closest?.('#adtip')) return; adTip(e.target.closest?.('.ad-col')); });
+document.addEventListener('focusin', e => adTip(e.target.closest?.('.ad-col')));
 
 /* contact */
 async function vContact() {
@@ -4897,6 +5077,7 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Copying is blocked here. Select the text instead.'); }
 }
 const ACT = {
+  adminrefresh: () => { vAdmin(); },
   navmenu: navMenu,
   back: () => { if (depth > 0) history.back(); },
   account: () => (accounts() && !ME ? welcome('home') : go('account')),
@@ -4949,6 +5130,7 @@ document.addEventListener('click', e => {
   if (!$('#drawer').hidden && !c('#drawer') && !c('[data-act="drawer"]')) closeDrawer();
   if (!c('#navmore')) closeNavMenu();
   if ((el = c('[data-act]'))) return ACT[el.dataset.act]?.();
+  if ((el = c('[data-addays]'))) { AD.days = +el.dataset.addays; return vAdmin(); }
   if ((el = c('[data-sq]'))) { $('#sq').value = el.dataset.sq; return runSearch(el.dataset.sq); }
   if ((el = c('[data-qaby]'))) { qaFilter(el.dataset.qaby); return; }
   if ((el = c('[data-qopt]'))) return pickAnswer(+el.dataset.qopt);

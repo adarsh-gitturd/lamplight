@@ -1,6 +1,7 @@
 // Serves site/ on localhost with the document skeleton that publishing adds.
 // Also backs Help answers (free model keys in .env), Contact messages
-// (saved to messages.jsonl) and the paid plans (QUIZ_TEST_KEY in .env unlocks them all here).
+// (saved to messages.jsonl), the paid plans (QUIZ_TEST_KEY in .env unlocks them all here)
+// and the admin page's visit counts, which have no place on localhost.
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'site');
 const inbox = path.join(__dirname, '..', 'messages.jsonl');
@@ -44,6 +45,16 @@ async function api(req, res) {
   if (req.url === '/api/consent') {
     const { confirmConsent } = await import('../functions/_lib/consent.mjs');
     const [status, out] = await confirmConsent(body, process.env);
+    return reply(res, status, out);
+  }
+  if (req.url === '/api/visit') {
+    const { recordEvent } = await import('../functions/_lib/analytics.mjs');
+    const [status, out] = await recordEvent(body, process.env);
+    return reply(res, status, out);
+  }
+  if (req.url === '/api/admin') {
+    const { adminStats } = await import('../functions/_lib/analytics.mjs');
+    const [status, out] = await adminStats(body, process.env);
     return reply(res, status, out);
   }
   if (req.url === '/api/quiz') {
