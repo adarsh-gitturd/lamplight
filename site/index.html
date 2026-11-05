@@ -3228,7 +3228,8 @@ function renderWelcome() {
   const close = W.closable && s !== 'consent' ? `<button type="button" class="wl-x" data-w="close" aria-label="Close">${IC.x}</button>` : '';
   const brand = `<div class="wl-brand"><span class="wl-lamp">${IC.lamp}</span><h1 id="wl-h">Lamplight</h1></div>`;
   const err = '<p class="wl-err" id="wl-err" role="alert"></p>';
-  const google = GOOGLE() ? `<div class="wl-or"><span>or</span></div><button type="button" class="wl-btn ghost wl-g" data-w="google">${GOOGLE_IC}Continue with Google</button>` : '';
+  // Google comes first, above the email form
+  const google = GOOGLE() ? `<button type="button" class="wl-btn ghost wl-g" data-w="google">${GOOGLE_IC}Continue with Google</button><div class="wl-or"><span>or use your email</span></div>` : '';
   const screens = {
     home: () => `${close}${brand}<p class="wl-verse">“Your word is a lamp to my feet and a light to my path.”<cite>Psalm 119:105</cite></p>
       ${W.note ? `<p class="wl-note">${esc(W.note)}</p>` : ''}
@@ -3236,18 +3237,16 @@ function renderWelcome() {
       <button class="wl-link" data-w="screen" data-to="guest">Continue as a guest</button></div>
       <p class="wl-small">Guests can read the whole Bible and every study note. Quizzes, saving and paid plans need a free account.</p>`,
     signin: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Welcome back</h2>
-      <form class="wl-form" data-wf="signin">${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}${wField('wpw', 'Password', 'password', 'current-password')}
+      ${google}<form class="wl-form" data-wf="signin">${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}${wField('wpw', 'Password', 'password', 'current-password')}
       <button type="button" class="wl-link sm" data-w="screen" data-to="forgot">Forgot your password?</button>${err}<button class="wl-btn" type="submit">Sign in</button></form>
-      ${google}<p class="wl-small">New here? <button class="wl-link in" data-w="screen" data-to="signup">Create an account</button></p>`,
+      <p class="wl-small">New here? <button class="wl-link in" data-w="screen" data-to="signup">Create an account</button></p>`,
     signup: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Create your account</h2>
-      <form class="wl-form" data-wf="signup">${wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}
+      ${google}<form class="wl-form" data-wf="signup">${wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${wField('wemail', 'Email', 'email', 'email', 'maxlength="200"')}
       ${wField('wpw', 'Password', 'password', 'new-password', 'minlength="8"')}${groupPick()}
-      <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account. Until they do, you can read but not save or play quizzes.</p></div>
       ${err}<button class="wl-btn" type="submit">Create account</button><p class="wl-small">See how Lamplight keeps your information in the ${policyLink()}.</p></form>
-      ${google}<p class="wl-small">Already have an account? <button class="wl-link in" data-w="screen" data-to="signin">Sign in</button></p>`,
+      <p class="wl-small">Already have an account? <button class="wl-link in" data-w="screen" data-to="signin">Sign in</button></p>`,
     profile: () => `${close}<h2 id="wl-h" class="wl-h">${ME?.name ? `Hello, ${esc(firstName(ME.name))}` : 'One more step'}</h2><p class="wl-sub">Choose your age group, and Lamplight will put forward stories and topics for it. It cannot be changed later.</p>
       <form class="wl-form" data-wf="profile">${ME?.name ? '' : wField('wname', 'Your name', 'text', 'name', 'maxlength="60"')}${groupPick()}
-      <div id="wparent" hidden>${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}<p class="wl-small left">Because you are under 18, we will email your parent or guardian to confirm your account.</p></div>
       ${err}<button class="wl-btn" type="submit">Continue</button></form>
       <button class="wl-link" data-w="signout">Sign out</button>`,
     forgot: () => `${back('signin')}${close}<h2 id="wl-h" class="wl-h">Reset your password</h2><p class="wl-sub">Enter your email and we will send you a link to choose a new password.</p>
@@ -3255,6 +3254,11 @@ function renderWelcome() {
     sent: () => `${close}<h2 id="wl-h" class="wl-h">Check your email</h2><p class="wl-sub">${esc(W.note)}</p><div class="wl-acts"><button class="wl-btn" data-w="screen" data-to="signin">Back to sign in</button></div>`,
     guest: () => `${back('home')}${close}<h2 id="wl-h" class="wl-h">Who is reading?</h2><p class="wl-sub">Lamplight puts forward different stories and topics for each age. You can change this at any time.</p>
       <div class="wl-ages">${Object.entries(AGES).map(([k, a]) => `<button class="wl-age${S.age === k ? ' on' : ''}" data-w="guest" data-age="${k}"><img src="art/${a.art}-s.webp" alt="" decoding="async"><b>${esc(a.name)}</b><span>${esc(a.range)}</span></button>`).join('')}</div>`,
+    // a child or teen gives a parent's email the first time they try to save or play
+    parent: () => `${close}<h2 id="wl-h" class="wl-h">Ask a parent</h2>
+      <p class="wl-sub">Because you are under 18, a parent or guardian needs to approve your account before you can ${esc(W.note || 'save or play quizzes')}. We will email them a link.</p>
+      <form class="wl-form" data-wf="parent">${wField('wparentemail', 'A parent or guardian\'s email', 'email', 'off', 'maxlength="200"')}${err}<button class="wl-btn" type="submit">Email my parent</button></form>
+      <div class="wl-acts"><button class="wl-link" data-w="close">Not now, keep reading</button></div>`,
     pending: () => `${close}<h2 id="wl-h" class="wl-h">Waiting for your parent</h2>
       <p class="wl-sub">We emailed <b>${esc(ME?.parentEmail || '')}</b> a link to confirm your account. Once they open it, you can save your highlights, notes and quiz scores.</p>
       ${W.note ? `<p class="wl-note">${esc(W.note)}</p>` : ''}${err}<div class="wl-acts"><button class="wl-btn" data-w="close">Keep reading</button><button class="wl-btn ghost" data-w="resend">Send the email again</button><button class="wl-link" data-w="signout">Sign out</button></div>`,
@@ -3263,15 +3267,9 @@ function renderWelcome() {
       <p class="wl-small">Lamplight keeps your child's name, email, age group and their own highlights, notes and quiz scores, so they can use them on any device. You can ask us to delete the account at any time from the Contact page.</p>`,
     consented: () => `${brand}<h2 id="wl-h" class="wl-h">Thank you</h2><p class="wl-sub">${esc(W.note)}</p><div class="wl-acts"><button class="wl-btn" data-w="close">Open Lamplight</button></div>`,
   };
-  box.innerHTML = screens[s]();
+  box.innerHTML = screens[s === 'pending' && !ME?.parentEmail ? 'parent' : s]();
   box.classList.remove('wl-enter'); void box.offsetWidth; box.classList.add('wl-enter');
   box.querySelector('input')?.focus({ preventScroll: true });
-}
-function showGroup() {
-  const g = $('#welcome input[name="wgroup"]:checked')?.value, p = $('#wparent');
-  if (!g || !p) return;
-  const minor = minorGroup(g);
-  p.hidden = !minor; $('#wparentemail').required = minor;
 }
 const wErr = m => { const e = $('#wl-err'); if (e) e.textContent = m; };
 async function busy(form, fn) {
@@ -3279,17 +3277,13 @@ async function busy(form, fn) {
   b.disabled = true; b.textContent = 'One moment…'; wErr('');
   try { await fn(); } catch (e) { console.error(e); wErr(authError(e)); } finally { if (b.isConnected) { b.disabled = false; b.textContent = label; } }
 }
-async function saveProfile(user, name, group, parent) {
-  const minor = minorGroup(group);
-  await FB.setDoc(FB.doc(FBX.db, 'users', user.uid), {
-    name, group, consent: minor ? 'pending' : 'none',
-    ...(minor ? { parentEmail: parent } : {}), created: FB.serverTimestamp(),
-  });
-  if (minor) await askParent(user.uid, parent);
+// a child's or teen's account starts out waiting; they are asked for a parent's email later
+async function saveProfile(user, name, group) {
+  await FB.setDoc(FB.doc(FBX.db, 'users', user.uid), { name, group, consent: minorGroup(group) ? 'pending' : 'none', created: FB.serverTimestamp() });
   ME = await loadProfile(user);
   track('signin');
   applyAge(); await syncState();
-  if (ME.consent === 'pending') welcome('pending'); else { closeWelcome(); toast(`Welcome, ${ME.name.split(' ')[0]}`); }
+  closeWelcome(); toast(`Welcome, ${firstName(ME.name)}`);
   route(false);
 }
 // the parent's link signs them in by email, which proves the address is theirs
@@ -3299,21 +3293,28 @@ const FORMS = {
     await FB.signInWithEmailAndPassword(FBX.auth, f.wemail.value.trim(), f.wpw.value);
   },
   async signup(f) {
-    const name = f.wname.value.trim(), email = f.wemail.value.trim(), group = f.wgroup.value, parent = f.wparentemail.value.trim();
+    const name = f.wname.value.trim(), email = f.wemail.value.trim(), group = f.wgroup.value;
     if (!name) return wErr('Enter your name.');
     if (f.wpw.value.length < 8) return wErr('Choose a password of at least 8 characters.');
     if (!AGES[group]) return wErr('Choose who is reading.');
-    if (minorGroup(group) && (!parent || parent.toLowerCase() === email.toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
     const cred = await FB.createUserWithEmailAndPassword(FBX.auth, email, f.wpw.value);
     await FB.updateProfile(cred.user, { displayName: name });
-    await saveProfile(cred.user, name, group, parent);
+    await saveProfile(cred.user, name, group);
   },
   async profile(f) {
-    const user = FBX.auth.currentUser, name = (f.wname?.value || ME?.name || '').trim().slice(0, 60), group = f.wgroup.value, parent = f.wparentemail.value.trim();
+    const user = FBX.auth.currentUser, name = (f.wname?.value || ME?.name || '').trim().slice(0, 60), group = f.wgroup.value;
     if (!name) return wErr('Enter your name.');
     if (!AGES[group]) return wErr('Choose who is reading.');
-    if (minorGroup(group) && (!parent || parent.toLowerCase() === (user.email || '').toLowerCase())) return wErr('Enter your parent or guardian\'s email, not your own.');
-    await saveProfile(user, name, group, parent);
+    await saveProfile(user, name, group);
+  },
+  async parent(f) {
+    const parent = f.wparentemail.value.trim();
+    if (!parent || parent.toLowerCase() === (ME.email || '').toLowerCase()) return wErr('Enter your parent or guardian\'s email, not your own.');
+    await FB.updateDoc(FB.doc(FBX.db, 'users', ME.uid), { parentEmail: parent });
+    ME.parentEmail = parent; put('lamp.me', ME);
+    await askParent(ME.uid, parent);
+    W.note = ''; W.screen = 'pending'; renderWelcome();
+    if (current === 'account') route(false);
   },
   async forgot(f) {
     const email = f.wemail.value.trim();
@@ -3363,7 +3364,6 @@ function welcomeEvents() {
     const f = e.target;
     busy(f, () => FORMS[f.dataset.wf](f));
   });
-  el.addEventListener('change', e => { if (e.target.name === 'wgroup') showGroup(); });
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && W.closable) { e.stopPropagation(); closeWelcome(); } });
 }
 
@@ -3371,15 +3371,15 @@ function welcomeEvents() {
 function needAccount(what) {
   if (canSave()) return true;
   if (ME?.incomplete) welcome('profile');
-  else if (ME?.consent === 'pending') welcome('pending');
+  else if (ME?.consent === 'pending') welcome('pending', ME.parentEmail ? '' : what);
   else welcome('home', `Create a free account or sign in to ${what}.`);
   return false;
 }
 function lockedHTML(art, title, what) {
   const pending = ME?.consent === 'pending';
   return `${pageHead(art, title, pending ? 'Waiting for your parent to confirm your account.' : `${what} need a free account.`)}<div class="wrap pagebody"><section class="block acct-lock">
-    <p class="qa-lead">${pending ? `We emailed <b>${esc(ME.parentEmail)}</b>. Once your parent opens the link, ${what.toLowerCase()} will open here.` : 'Reading the Bible, the study notes and the topics is free for everyone. Make an account to play quizzes, save highlights and notes, follow reading plans and unlock paid plans.'}</p>
-    <div class="askrow">${pending ? '<button class="btn solid" data-act="pending">Send the email again</button>' : '<button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button>'}</div></section></div>`;
+    <p class="qa-lead">${pending ? ME.parentEmail ? `We emailed <b>${esc(ME.parentEmail)}</b>. Once your parent opens the link, ${what.toLowerCase()} will open here.` : `A parent or guardian needs to approve your account first. Once they do, ${what.toLowerCase()} will open here.` : 'Reading the Bible, the study notes and the topics is free for everyone. Make an account to play quizzes, save highlights and notes, follow reading plans and unlock paid plans.'}</p>
+    <div class="askrow">${pending ? `<button class="btn solid" data-act="pending">${ME.parentEmail ? 'Send the email again' : 'Ask a parent'}</button>` : '<button class="btn solid" data-act="signup">Create an account</button><button class="btn" data-act="signin">Sign in</button>'}</div></section></div>`;
 }
 
 /* the account page */
@@ -3397,7 +3397,7 @@ function vAccount() {
   <section class="block acct-rows">
     ${isAdmin() ? '<div class="acct-row acct-admin"><span class="kick">Owner</span><b>Analytics</b><p>Visitors, sign-ins and where they come from, on the website and the apps.</p><button class="btn solid" data-go="admin">Open analytics</button></div>' : ''}
     <div class="acct-row"><span class="kick">Age group</span><b>${esc(a.name)} · ${esc(a.range.toLowerCase())}</b><p>${esc(a.line)}</p></div>
-    ${ME.minor ? `<div class="acct-row"><span class="kick">Parent or guardian</span><b>${esc(ME.parentEmail)}</b><p>${ME.consent === 'ok' ? 'Confirmed your account.' : 'Has not confirmed your account yet.'}</p>${ME.consent === 'ok' ? '' : '<button class="btn" data-act="pending">Send the email again</button>'}</div>` : ''}
+    ${ME.minor ? `<div class="acct-row"><span class="kick">Parent or guardian</span><b>${ME.parentEmail ? esc(ME.parentEmail) : 'Not asked yet'}</b><p>${ME.consent === 'ok' ? 'Confirmed your account.' : ME.parentEmail ? 'Has not confirmed your account yet.' : 'A parent needs to approve your account before you can save or play quizzes.'}</p>${ME.consent === 'ok' ? '' : `<button class="btn" data-act="pending">${ME.parentEmail ? 'Send the email again' : 'Ask a parent'}</button>`}</div>` : ''}
     ${ME.minor ? '' : `<div class="acct-row"><span class="kick">Plan</span><b>${plan ? esc(plan) : 'Free'}</b><p>${plan ? 'Works on every device you sign in to.' : 'Paid plans unlock more quizzes, packs and host mode.'}</p><button class="btn" data-go="${plan ? 'quiz' : 'support'}">${plan ? 'Go to quizzes' : 'See the plans'}</button></div>`}
   </section>
   <section class="block"><div class="askrow"><button class="btn" data-act="signout">Sign out</button></div><p class="src">Read the ${policyLink()}.</p></section>
@@ -3809,8 +3809,8 @@ function vToday() {
       <div><h3>Reading plan</h3>${np ? `<button class="big" data-go="${np.day[0]}">${esc(dayLabel(np.day))}</button><small>Day ${np.i + 1} of ${np.total}</small>` : `<button class="big" data-go="plans">Choose a plan</button><small>The Bible in a year, the Gospels in a month and more</small>`}</div>
     </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
-    ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
     <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${trSwitch()}${shelfHTML()}</section>
+    ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
   </div>`;
@@ -4028,7 +4028,7 @@ async function tabCmp(b) {
 }
 function tabMine(b) {
   const k = selKeys()[0];
-  if (!canSave()) { b.innerHTML = `<p class="qz-lead">Write your own notes on any verse, and find them again on every device.</p><div class="askrow"><button class="btn solid" data-act="${ME?.consent === 'pending' ? 'pending' : 'signup'}">${ME?.consent === 'pending' ? 'Waiting for your parent' : 'Create an account to take notes'}</button></div>`; return; }
+  if (!canSave()) { b.innerHTML = `<p class="qz-lead">Write your own notes on any verse, and find them again on every device.</p><div class="askrow"><button class="btn solid" data-act="${ME?.consent === 'pending' ? 'pending' : 'signup'}">${ME?.consent === 'pending' ? ME.parentEmail ? 'Waiting for your parent' : 'Ask a parent to approve your account' : 'Create an account to take notes'}</button></div>`; return; }
   b.innerHTML = `<label for="mynote" class="kick" style="display:block">Your note on ${esc(selLabel())}</label><textarea class="mynote" id="mynote" placeholder="What is this passage saying to you?">${esc(U.notes[k] || '')}</textarea><p class="src">${syncRef ? 'Saved to your account.' : 'Saved on this device.'}</p>`;
 }
 function selectVerse(n) {

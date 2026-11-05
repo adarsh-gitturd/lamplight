@@ -21,11 +21,18 @@ service cloud.firestore {
           : request.resource.data.birth is timestamp && request.resource.data.birth < request.time)
         && (grown(request.resource.data)
           ? request.resource.data.consent == 'none'
-          : request.resource.data.consent == 'pending' && request.resource.data.parentEmail is string
-            && request.resource.data.parentEmail.size() <= 200 && request.resource.data.parentEmail != request.auth.token.email);
-      // the age group, date of birth and parent's email cannot be changed afterwards
-      allow update: if mine(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+          : request.resource.data.consent == 'pending' && (!request.resource.data.keys().hasAny(['parentEmail'])
+            || (request.resource.data.parentEmail is string && request.resource.data.parentEmail.size() <= 200
+              && request.resource.data.parentEmail != request.auth.token.email)));
+      // the age group, date of birth and parent's email cannot be changed afterwards; a child or teen
+      // who signed up without a parent's email adds one, once, when they first try to save
+      allow update: if mine(uid) && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60)
+        || (!resource.data.keys().hasAny(['parentEmail']) && resource.data.consent == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentEmail'])
+          && request.resource.data.parentEmail is string && request.resource.data.parentEmail.size() <= 200
+          && request.resource.data.parentEmail != request.auth.token.email));
 
       match /data/{doc} {
         allow read, delete: if mine(uid);

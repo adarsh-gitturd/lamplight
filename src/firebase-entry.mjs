@@ -7,5 +7,5 @@ export {
   GoogleAuthProvider, signInWithPopup, signInWithCredential, deleteUser, reauthenticateWithCredential, EmailAuthProvider,
 } from 'firebase/auth';
 export {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc, serverTimestamp, Timestamp,
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp,
 } from 'firebase/firestore';

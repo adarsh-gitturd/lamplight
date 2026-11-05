@@ -364,8 +364,8 @@ function vToday() {
       <div><h3>Reading plan</h3>${np ? `<button class="big" data-go="${np.day[0]}">${esc(dayLabel(np.day))}</button><small>Day ${np.i + 1} of ${np.total}</small>` : `<button class="big" data-go="plans">Choose a plan</button><small>The Bible in a year, the Gospels in a month and more</small>`}</div>
     </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
-    ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
     <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${trSwitch()}${shelfHTML()}</section>
+    ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
   </div>`;
@@ -583,7 +583,7 @@ async function tabCmp(b) {
 }
 function tabMine(b) {
   const k = selKeys()[0];
-  if (!canSave()) { b.innerHTML = `<p class="qz-lead">Write your own notes on any verse, and find them again on every device.</p><div class="askrow"><button class="btn solid" data-act="${ME?.consent === 'pending' ? 'pending' : 'signup'}">${ME?.consent === 'pending' ? 'Waiting for your parent' : 'Create an account to take notes'}</button></div>`; return; }
+  if (!canSave()) { b.innerHTML = `<p class="qz-lead">Write your own notes on any verse, and find them again on every device.</p><div class="askrow"><button class="btn solid" data-act="${ME?.consent === 'pending' ? 'pending' : 'signup'}">${ME?.consent === 'pending' ? ME.parentEmail ? 'Waiting for your parent' : 'Ask a parent to approve your account' : 'Create an account to take notes'}</button></div>`; return; }
   b.innerHTML = `<label for="mynote" class="kick" style="display:block">Your note on ${esc(selLabel())}</label><textarea class="mynote" id="mynote" placeholder="What is this passage saying to you?">${esc(U.notes[k] || '')}</textarea><p class="src">${syncRef ? 'Saved to your account.' : 'Saved on this device.'}</p>`;
 }
 function selectVerse(n) {
