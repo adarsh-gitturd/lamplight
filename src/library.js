@@ -168,7 +168,7 @@ const LACT = {
 };
 // a strip for Today: the reader's room, and the way into the library
 function libStripHTML() {
-  const ks = [...new Set([...roomBooks(), ...shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))])].slice(0, innerWidth < 760 ? 7 : 14), now = reading()[0];
+  const ks = [...new Set([...roomBooks(), ...shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))])].slice(0, innerWidth < 760 ? 5 : 14), now = reading()[0];
   return `<section class="lib-home"><div class="sect-h"><h2>Beyond the Bible</h2><button data-go="library">The whole library</button></div>
     ${caseHTML(ks)}
     <a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a></section>`;
