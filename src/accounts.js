@@ -83,6 +83,10 @@ function mergeMarks(acct, guest) {
   out.guide = { ...guest.guide };
   for (const [g, done] of Object.entries(acct.guide || {})) out.guide[g] = { ...out.guide[g], ...done };
   out.plan = acct.plan || guest.plan; out.last = acct.last || guest.last;
+  // the place in each library book is whichever was read more recently; the room is the account's once chosen
+  out.bk = { ...guest.bk };
+  for (const [k, at] of Object.entries(acct.bk || {})) if (!out.bk[k] || at.at > out.bk[k].at) out.bk[k] = at;
+  out.room = acct.room || guest.room || null;
   out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
   out.journal = [...(acct.journal || []), ...(guest.journal || []).filter(e => !acct.journal?.some(x => x.id === e.id))];
   return out;
@@ -175,7 +179,7 @@ async function signOutNow() {
 
 /* the welcome screen: sign in, create an account, or read as a guest */
 // shown in small type on the first screen, so testers know which version they have; update with each release
-const RELEASE = { name: 'Version 6', notes: ['Book names on the shelf and in the book lists now change to Tamil or Malayalam with the Bible text', 'The reading settings panel no longer covers the bar along the bottom'] };
+const RELEASE = { name: 'Version 7', notes: ['A library beside the Bible: 37 Christian classics, from Augustine and Bunyan to Spurgeon and Murray, free to read', 'Your own reading room, with the book on your desk open where you left it', 'Children\'s shelves with Bible stories, pictures and songs for young readers'] };
 const W = { open: false, screen: 'home', note: '', closable: true };
 const PAINTINGS = ['starry', 'morning', 'sierra'];
 function welcome(screen = 'home', note = '') {

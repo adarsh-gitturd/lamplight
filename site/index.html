@@ -1083,6 +1083,168 @@ body.welcoming { overflow: hidden; }
   .jhead { font-size: calc(var(--k) * 1.3rem); }
 }
 
+/* the library: cloth spines on wooden shelves, gilt covers, and a reading room */
+.tomes { --row: 13.5rem; column-gap: 3px; }
+.tome { --c: #4a2f1d; position: relative; width: var(--w); height: var(--h); border-radius: 3px 3px 1px 1px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 0 12px; overflow: hidden; transition: transform .18s ease, filter .18s;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #000) 0%, var(--c) 14%, color-mix(in srgb, var(--c) 78%, #fff) 40%, var(--c) 64%, color-mix(in srgb, var(--c) 50%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 2px 0 3px -1px rgba(0, 0, 0, .35); }
+/* cloth: a faint weave over the colour */
+.tome::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px); pointer-events: none; }
+/* gilt bands, in one of three patterns */
+.tome::after { content: ""; position: absolute; left: 0; right: 0; top: 8px; bottom: 8px; border-block: 2px double #dcb866; opacity: .8; pointer-events: none; }
+.tome.t1::after { top: 26px; bottom: 26px; border-block-width: 1px; border-block-style: solid; box-shadow: 0 -18px 0 -16px #dcb866, 0 18px 0 -16px #dcb866; }
+.tome.t2::after { top: 5px; bottom: auto; height: 22px; border-block: 1px solid #dcb866; background: color-mix(in srgb, var(--c) 70%, #000); }
+.tome .tm-t { position: relative; z-index: 1; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font: 500 .84rem/1.1 var(--display); letter-spacing: .02em; color: #f3dfa6; text-shadow: 0 1px 1px rgba(0, 0, 0, .7); max-height: calc(100% - 44px); max-width: calc(100% - 6px); overflow: hidden; text-align: center; flex: 0 1 auto; margin-block: auto; }
+.tome .tm-a { position: relative; z-index: 1; font-family: var(--sc); font-size: .62rem; letter-spacing: .06em; text-transform: lowercase; color: color-mix(in srgb, #f3dfa6 80%, transparent); white-space: nowrap; max-width: calc(100% - 4px); overflow: hidden; }
+.tome:hover { transform: translateY(-9px); filter: brightness(1.12); }
+.tome .tm-mark { position: absolute; z-index: 2; top: 0; right: 14%; width: 6px; height: 20px; background: var(--rubric); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+/* children's books: bright cloth with a paper label */
+.tome.kid { border-radius: 5px 5px 2px 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #000) 0%, var(--c) 12%, color-mix(in srgb, var(--c) 70%, #fff) 42%, var(--c) 70%, color-mix(in srgb, var(--c) 65%, #000) 100%); }
+.tome.kid::after { top: 14%; bottom: 14%; left: 14%; right: 14%; border: 0; border-radius: 4px; background: #f6edd6; opacity: 1; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.tome.kid .tm-t { color: #3a2a17; text-shadow: none; font-weight: 600; white-space: nowrap; font-size: .76rem; max-height: 70%; }
+.tome.kid .tm-a { display: none; }
+.lib-case { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 44px 34px; margin-bottom: 30px; }
+.lib-sh { display: flex; flex-direction: column; }
+.lib-sh > .group-h { margin-bottom: 4px; }
+.library > .lib-sh { margin-bottom: 46px; }
+.lib-line { color: var(--soft); margin-bottom: 16px; max-width: 40rem; }
+.lib-sh .lib-line { flex: 1; }
+/* a bookcase: a dark back, wooden sides and top, and a plank the books stand on */
+.case { position: relative; padding: 16px 0 0; border: 9px solid #5e3d20; border-bottom: 0; border-radius: 5px 5px 0 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 9%, transparent 91%, rgba(0, 0, 0, .45)), radial-gradient(ellipse at 50% 0%, rgba(255, 200, 120, .16), transparent 70%), linear-gradient(#24150a, #3a2513);
+  box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7), 0 20px 30px -22px rgba(0, 0, 0, .8); border-image: linear-gradient(#7a5230, #4e321a) 1; }
+.case .tomes { --gapr: 16px; padding: 0 16px var(--plank) 20px; min-height: calc(var(--row) + var(--plank)); position: relative; }
+.bookend { align-self: flex-end; width: 14px; height: 4.2rem; margin-left: 4px; border-radius: 2px 6px 0 0; background: linear-gradient(90deg, #8d6a2c, #e2c06a 40%, #a07a30); box-shadow: 1px 0 3px rgba(0, 0, 0, .5); }
+.library .shelf:not(.tomes) { margin-top: 14px; }
+
+.room-door { display: flex; align-items: center; gap: 16px; padding: 10px 18px 10px 10px; margin-bottom: 40px; border-radius: 14px; color: var(--bind-ink); text-decoration: none; position: relative; overflow: hidden; background: linear-gradient(100deg, #2a1a0c, #4a3016 60%, #6b4520); box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .7); }
+.room-door .art { width: 84px; height: 64px; border-radius: 8px; object-fit: cover; position: static; flex: none; box-shadow: 0 0 0 1px rgba(232, 196, 120, .5); }
+.room-door span { display: grid; flex: 1; gap: 2px; }
+.room-door b { font: 400 1.4rem/1.15 var(--display); color: #f6e2ac; }
+.room-door small { color: #e6d5b4; font-size: .98rem; }
+.room-door svg { width: 22px; height: 22px; fill: none; stroke: #f6e2ac; stroke-width: 1.6; flex: none; }
+.room-door:hover { filter: brightness(1.08); }
+.lib-home .case { margin-bottom: 22px; }
+.lib-home .room-door { margin-bottom: 0; }
+
+/* covers */
+.cover { --c: #4a2f1d; position: relative; display: block; aspect-ratio: 2 / 3; width: 100%; border-radius: 3px 7px 7px 3px; overflow: hidden; color: #f3dfa6;
+  background: radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--c) 78%, #fff) 0%, transparent 60%), linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 62%, #000));
+  box-shadow: inset 6px 0 0 -2px rgba(0, 0, 0, .28), inset 8px 0 6px -6px rgba(255, 255, 255, .25), 0 1px 1px rgba(0, 0, 0, .2), 6px 10px 22px -10px rgba(0, 0, 0, .6); }
+.cover::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 1px, transparent 1px 3px); }
+.cv-in { position: absolute; inset: 9% 10% 9% 14%; border: 1px solid color-mix(in srgb, #dcb866 75%, transparent); outline: 1px solid color-mix(in srgb, #dcb866 45%, transparent); outline-offset: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55em; padding: 10% 8%; text-align: center; font-size: clamp(.6rem, 2.4vw, .9rem); }
+.cv-orn { font-size: 1.6em; line-height: 1; color: #e3c278; }
+.cv-t { font: 400 1.18em/1.15 var(--display); text-shadow: 0 1px 1px rgba(0, 0, 0, .5); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.cv-rule { width: 36%; height: 1px; background: #dcb866; opacity: .7; }
+.cv-by { font-family: var(--sc); font-size: .78em; letter-spacing: .05em; text-transform: lowercase; color: #ead3a0; }
+.cover.kid { color: #3a2a17; border-radius: 6px 10px 10px 6px; }
+.cover.kid .cv-in { background: #f7eedb; border: 0; outline: 2px solid color-mix(in srgb, #fff 55%, transparent); outline-offset: 4px; border-radius: 8px; inset: 12% 12% 12% 16%; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+.cover.kid .cv-orn { color: var(--c); }
+.cover.kid .cv-t { text-shadow: none; font-weight: 600; }
+.cover.kid .cv-rule { background: var(--c); }
+.cover.kid .cv-by { color: #6a5638; }
+.cover.big { font-size: 1.15rem; }
+.cover.big .cv-in { font-size: 1.05rem; }
+.cover.blank { --c: transparent; background: none; box-shadow: none; border: 2px dashed var(--rule); color: var(--soft); }
+.cover.blank::before { display: none; }
+.cover.blank .cv-in { border: 0; outline: 0; font-size: 2.6rem; }
+
+/* a book's own page */
+.bookhead { position: relative; padding: calc(var(--bar) + 26px) 0 40px; color: var(--bind-ink); background: radial-gradient(ellipse at 18% 30%, color-mix(in srgb, var(--c) 75%, #fff 10%), transparent 60%), linear-gradient(150deg, color-mix(in srgb, var(--c) 80%, #000), color-mix(in srgb, var(--c) 30%, #000)); overflow: hidden; }
+.bookhead::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--foil); }
+.bh { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; gap: 40px; align-items: center; margin-top: 14px; }
+.bh .cover { transform: perspective(900px) rotateY(-12deg); transform-origin: left; }
+.bh-txt h1 { font: 400 clamp(2rem, 4.4vw, 3.2rem)/1.08 var(--display); color: #fff; margin-bottom: 8px; }
+.bh-txt .kick { color: color-mix(in srgb, var(--bind-ink) 70%, transparent); }
+.bh-by { font-family: var(--sc); letter-spacing: .05em; text-transform: lowercase; font-size: 1.12rem; color: #f0d79b; margin-bottom: 14px; }
+.bh-about { font: 400 1.12rem/1.6 var(--read); max-width: 36rem; margin-bottom: 18px; color: color-mix(in srgb, var(--bind-ink) 92%, transparent); }
+.bookhead .btn:not(.solid) { color: var(--bind-ink); border-color: color-mix(in srgb, var(--bind-ink) 40%, transparent); }
+.bh-meta { margin-top: 14px; font-size: .92rem; color: color-mix(in srgb, var(--bind-ink) 70%, transparent); }
+.lib-toc { list-style: none; columns: 2 22rem; column-gap: 36px; counter-reset: ch; }
+.lib-toc li { break-inside: avoid; counter-increment: ch; }
+.lib-toc button { display: flex; width: 100%; gap: 12px; align-items: baseline; text-align: left; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.lib-toc button::before { content: counter(ch); font-family: var(--sc); color: var(--soft); min-width: 1.8em; font-size: .9rem; }
+.lib-toc button span { flex: 1; }
+.lib-toc button small { color: var(--soft); font-size: .84rem; white-space: nowrap; }
+.lib-toc button:hover span { color: var(--rubric); }
+.lib-toc button.read::before { content: "✓"; color: var(--gilt); }
+.lib-toc button.cur span { color: var(--rubric); font-weight: 500; }
+
+/* the reading room */
+.room .desk { margin-bottom: 44px; border-radius: 16px; padding: 28px; color: #f3e6c8; background: radial-gradient(ellipse at 20% 0%, rgba(255, 214, 140, .28), transparent 55%), linear-gradient(170deg, #3b2412, #24150a); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .15), 0 18px 40px -24px rgba(0, 0, 0, .8); position: relative; overflow: hidden; }
+.room .desk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: linear-gradient(#6a4526, #8a5e36 3px, #54351c); }
+.desk-in { display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: center; position: relative; padding-bottom: 10px; }
+.desk.empty .desk-in { grid-template-columns: 1fr; }
+.desk .kick { color: #d8b878; }
+.desk h2 { font: 400 clamp(1.7rem, 3vw, 2.3rem)/1.1 var(--display); color: #fff3d6; }
+.desk-by { font-family: var(--sc); letter-spacing: .05em; text-transform: lowercase; color: #e0c48a; margin: 4px 0 12px; }
+.desk-at { color: #e9dbbd; max-width: 34rem; }
+.desk .meter { max-width: 22rem; margin: 10px 0 16px; background: rgba(255, 255, 255, .15); }
+.desk .btn:not(.solid) { color: #f3e6c8; border-color: rgba(243, 230, 200, .35); }
+.faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 30px 22px; padding: 22px 18px 26px; border-radius: 12px; background: linear-gradient(transparent calc(100% - 18px), #6a4526 calc(100% - 18px), #8a5e36 calc(100% - 15px), #54351c), color-mix(in srgb, var(--wash) 70%, transparent); }
+.face { display: grid; gap: 4px; text-align: left; align-content: start; }
+.face .cover { margin-bottom: 8px; transition: transform .18s ease; }
+.face:hover .cover { transform: translateY(-6px) rotate(-1deg); }
+.fc-t { font: 500 1rem/1.25 var(--ui); }
+.fc-s { color: var(--soft); font-size: .88rem; }
+.face .meter { background: var(--rule); margin-top: 2px; }
+
+/* a chapter of a library book */
+.lread { padding: calc(var(--bar) + 18px) 0 70px; }
+.lread .wrap { max-width: 44rem; }
+.lr-top { display: flex; justify-content: space-between; align-items: baseline; color: var(--soft); font-size: .95rem; margin-bottom: 22px; }
+.lr-top .back { color: var(--rubric); opacity: 1; margin: 0; }
+.lr-head { text-align: center; margin-bottom: 30px; }
+.lr-head h1 { font: 400 clamp(1.8rem, 4vw, 2.6rem)/1.15 var(--display); margin: 6px 0 10px; }
+.lr-orn { color: var(--gilt); font-size: 1.3rem; }
+.ltext { font-family: var(--read); font-size: 1.14rem; line-height: var(--lh); hanging-punctuation: first; }
+.ltext p { margin-bottom: .9em; text-align: justify; hyphens: auto; }
+.ltext > p:first-child::first-letter, .ltext > h3 + p::first-letter { float: left; font: 400 3.4em/.82 var(--display); margin: .08em .1em 0 0; color: var(--rubric); }
+.ltext h3 { font: italic 500 1.12em/1.3 var(--read); margin: 1.6em 0 .7em; text-align: center; }
+.ltext blockquote { margin: 0 0 .9em 1.4em; padding-left: 1em; border-left: 2px solid var(--gilt); color: var(--soft); font-size: .96em; }
+.lverse { display: grid; margin: .4em 0 1em 1.6em; font-style: italic; }
+.lverse span { padding-left: 1.2em; text-indent: -1.2em; }
+.ltext figure { margin: 1.4em auto; text-align: center; }
+.ltext figure img { max-width: 100%; max-height: 70vh; border-radius: 4px; box-shadow: 0 10px 26px -14px rgba(0, 0, 0, .6); }
+.ltext figcaption { font-family: var(--sc); letter-spacing: .04em; text-transform: lowercase; color: var(--soft); margin-top: 8px; font-size: .9rem; }
+.lr-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.lr-nav .btn { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lr-nav .btn.solid { margin-left: auto; }
+
+@media (max-width: 760px) {
+  .tomes { --row: 11rem; }
+  .case .tomes { padding-inline: 10px 12px; }
+  .tome { width: calc(var(--w) * .8); }
+  .tome .tm-a { font-size: .5rem; letter-spacing: 0; }
+  .tome .tm-t { font-size: .74rem; }
+  .tome { padding-block: 10px 9px; }
+  .room-door { margin-bottom: 30px; padding: 8px 12px 8px 8px; gap: 12px; }
+  .room-door .art { width: 64px; height: 52px; }
+  .room-door b { font-size: 1.2rem; }
+  .bookhead { padding-top: calc(var(--bar) + 12px); padding-bottom: 28px; }
+  .bh { grid-template-columns: 112px 1fr; gap: 18px; align-items: start; }
+  .bh .cover { font-size: .8rem; }
+  .bh .cover .cv-in { font-size: .62rem; }
+  .bh-txt h1 { font-size: 1.65rem; }
+  .bh-about, .bookhead .askrow, .bh-meta { grid-column: 1 / -1; }
+  .bh-txt { display: contents; }
+  .bh-txt > .kick, .bh-txt > h1, .bh-txt > .bh-by { grid-column: 2; }
+  .bh .cover { grid-row: 1 / span 3; transform: none; }
+  .bh-about { font-size: 1.02rem; margin-top: 4px; }
+  .room .desk { padding: 18px; }
+  .desk-in { grid-template-columns: 96px 1fr; gap: 16px; }
+  .desk .cover.big .cv-in { font-size: .55rem; }
+  .desk h2 { font-size: 1.4rem; }
+  .desk .askrow { grid-column: 1 / -1; }
+  .faces { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 12px; padding: 16px 12px 24px; }
+  .faces .cv-in { font-size: .5rem; }
+  .fc-t { font-size: .86rem; }
+  .fc-s { font-size: .78rem; }
+  .ltext { font-size: 1.08rem; }
+  .ltext p { text-align: left; }
+  .lr-nav .btn { font-size: .92rem; padding-inline: 12px; }
+}
+
 </style>
 <script src="vendor/firebase.js"></script>
 <script>
@@ -3167,6 +3329,10 @@ function mergeMarks(acct, guest) {
   out.guide = { ...guest.guide };
   for (const [g, done] of Object.entries(acct.guide || {})) out.guide[g] = { ...out.guide[g], ...done };
   out.plan = acct.plan || guest.plan; out.last = acct.last || guest.last;
+  // the place in each library book is whichever was read more recently; the room is the account's once chosen
+  out.bk = { ...guest.bk };
+  for (const [k, at] of Object.entries(acct.bk || {})) if (!out.bk[k] || at.at > out.bk[k].at) out.bk[k] = at;
+  out.room = acct.room || guest.room || null;
   out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
   out.journal = [...(acct.journal || []), ...(guest.journal || []).filter(e => !acct.journal?.some(x => x.id === e.id))];
   return out;
@@ -3259,7 +3425,7 @@ async function signOutNow() {
 
 /* the welcome screen: sign in, create an account, or read as a guest */
 // shown in small type on the first screen, so testers know which version they have; update with each release
-const RELEASE = { name: 'Version 6', notes: ['Book names on the shelf and in the book lists now change to Tamil or Malayalam with the Bible text', 'The reading settings panel no longer covers the bar along the bottom'] };
+const RELEASE = { name: 'Version 7', notes: ['A library beside the Bible: 37 Christian classics, from Augustine and Bunyan to Spurgeon and Murray, free to read', 'Your own reading room, with the book on your desk open where you left it', 'Children\'s shelves with Bible stories, pictures and songs for young readers'] };
 const W = { open: false, screen: 'home', note: '', closable: true };
 const PAINTINGS = ['starry', 'morning', 'sierra'];
 function welcome(screen = 'home', note = '') {
@@ -3634,6 +3800,182 @@ const JACT = {
   },
 };
 
+/* The library: Christian classics beside the Bible, from Project Gutenberg's public-domain
+   editions (src/make-library.py turns them into data/lib/<book>/<chapter>.json), and each
+   reader's own reading room. Children see the children's shelves; Foxe's martyrs, told as
+   they died, wait for adults. A reader's place in each book (U.bk) and their room (U.room,
+   or the picks for their age until they choose) are kept with the rest of their marks. */
+const SHELVES = {
+  fathers: { name: 'Fathers and Reformers', line: 'Augustine’s prayers, Luther’s freedom, Calvin’s Institutes and the martyrs who would not deny Christ.', orn: '✠' },
+  puritans: { name: 'Puritans and pilgrims', line: 'Bunyan, Baxter and Edwards, on the long road to the Celestial City.', orn: '❦' },
+  preachers: { name: 'The great preachers', line: 'Spurgeon, Moody, Ryle, Torrey and Drummond: plain words, warmly meant.', orn: '✦' },
+  prayer: { name: 'Prayer and the deeper life', line: 'Bounds, Murray, Müller and Havergal on prayer, trust and a life kept for God.', orn: '❧' },
+  novels: { name: 'Stories of faith', line: 'Novels of ordinary people learning what it is to follow Jesus.', orn: '✧' },
+  stories: { name: 'Bible stories for children', line: 'The Bible told for young readers, with pictures.', orn: '★', kids: true },
+  young: { name: 'Stories and songs for young readers', line: 'Brave children, kind hearts, fairy tales and songs to sing.', orn: '✿', kids: true },
+};
+// t: title, s: a shorter title for the spine, by: author, y: year, sh: shelf, c: cloth colour,
+// n: thousands of words, for: 'kids' for the children's shelves, 'grown' for adults only
+const LIB = {
+  'confessions': { t: 'The Confessions', by: 'Augustine of Hippo', y: '397', sh: 'fathers', c: '#6b1f2a', n: 112, about: 'Augustine tells God the story of his restless youth, his long search and his conversion in a garden in Milan. “Our heart is restless until it rests in Thee.”', tr: 'Translated by E. B. Pusey' },
+  'christian-liberty': { t: 'Concerning Christian Liberty', s: 'Christian Liberty', by: 'Martin Luther', y: '1520', sh: 'fathers', c: '#1f3b5c', n: 18, about: 'Luther’s short, joyful treatise: a Christian is the free lord of all, subject to none, and the dutiful servant of all, subject to all. With his letter to Pope Leo X.' },
+  'institutes-1': { t: 'Institutes of the Christian Religion, Volume 1', s: 'Institutes I', by: 'John Calvin', y: '1559', sh: 'fathers', c: '#2a2a2a', n: 300, about: 'The first half of Calvin’s great work: the knowledge of God the Creator, and of God the Redeemer in Christ.', tr: 'Translated by John Allen' },
+  'institutes-2': { t: 'Institutes of the Christian Religion, Volume 2', s: 'Institutes II', by: 'John Calvin', y: '1559', sh: 'fathers', c: '#2a2a2a', n: 211, about: 'The second half of the Institutes: how we receive the grace of Christ, and the church, the sacraments and civil government.', tr: 'Translated by John Allen' },
+  'foxe': { t: 'Foxe’s Book of Martyrs', s: 'Book of Martyrs', by: 'John Foxe', y: '1563', sh: 'fathers', c: '#5a1414', n: 257, for: 'grown', about: 'The lives and deaths of Christians who were persecuted for their faith, from the apostles to the Reformation, told plainly and without sparing the reader.', tr: 'Edited by William Byron Forbush' },
+  'pilgrims-progress': { t: 'The Pilgrim’s Progress', by: 'John Bunyan', y: '1678', sh: 'puritans', c: '#2e4d34', n: 58, about: 'Christian leaves the City of Destruction with a burden on his back and sets out for the Celestial City, by the Slough of Despond, Vanity Fair and Doubting Castle.' },
+  'holy-war': { t: 'The Holy War', by: 'John Bunyan', y: '1682', sh: 'puritans', c: '#4a2f1d', n: 97, about: 'Bunyan’s allegory of the town of Mansoul, taken by Diabolus and won back by Prince Emmanuel: the battle for a human heart.' },
+  'grace-abounding': { t: 'Grace Abounding to the Chief of Sinners', s: 'Grace Abounding', by: 'John Bunyan', y: '1666', sh: 'puritans', c: '#5c3a21', n: 58, about: 'Bunyan’s own story, written in Bedford gaol: his fears, his temptations, and the grace that would not let him go.' },
+  'everlasting-rest': { t: 'The Saints’ Everlasting Rest', s: 'Everlasting Rest', by: 'Richard Baxter', y: '1650', sh: 'puritans', c: '#32405a', n: 114, about: 'Written when Baxter thought he was dying: a long, warm look at heaven, and how thinking of it changes how we live now.' },
+  'edwards-sermons': { t: 'Selected Sermons', by: 'Jonathan Edwards', y: '1904', sh: 'puritans', c: '#3b2a4a', n: 64, about: 'Nine sermons from the preacher of the Great Awakening, among them “A Divine and Supernatural Light” and “Sinners in the Hands of an Angry God”.', tr: 'Edited by H. Norman Gardiner' },
+  'brainerd': { t: 'The Life of David Brainerd', s: 'David Brainerd', by: 'Jonathan Edwards', y: '1749', sh: 'puritans', c: '#24434a', n: 107, about: 'The diary of a young missionary to the Native Americans who died at 29, edited by Jonathan Edwards. It sent many after him into mission.' },
+  'wicket-gate': { t: 'Around the Wicket Gate', s: 'The Wicket Gate', by: 'Charles Spurgeon', y: '1890', sh: 'preachers', c: '#7a3b1c', n: 19, about: 'A short, friendly talk with people who are near to faith but have not yet come in: Jesus only, and faith made simple.' },
+  'way-to-god': { t: 'The Way to God', by: 'D. L. Moody', y: '1884', sh: 'preachers', c: '#1d4a63', n: 41, about: 'Moody’s plain account of God’s love, the new birth, repentance and assurance, for anyone who wants to find the way.' },
+  'secret-power': { t: 'Secret Power', by: 'D. L. Moody', y: '1881', sh: 'preachers', c: '#5b4a1a', n: 32, about: 'On the Holy Spirit’s power in a Christian’s life and work: where it comes from, and what hinders it.' },
+  'practical-religion': { t: 'Practical Religion', by: 'J. C. Ryle', y: '1878', sh: 'preachers', c: '#3a1f2f', n: 167, about: 'Plain papers on the daily duties of a Christian: prayer, Bible reading, the Lord’s Supper, love, zeal, happiness and heaven.' },
+  'the-cross': { t: 'The Cross', by: 'J. C. Ryle', y: '1880', sh: 'preachers', c: '#5a1d1d', n: 8, about: 'A short tract on what the cross of Christ means, and why Paul would glory in nothing else.' },
+  'holy-spirit': { t: 'The Person and Work of the Holy Spirit', s: 'The Holy Spirit', by: 'R. A. Torrey', y: '1910', sh: 'preachers', c: '#2a4f3a', n: 73, about: 'A clear study, from the Bible, of who the Holy Spirit is and all he does in the believer, the church and the world.' },
+  'christian-life': { t: 'How to Succeed in the Christian Life', s: 'The Christian Life', by: 'R. A. Torrey', y: '1906', sh: 'preachers', c: '#4b3a26', n: 25, about: 'Short chapters for new Christians: assurance, confessing Christ, Bible study, prayer, church and guidance.' },
+  'greatest-thing': { t: 'The Greatest Thing in the World', s: 'The Greatest Thing', by: 'Henry Drummond', y: '1890', sh: 'preachers', c: '#6a2c3e', n: 33, about: 'Drummond’s famous address on love from 1 Corinthians 13, with his other addresses, among them “Pax Vobiscum” and “Dealing with Doubt”.' },
+  'power-through-prayer': { t: 'Power Through Prayer', by: 'E. M. Bounds', y: '1907', sh: 'prayer', c: '#2f3d55', n: 21, about: '“Men are God’s method.” Bounds on the preacher and the Christian whose strength is in the place of prayer.' },
+  'purpose-in-prayer': { t: 'Purpose in Prayer', by: 'E. M. Bounds', y: '1920', sh: 'prayer', c: '#2a4a4a', n: 35, about: 'Why prayer matters, and how God answers it, drawn from the Bible and from the lives of praying men and women.' },
+  'humility': { t: 'Humility', by: 'Andrew Murray', y: '1895', sh: 'prayer', c: '#3f5a3a', n: 21, about: 'Humility as the beauty of holiness: the humility of Jesus, and how it is formed in his followers.' },
+  'spirit-filled': { t: 'The Spirit-Filled Life', by: 'John MacNeil', y: '1894', sh: 'prayer', c: '#284a5e', n: 24, about: 'An Australian evangelist’s short, much-loved book on being filled with the Spirit. Andrew Murray wrote its introduction.' },
+  'life-of-trust': { t: 'The Life of Trust', by: 'George Müller', y: '1878', sh: 'prayer', c: '#4a3524', n: 149, about: 'Müller cared for thousands of orphans in Bristol and never asked anyone for money, only God. This is his own record of those answered prayers.' },
+  'kept': { t: 'Kept for the Master’s Use', s: 'Kept for the Master', by: 'Frances Ridley Havergal', y: '1879', sh: 'prayer', c: '#5d2d4b', n: 39, about: 'A chapter on each line of her hymn “Take my life, and let it be”: our moments, hands, feet, voices, lips, silver and gold, all kept for Jesus.' },
+  'in-his-steps': { t: 'In His Steps', by: 'Charles M. Sheldon', y: '1896', sh: 'novels', c: '#2b3f5f', n: 82, about: 'A town where a few people promise, for a year, to ask before everything they do: “What would Jesus do?” The novel that gave the question to the world.' },
+  'stepping-heavenward': { t: 'Stepping Heavenward', by: 'Elizabeth Prentiss', y: '1869', sh: 'novels', c: '#6a3a4a', n: 96, about: 'The diary of Katy, from a restless sixteen-year-old to a woman who has learned to love God and others, written with humour and honesty.' },
+  'childs-bible': { t: 'The Child’s Story of the Bible', s: 'Story of the Bible', by: 'Mary A. Lathbury', y: '1898', sh: 'stories', c: '#1f5f8b', n: 82, for: 'kids', about: 'The whole Bible, from the Garden of Eden to the promise of Jesus’ return, in short stories for children, with seventy pictures.' },
+  'life-of-christ': { t: 'Life of Christ for Young and Old', s: 'Life of Christ', by: 'Jesse Lyman Hurlbut', y: '1915', sh: 'stories', c: '#a2412a', n: 98, for: 'kids', about: 'The life of Jesus in a hundred short chapters, from the angel’s visit to Nazareth to his rising into heaven.' },
+  'peep-of-day': { t: 'The Peep of Day', by: 'Favell Lee Mortimer', y: '1833', sh: 'stories', c: '#c27a1e', n: 31, for: 'kids', about: 'The first truths a little child should know, about God, the world, sin and the Saviour, in fifty-two short lessons.' },
+  'pilgrim-children': { t: 'The Pilgrim’s Progress, Every Child Can Read', s: 'Pilgrim’s Progress', by: 'John Bunyan, edited by J. L. Hurlbut', y: '1909', sh: 'stories', c: '#2f7a4f', n: 99, for: 'kids', about: 'Bunyan’s great story of Christian’s journey, in simpler words for young readers, with pictures.' },
+  'jessica': { t: 'Jessica’s First Prayer', s: 'Jessica’s First Prayer', by: 'Hesba Stretton', y: '1867', sh: 'young', c: '#b2513f', n: 25, for: 'kids', about: 'A ragged, hungry girl in London finds a friend at a coffee stall, and a God who hears her.' },
+  'probable-sons': { t: 'Probable Sons', by: 'Amy Le Feuvre', y: '1895', sh: 'young', c: '#3f7f8a', n: 21, for: 'kids', about: 'Little Milly loves the story of the prodigal son, and her questions soften a lonely uncle’s heart.' },
+  'princess-goblin': { t: 'The Princess and the Goblin', s: 'The Princess and the Goblin', by: 'George MacDonald', y: '1872', sh: 'young', c: '#6b4c9a', n: 51, for: 'kids', about: 'Princess Irene, her mysterious great-great-grandmother, a brave miner boy called Curdie, and the goblins under the mountain.' },
+  'north-wind': { t: 'At the Back of the North Wind', s: 'The Back of the North Wind', by: 'George MacDonald', y: '1871', sh: 'young', c: '#2f5e88', n: 85, for: 'kids', about: 'Diamond, a coachman’s boy, goes travelling with the North Wind, and brings kindness home to everyone he meets.' },
+  'morning-bells': { t: 'Morning Bells', by: 'Frances Ridley Havergal', y: '1880', sh: 'young', c: '#c25a7a', n: 12, for: 'kids', about: 'A short thought and a verse for every morning of the month, for little ones to wake up with.' },
+  'divine-songs': { t: 'Divine Songs for Children', s: 'Divine Songs', by: 'Isaac Watts', y: '1715', sh: 'young', c: '#7b8a2a', n: 7, for: 'kids', about: 'Songs of praise and good living for children, among them the “Cradle Hymn”, from the father of English hymns.' },
+};
+// what a reading room holds until its reader chooses
+const ROOM_PICKS = {
+  child: ['childs-bible', 'pilgrim-children', 'jessica', 'princess-goblin', 'morning-bells'],
+  teen: ['pilgrims-progress', 'in-his-steps', 'way-to-god', 'christian-life', 'greatest-thing'],
+  adult: ['confessions', 'pilgrims-progress', 'practical-religion', 'power-through-prayer', 'humility', 'in-his-steps'],
+  aged: ['everlasting-rest', 'life-of-trust', 'kept', 'humility', 'wicket-gate', 'pilgrims-progress'],
+};
+const libOpen = k => { const f = LIB[k]?.for, g = ageGroup(); return !!LIB[k] && (g === 'child' ? f === 'kids' : g === 'teen' ? f !== 'grown' : true); };
+const shelfOrder = () => ageGroup() === 'child' ? ['stories', 'young'] : Object.keys(SHELVES);
+const roomBooks = () => (U.room || ROOM_PICKS[ageGroup()]).filter(libOpen);
+const libCat = () => getJSON('lib/catalog.json');
+const readMins = n => n * 1000 / 230;
+const hours = n => { const m = readMins(n); return m < 90 ? `${Math.max(5, Math.round(m / 5) * 5)} minutes` : `${Math.round(m / 60)} hours`; };
+// the book a reader is in the middle of, most recent first
+const reading = () => Object.entries(U.bk || {}).filter(([k]) => libOpen(k)).sort((a, b) => b[1].at - a[1].at);
+const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+
+function tomeHTML(k) {
+  const b = LIB[k], at = U.bk?.[k];
+  const w = (1.75 + Math.min(2.3, Math.log2(b.n / 6 + 1) * .55)).toFixed(2), h = (10.6 + hashOf(k) % 25 / 10).toFixed(2);
+  const by = b.by.split(',')[0].split(' ').at(-1);
+  return `<div class="spine-w"><button class="tome${b.for === 'kids' ? ' kid' : ''} t${hashOf(k) % 3}" style="--c:${b.c};--w:${w}rem;--h:min(${h}rem,calc(var(--row) - 4px))" data-go="book.${k}" title="${esc(b.t)}, ${esc(b.by)}" aria-label="${esc(b.t)}, by ${esc(b.by)}"><span class="tm-t">${esc(b.s || b.t)}</span><span class="tm-a">${esc(by)}</span>${at ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+}
+// a bookcase shelf: books standing on a plank against a dark back, held up by a bookend
+const caseHTML = ks => `<div class="case"><div class="shelf tomes">${ks.map(tomeHTML).join('')}<span class="bookend" aria-hidden="true"></span></div></div>`;
+function coverHTML(k, cls = '') {
+  const b = LIB[k];
+  return `<span class="cover${b.for === 'kids' ? ' kid' : ''} ${cls}" style="--c:${b.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${SHELVES[b.sh].orn}</span><b class="cv-t">${esc(b.t)}</b><span class="cv-rule"></span><span class="cv-by">${esc(b.by)}</span></span></span>`;
+}
+// a book face out, as on a reading room shelf, with how far its reader has come
+function faceHTML(k, cat) {
+  const at = U.bk?.[k], all = cat?.[k]?.length || 1, pct = at ? Math.round(at.n / all * 100) : 0;
+  return `<button class="face" data-go="${at ? `book.${k}.${at.c}` : `book.${k}`}">${coverHTML(k)}<span class="fc-t">${esc(LIB[k].t)}</span><span class="fc-s">${at ? (at.n >= all ? 'Finished' : `${pct}% read`) : esc(LIB[k].by)}</span>${at ? `<span class="meter"><i style="width:${pct}%"></i></span>` : ''}</button>`;
+}
+
+function vLibrary() {
+  const child = ageGroup() === 'child';
+  view().innerHTML = `${pageHead('ghent', 'The library', child ? 'The Bible, and the best books for children: Bible stories, brave children and songs to sing.' : `The Bible first, and beside it ${Object.keys(LIB).filter(libOpen).length} of the books Christians have loved most, free to read.`)}<div class="wrap pagebody library">
+    <a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${roomBooks().length} books chosen${reading().length ? ` · reading ${esc(LIB[reading()[0][0]].s || LIB[reading()[0][0]].t)}` : ''}</small></span>${IC.right}</a>
+    <section class="lib-sh"><div class="sect-h"><h2>The Holy Bible</h2><button data-go="contents">66 books</button></div>${shelfHTML()}</section>
+    <div class="lib-case">${shelfOrder().map(id => { const ks = Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)); return ks.length ? `<section class="lib-sh"><h2 class="group-h">${esc(SHELVES[id].name)}</h2><p class="lib-line">${esc(SHELVES[id].line)}</p>${caseHTML(ks)}</section>` : ''; }).join('')}</div>
+    <p class="src">These books are in the public domain, from the editions kept by <a class="rf" href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>.</p>
+  </div>`;
+}
+
+async function vRoom() {
+  const g = ageGroup();
+  view().innerHTML = `${pageHead('philosopher', 'Your reading room', 'A quiet room with the books you have chosen, kept where you left them.')}<div class="loading">Opening…</div>`;
+  const cat = await libCat().catch(() => null);
+  if (current !== 'room') return;
+  const ks = roomBooks(), now = reading()[0];
+  const desk = now && cat?.[now[0]] ? (() => {
+    const [k, at] = now, all = cat[k].length, ch = cat[k][at.c - 1];
+    return `<section class="desk"><div class="desk-in">${coverHTML(k, 'big')}<div><p class="kick">On your desk</p><h2>${esc(LIB[k].t)}</h2><p class="desk-by">${esc(LIB[k].by)}</p><p class="desk-at">Chapter ${at.c} of ${all}${ch ? `: ${esc(ch[0])}` : ''}</p><div class="meter"><i style="width:${Math.round(at.n / all * 100)}%"></i></div><div class="askrow"><button class="btn solid" data-go="book.${k}.${at.c}">Continue reading</button><button class="btn" data-go="book.${k}">Contents</button></div></div></div></section>`;
+  })() : `<section class="desk empty"><div class="desk-in"><div><p class="kick">On your desk</p><h2>Nothing open yet</h2><p class="desk-at">Choose a book from your shelf below and it will wait here for you, open at your page.</p></div></div></section>`;
+  view().innerHTML = `${pageHead('philosopher', 'Your reading room', 'A quiet room with the books you have chosen, kept where you left them.')}<div class="wrap pagebody room">
+    ${desk}
+    <section><div class="sect-h"><h2>Your shelf</h2><button data-go="library">The whole library</button></div>
+    ${U.room ? '' : `<p class="lib-line">We have put out a few books for ${g === 'child' ? 'a young reader' : g === 'teen' ? 'a teenage reader' : g === 'aged' ? 'an older reader' : 'you'} to begin with. Add any book from the library, or take one off its page.</p>`}
+    <div class="faces">${ks.map(k => faceHTML(k, cat)).join('')}<button class="face add" data-go="library"><span class="cover blank"><span class="cv-in"><b>+</b></span></span><span class="fc-t">Add a book</span><span class="fc-s">From the library</span></button></div></section>
+  </div>`;
+}
+
+async function vBook(k) {
+  if (!LIB[k]) return vLibrary();
+  if (!libOpen(k)) { view().innerHTML = `${pageHead('ghent', LIB[k].t, 'This book is kept for older readers.', '<button class="back" data-go="library">‹ The library</button>')}`; return; }
+  const b = LIB[k], at = U.bk?.[k], inRoom = roomBooks().includes(k);
+  view().innerHTML = `<header class="bookhead" style="--c:${b.c}"><div class="wrap"><button class="back" data-go="library">‹ The library</button>
+    <div class="bh">${coverHTML(k, 'big')}<div class="bh-txt"><p class="kick">${esc(SHELVES[b.sh].name)}</p><h1>${esc(b.t)}</h1><p class="bh-by">${esc(b.by)} · ${esc(b.y)}</p><p class="bh-about">${esc(b.about)}</p>
+    <div class="askrow"><button class="btn solid" data-go="book.${k}.${at?.c || 1}">${at ? `Continue · chapter ${at.c}` : 'Start reading'}</button><button class="btn" data-l="room" data-k="${k}">${inRoom ? 'In your reading room ✓' : 'Add to your reading room'}</button></div>
+    <p class="bh-meta">About ${hours(b.n)} of reading${b.tr ? ` · ${esc(b.tr)}` : ''}</p></div></div></div></header>
+    <div class="wrap pagebody"><h2 class="group-h">Contents</h2><div class="loading">Opening…</div></div>`;
+  const cat = await libCat().catch(() => null);
+  if (current !== `book.${k}`) return;
+  const chs = cat?.[k] || [];
+  $('.pagebody').innerHTML = `<h2 class="group-h">Contents</h2><ol class="lib-toc">${chs.map(([t, w], i) => `<li><button data-go="book.${k}.${i + 1}" class="${at && i + 1 <= at.n ? 'read' : ''}${at?.c === i + 1 ? ' cur' : ''}"><span>${esc(t)}</span><small>${Math.max(1, Math.round(w / 230))} min</small></button></li>`).join('')}</ol>
+    <p class="src">${esc(b.t)}, ${esc(b.y)}, is in the public domain. Text from the <a class="rf" href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a> edition.</p>`;
+}
+
+// the text keeps only <i> and <b>; the words between them have their Bible references linked
+const unesc = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+const libText = h => h.split(/(<\/?[ib]>)/).map(x => /^<\/?[ib]>$/.test(x) ? x : linkify(unesc(x))).join('');
+const libBlock = (k, b) => b[0] === 'h' ? `<h3>${b[1]}</h3>` : b[0] === 'p' ? `<p>${libText(b[1])}</p>` : b[0] === 'q' ? `<blockquote>${libText(b[1])}</blockquote>`
+  : b[0] === 'v' ? `<div class="lverse">${b[1].map(l => `<span>${libText(l)}</span>`).join('')}</div>`
+  : b[0] === 'i' ? `<figure><img src="data/lib/${k}/${b[1]}" alt="${esc(b[2])}" loading="lazy" decoding="async">${b[2] ? `<figcaption>${esc(b[2])}</figcaption>` : ''}</figure>` : '';
+async function vBookCh(k, n) {
+  if (!LIB[k] || !libOpen(k)) return vBook(k);
+  const tok = `book.${k}.${n}`, b = LIB[k];
+  view().innerHTML = `<article class="lread"><div class="wrap"><div class="loading">Opening…</div></div></article>`;
+  let cat, blocks;
+  try { [cat, blocks] = await Promise.all([libCat(), getJSON(`lib/${k}/${n}.json`)]); } catch { return current === tok && fail(`${b.t} could not be opened.`); }
+  if (current !== tok) return;
+  const chs = cat[k], [title] = chs[n - 1], prev = n > 1 && n - 1, next = n < chs.length && n + 1;
+  view().innerHTML = `<article class="lread"><div class="wrap">
+    <div class="lr-top"><button class="back" data-go="book.${k}">‹ ${esc(b.s || b.t)}</button><span>${n} of ${chs.length}</span></div>
+    <header class="lr-head"><p class="kick">${esc(b.t)} · ${esc(b.by)}</p><h1>${esc(title)}</h1><span class="lr-orn">${SHELVES[b.sh].orn}</span></header>
+    <div class="ltext">${blocks.map(x => libBlock(k, x)).join('')}</div>
+    <nav class="lr-nav">${prev ? `<button class="btn" data-go="book.${k}.${prev}">‹ ${esc(chs[prev - 1][0])}</button>` : '<span></span>'}${next ? `<button class="btn solid" data-go="book.${k}.${next}">${esc(chs[next - 1][0])} ›</button>` : `<button class="btn solid" data-go="room">You have finished the book · back to your room</button>`}</nav>
+  </div></article>`;
+  const was = U.bk?.[k];
+  (U.bk ||= {})[k] = { c: n, n: Math.max(was?.n || 0, n), at: Date.now() };
+  saveUser();
+}
+const LACT = {
+  room(el) {
+    const k = el.dataset.k, ks = roomBooks();
+    U.room = ks.includes(k) ? ks.filter(x => x !== k) : [...ks, k];
+    saveUser();
+    const inRoom = U.room.includes(k);
+    el.textContent = inRoom ? 'In your reading room ✓' : 'Add to your reading room';
+    toast(inRoom ? 'Added to your reading room' : 'Taken off your reading room shelf');
+  },
+};
+// a strip for Today: the reader's room, and the way into the library
+function libStripHTML() {
+  const ks = [...new Set([...roomBooks(), ...shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))])].slice(0, innerWidth < 760 ? 7 : 14), now = reading()[0];
+  return `<section class="lib-home"><div class="sect-h"><h2>Beyond the Bible</h2><button data-go="library">The whole library</button></div>
+    ${caseHTML(ks)}
+    <a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a></section>`;
+}
+
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -3705,7 +4047,7 @@ const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
-const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], pass: '', play: '', owner: '', at: 0 };
+const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
 if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
@@ -3921,7 +4263,7 @@ function route(scroll = true, tok) {
   navButtons();
   $$('[data-nav]').forEach(b => {
     const n = b.dataset.nav;
-    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')));
+    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')) || (n === 'library' && (tok === 'room' || tok.startsWith('book.'))));
   });
   $('#navmore')?.classList.toggle('on', !!$('.bar .nav .spill.on'));
   // the bar settles in one step on a page change; only scrolling fades it
@@ -3930,7 +4272,8 @@ function route(scroll = true, tok) {
   clearTimeout(route.t); route.t = setTimeout(() => bd.classList.remove('routing'), 80);
   if (scroll) scrollTo(0, 0);
   bd.classList.toggle('scrolled', scrollY > 40);
-  document.body.classList.toggle('over', !/^[1-3A-Z]{3}(\.|$)/.test(tok) || tok === 'read');
+  // a chapter of a library book, like a chapter of the Bible, has no painting for the bar to sit over
+  document.body.classList.toggle('over', (!/^[1-3A-Z]{3}(\.|$)/.test(tok) || tok === 'read') && !/^book\.[^.]+\.\d+$/.test(tok));
   const [a, b] = [tok.split('.')[0], tok.split('.').slice(1).join('.')];
   if (tok === 'today') return vToday();
   if (tok === 'topics') return vTopics();
@@ -3940,6 +4283,9 @@ function route(scroll = true, tok) {
   if (tok === 'plans') return vPlans();
   if (tok === 'saved') return vSaved();
   if (tok === 'journal') return vJournal();
+  if (tok === 'library') return vLibrary();
+  if (tok === 'room') return vRoom();
+  if (a === 'book') { const [k, n] = b.split('.'); return n ? vBookCh(k, Math.max(1, +n || 1)) : vBook(k); }
   if (tok === 'contents') return vContents();
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
@@ -4015,6 +4361,7 @@ function vToday() {
     </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
     <section><div class="sect-h"><h2>The library</h2><button data-go="contents">View as a list</button></div>${trSwitch()}${shelfHTML()}</section>
+    ${libStripHTML()}
     ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
@@ -5430,6 +5777,7 @@ document.addEventListener('click', e => {
   if ((el = c('[data-delask]'))) { U.asks.splice(+el.dataset.delask, 1); saveUser(); return vHelp(); }
   if ((el = c('[data-showask]'))) { const a = U.asks[+el.dataset.showask]; $('#hq').value = a.q; return renderAnswer(a.q, a.a); }
   if ((el = c('[data-j]'))) return JACT[el.dataset.j]?.(el);
+  if ((el = c('[data-l]'))) return LACT[el.dataset.l]?.(el);
   if ((el = c('[data-go]'))) { document.body.style.overflow = ''; return go(el.dataset.go); }
   if ((el = c('[data-pick]'))) { return picker(el.dataset.pick); }
   if ((el = c('[data-picksec]'))) { return picker(null, el.dataset.picksec); }
@@ -5532,7 +5880,7 @@ function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
   const child = ageGroup() === 'child', item = ([k, l, sub, act]) => `<button class="mitem${current === k ? ' on' : ''}" ${act ? `data-act="${act}"` : `data-go="${k}"`}><b>${l}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
   const groups = [
-    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
+    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
     ['Grow', [['journal', 'Journal', 'Your entries by day, week, month and year'], ['topics', 'Topics'], ['help', 'Help', 'Bring a question or a struggle'], ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(child ? [] : [['qa', 'Questions and answers']]), ['people', 'People and nations']]],
     ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
   ];
@@ -5543,7 +5891,7 @@ function moreMenu() {
 /* boot */
 (async function () {
   setTheme();
-  const navs = [['today', 'Today'], ['read', 'Read'], ['topics', 'Topics'], ['help', 'Help'], ['stories', 'Stories'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['journal', 'Journal'], ['saved', 'Saved']];
+  const navs = [['today', 'Today'], ['read', 'Read'], ['library', 'Library'], ['topics', 'Topics'], ['help', 'Help'], ['stories', 'Stories'], ['qa', 'Q&A'], ['quiz', 'Quizzes'], ['people', 'People'], ['plans', 'Plans'], ['journal', 'Journal'], ['saved', 'Saved']];
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}<button id="navmore" data-act="navmenu" aria-haspopup="true" aria-expanded="false" hidden>More${IC.down}</button></nav><div id="navmenu" class="navmenu" hidden></div>
@@ -5552,7 +5900,7 @@ function moreMenu() {
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
-    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
+    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="library">Library</button><button data-go="room">Reading room</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
     <button data-nav="more" aria-haspopup="dialog">${IC.menu}Menu</button><button data-nav="today">${IC.home}Home</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button id="tabfwd" data-act="forward" aria-label="Forward to the next page" disabled>${IC.right}Forward</button>
   </nav>
