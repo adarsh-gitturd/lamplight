@@ -131,6 +131,8 @@ async function initSync() {
 
 /* inside the Android and iOS apps the page is local, so the API is the public site */
 const API = window.Capacitor?.isNativePlatform?.() ? 'https://lamplight-dto.pages.dev' : '';
+// the Android app gets its own touches in the stylesheet (:root.native)
+if (API) document.documentElement.classList.add('native');
 /* Android's web view has no speechSynthesis, so the apps use the device's own voice */
 const TTS = window.Capacitor?.nativePromise ? {
   speak: o => Capacitor.nativePromise('TextToSpeech', 'speak', o),
