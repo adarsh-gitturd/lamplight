@@ -1131,6 +1131,9 @@ body.welcoming { overflow: hidden; }
 .shpanel .case { margin-bottom: 22px; }
 .shpanel .room-door { margin-bottom: 0; }
 .corner-note { margin: 14px 0 0; font-size: .95rem; }
+.corner-sec { margin-bottom: 26px; }
+.corner-sec > .kick { font-size: 1.12rem; margin: 0 0 10px; color: var(--ink); }
+.corner-sec .room-door { margin-top: -8px; }
 
 /* covers */
 .cover { --c: #4a2f1d; position: relative; display: block; aspect-ratio: 2 / 3; width: 100%; border-radius: 3px 7px 7px 3px; overflow: hidden; color: #f3dfa6;

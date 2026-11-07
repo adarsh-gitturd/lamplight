@@ -69,7 +69,7 @@ const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
-const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, pass: '', play: '', owner: '', at: 0 };
+const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, seen: [], pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
 if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
@@ -297,6 +297,7 @@ function route(scroll = true, tok) {
   // a chapter of a library book, like a chapter of the Bible, has no painting for the bar to sit over
   document.body.classList.toggle('over', (!/^[1-3A-Z]{3}(\.|$)/.test(tok) || tok === 'read') && !/^book\.[^.]+\.\d+$/.test(tok));
   const [a, b] = [tok.split('.')[0], tok.split('.').slice(1).join('.')];
+  noteSeen(tok);
   if (tok === 'today') return vToday();
   if (tok === 'topics') return vTopics();
   if (a === 'guide') return vGuide(b);

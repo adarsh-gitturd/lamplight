@@ -1136,6 +1136,9 @@ body.welcoming { overflow: hidden; }
 .shpanel .case { margin-bottom: 22px; }
 .shpanel .room-door { margin-bottom: 0; }
 .corner-note { margin: 14px 0 0; font-size: .95rem; }
+.corner-sec { margin-bottom: 26px; }
+.corner-sec > .kick { font-size: 1.12rem; margin: 0 0 10px; color: var(--ink); }
+.corner-sec .room-door { margin-top: -8px; }
 
 /* covers */
 .cover { --c: #4a2f1d; position: relative; display: block; aspect-ratio: 2 / 3; width: 100%; border-radius: 3px 7px 7px 3px; overflow: hidden; color: #f3dfa6;
@@ -3349,6 +3352,8 @@ function mergeMarks(acct, guest) {
   out.bk = { ...guest.bk };
   for (const [k, at] of Object.entries(acct.bk || {})) if (!out.bk[k] || at.at > out.bk[k].at) out.bk[k] = at;
   out.room = acct.room || guest.room || null;
+  // the pages each has been to, newest first, with each one kept once
+  out.seen = [...(acct.seen || []), ...(guest.seen || [])].sort((x, y) => y.at - x.at).filter((x, i, l) => l.findIndex(y => y.t === x.t && y.id === x.id) === i).slice(0, 84);
   out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
   out.journal = [...(acct.journal || []), ...(guest.journal || []).filter(e => !acct.journal?.some(x => x.id === e.id))];
   return out;
@@ -4003,23 +4008,52 @@ const quizSpines = () => {
     spine('random', 'Random quiz', 'Shuffle', 'quiz.random.10'),
     ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])].join('');
 };
-// My Corner: one shelf of what the reader has chosen or begun, from every part of Lamplight:
-// the books in their reading room, their reading plan, the topics they are working through and
-// the quizzes they have played, each a spine that opens it again
+/* My Corner: what the reader has been through, a shelf for each part of Lamplight, most recent
+   first. route() notes each page opened in U.seen as { t: kind, id, at }; the newest few of each
+   kind are kept, and they travel with the rest of the reader's marks. */
+const SEEN_KINDS = 'bible book story topic quiz qa plans'.split(' '), SEEN_EACH = 12;
+function noteSeen(tok) {
+  const [a, ...r] = tok.split('.'), b = r.join('.');
+  const hit = /^[1-3A-Z]{3}$/.test(a) && BM[a] ? ['bible', `${a}.${+r[0] || 1}`]
+    : a === 'book' && LIB[r[0]] ? ['book', r[0]]
+    : a === 'story' && STORIES.some(x => x.id === b) ? ['story', b]
+    : a === 'guide' && GUIDES.some(g => g.id === b) ? ['topic', b]
+    : a === 'quiz' && b && b !== 'ai' && canSave() ? ['quiz', b]
+    : tok === 'qa' || (a === 'qa' && PREACHERS[b]) ? ['qa', b || 'all']
+    : tok === 'plans' ? ['plans', 'plans'] : null;
+  if (!hit) return;
+  const [t, id] = hit, list = (U.seen || []).filter(x => !(x.t === t && x.id === id));
+  list.unshift({ t, id, at: Date.now() });
+  U.seen = SEEN_KINDS.flatMap(k => list.filter(x => x.t === k).slice(0, SEEN_EACH)).sort((x, y) => y.at - x.at);
+  saveUser();
+}
+const seenOf = t => (U.seen || []).filter(x => x.t === t);
+// a spine for a page the reader has been to, or nothing when it is no longer open to them
+function seenSpine({ t, id }) {
+  const spine = (title, sub, go, orn) => spineHTML({ title, sub, c: cloth(id), go, orn });
+  if (t === 'bible') { const [bk] = id.split('.'); return BM[bk] && spine(refLabel(id), trShort(readTr()), id, '✠'); }
+  if (t === 'book') { if (!libOpen(id)) return ''; const at = U.bk?.[id]; return spineHTML({ title: LIB[id].s || LIB[id].t, sub: at ? `Ch. ${at.c}` : LIB[id].by.split(',')[0].split(' ').at(-1), label: LIB[id].t, c: LIB[id].c, go: at ? `book.${id}.${at.c}` : `book.${id}`, orn: SHELVES[LIB[id].sh].orn, kid: LIB[id].for === 'kids' }); }
+  if (t === 'story') { const st = STORIES.find(x => x.id === id); return st && spine(st.title, refLabel(st.ref).split(' ')[0], `story.${id}`, '★'); }
+  if (t === 'topic') { const g = GUIDES.find(x => x.id === id); return g && topicFor(g, ageGroup()) && spine(g.title, `${Object.keys(U.guide[id] || {}).length}/${g.readings.length}`, `guide.${id}`, '✦'); }
+  if (t === 'quiz') {
+    const [a, b] = id.split('.'), best = U.quiz.best[id], sub = best !== undefined ? `Best ${best}` : 'Quiz';
+    if (a === 'daily') return spine('Today’s quiz', U.quiz.daily[todayKey()] !== undefined ? `${U.quiz.daily[todayKey()]}/5` : 'Daily', 'quiz.daily', '✎');
+    if (a === 'random') return spine('Random quiz', `${b} questions`, `quiz.${id}`, '✎');
+    if (a === 'story') { const st = STORIES.find(x => x.id === b); return st && spine(st.title, sub, `quiz.${id}`, '✎'); }
+    if (a === 'mix') return levelOf(b) && spine(`${levelOf(b).name} mix`, sub, `quiz.${id}`, '✎');
+    return topicOf(a) && levelOf(b) && !lockOf(a, b) && spine(`${topicOf(a).name} (${levelOf(b).name})`, sub, `quiz.${id}`, '✎');
+  }
+  if (t === 'qa') return ageGroup() !== 'child' && (id === 'all' ? spine('All questions', `${QA.length} Q&A`, 'qa', '❝') : PREACHERS[id] && spine(PREACHERS[id].name, `${QA.filter(x => x.by === id).length} Q&A`, `qa.${id}`, '❝'));
+  if (t === 'plans') return PLANS[U.plan] ? spineHTML({ title: PLANS[U.plan].name, sub: `${Object.keys(U.planDone[U.plan] || {}).length}/${planDays(U.plan).length}`, c: cloth(U.plan), go: 'plans', orn: '❧', mark: true }) : spine('Reading plans', 'Choose', 'plans', '❧');
+  return '';
+}
+const CORNER = [['book', 'Books you have opened'], ['bible', 'Bible chapters'], ['story', 'Bible stories'], ['topic', 'Topics'], ['quiz', 'Quizzes'], ['qa', 'Questions and answers'], ['plans', 'Reading plans']];
 function cornerHTML() {
-  const spine = (id, title, sub, go, orn) => spineHTML({ title, sub, c: cloth(id), go, orn, mark: true });
-  const plan = PLANS[U.plan] && spine(U.plan, PLANS[U.plan].name, 'Plan', 'plans', '❧');
-  const topics = GUIDES.filter(g => topicFor(g, ageGroup()) && Object.keys(U.guide[g.id] || {}).length).map(g => spine(g.id, g.title, `${Object.keys(U.guide[g.id]).length}/${g.readings.length}`, `guide.${g.id}`, '✦'));
-  const quizzes = Object.entries(U.quiz.best).map(([k, best]) => {
-    const [a, b] = k.split('.');
-    if (a === 'story') { const st = STORIES.find(x => x.id === b); return st && spine(k, st.title, `Best ${best}`, `quiz.${k}`, '✎'); }
-    if (a === 'mix') return levelOf(b) && spine(k, `${levelOf(b).name} mix`, `Best ${best}`, `quiz.${k}`, '✎');
-    const t = topicOf(a);
-    return t && levelOf(b) && !lockOf(a, b) && spine(k, `${t.name} (${levelOf(b).name})`, `Best ${best}`, `quiz.${k}`, '✎');
-  }).filter(Boolean);
-  if (U.quiz.daily[todayKey()] !== undefined) quizzes.unshift(spine('daily', 'Today’s quiz', `${U.quiz.daily[todayKey()]}/5`, 'quiz.daily', '✎'));
-  const all = [...roomBooks().map(tomeHTML), plan, ...topics, ...quizzes].filter(Boolean);
-  return `${caseOf(all.join(''))}${roomDoor()}<p class="lib-line corner-note">Books you add to your reading room, your reading plan, topics you begin and quizzes you play all gather here.</p>`;
+  const room = roomBooks();
+  const secs = [room.length && ['Your reading room', caseHTML(room), roomDoor()],
+    ...CORNER.map(([t, name]) => { const sp = seenOf(t).map(seenSpine).filter(Boolean); return sp.length && [name, caseOf(sp.join(''))]; })].filter(Boolean);
+  return `${secs.map(([h, ...body]) => `<section class="corner-sec"><h3 class="kick">${esc(h)}</h3>${body.join('')}</section>`).join('')}
+    <p class="lib-line corner-note">${secs.length > 1 ? 'What you open across Lamplight gathers here, the most recent first.' : 'As you read chapters, open books and stories, work through topics, play quizzes and follow a plan, they gather here, each on its own shelf.'}</p>`;
 }
 const SHELF_TABS = [
   { id: 'bible', name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
@@ -4112,7 +4146,7 @@ const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
-const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, pass: '', play: '', owner: '', at: 0 };
+const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, seen: [], pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
 if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
@@ -4340,6 +4374,7 @@ function route(scroll = true, tok) {
   // a chapter of a library book, like a chapter of the Bible, has no painting for the bar to sit over
   document.body.classList.toggle('over', (!/^[1-3A-Z]{3}(\.|$)/.test(tok) || tok === 'read') && !/^book\.[^.]+\.\d+$/.test(tok));
   const [a, b] = [tok.split('.')[0], tok.split('.').slice(1).join('.')];
+  noteSeen(tok);
   if (tok === 'today') return vToday();
   if (tok === 'topics') return vTopics();
   if (a === 'guide') return vGuide(b);

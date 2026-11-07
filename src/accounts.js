@@ -87,6 +87,8 @@ function mergeMarks(acct, guest) {
   out.bk = { ...guest.bk };
   for (const [k, at] of Object.entries(acct.bk || {})) if (!out.bk[k] || at.at > out.bk[k].at) out.bk[k] = at;
   out.room = acct.room || guest.room || null;
+  // the pages each has been to, newest first, with each one kept once
+  out.seen = [...(acct.seen || []), ...(guest.seen || [])].sort((x, y) => y.at - x.at).filter((x, i, l) => l.findIndex(y => y.t === x.t && y.id === x.id) === i).slice(0, 84);
   out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
   out.journal = [...(acct.journal || []), ...(guest.journal || []).filter(e => !acct.journal?.some(x => x.id === e.id))];
   return out;
