@@ -323,7 +323,7 @@ function route(scroll = true, tok) {
   if (tok === 'account') return vAccount();
   if (tok === 'stories') return vStories();
   if (a === 'story') return vStory(b);
-  if (tok === 'support') return vSupport();
+  if (tok === 'support') return SUPPORT ? vSupport() : vToday();
   if (tok === 'admin') return vAdmin();
   if (tok === 'contact') return vContact();
   if (a === 'intro') return vIntro(b);
@@ -855,7 +855,7 @@ function vPlans() {
   const tile = ([id, p]) => {
     const n = Object.keys(U.planDone[id] || {}).length, t = planDays(id).length, locked = p.supporter && !has('supporter') && active !== id;
     return `<div class="tile wide plan-t">${artImg(p.art, false)}<h3>${esc(p.name)}</h3><p>${esc(p.d)}${n ? ` ${n} of ${t} days done.` : ''}</p>${locked
-      ? '<button class="btn" data-go="support">Supporter plan</button>'
+      ? (SUPPORT ? '<button class="btn" data-go="support">Supporter plan</button>' : '<button class="btn" disabled>Coming later</button>')
       : `<button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button>`}</div>`;
   };
   const extra = Object.entries(PLANS).filter(([id, p]) => p.supporter && (SELLS || has('supporter') || active === id));
@@ -896,7 +896,8 @@ const ME_LINKS = [
 ];
 function vAbout() {
   view().innerHTML = `${pageHead('ghent', 'About Lamplight', 'A study Bible for reading, understanding and living God\'s word.')}<div class="wrap"><div class="prose">
-  <section class="me"><p class="kick">About me</p>
+  <!-- set aside for now: shown struck through; remove the class struck to restore it -->
+  <section class="me struck"><p class="kick">About me</p>
     <p class="me-hi">Hi! I'm Adarsh Wilson, the developer behind Lamplight.</p>
     <p>I'm based in India and am currently pursuing my master's in Computer Science. If you have any inquiries, kindly reach out to me on any of the following links.</p>
     <div class="me-links">${ME_LINKS.map(([ic, label, text, href]) => `<a class="me-link" href="${href}"${href.startsWith('https') ? ' target="_blank" rel="noopener"' : ''}>${IC[ic]}<span><small>${label}</small>${text}</span></a>`).join('')}</div></section>
@@ -907,7 +908,7 @@ function vAbout() {
   <h2>How Help works</h2>
   <p>Help sends what you write to a free AI model, which writes the guidance and chooses the passages. If no model is available, Help puts an answer together from the topic guides instead, and says so. This app then looks up each passage in the Bible text here, so the words you read are always real Scripture, and any reference that does not exist is removed. The guidance itself is AI writing and can be wrong, so weigh it against Scripture. Your past questions stay with you and you can delete them.</p>
   <p>Have a question or a suggestion? <button class="rf" data-go="contact">Contact us</button>.</p>
-  ${SELLS || PLAY ? `<h2>Supporting Lamplight</h2>
+  ${SUPPORT && (SELLS || PLAY) ? `<h2>Supporting Lamplight</h2>
   <p>Reading, notes, topics, Help and the free quizzes stay free. Gifts, the Quiz Pass, the supporter plan, the church licence and printable study packs pay for the rest. ${SELLS ? 'Payments are handled by Gumroad, which sends the receipt and license key; Lamplight never sees card details. Book links on topic pages may be affiliate links.' : 'The Quiz Pass is bought through Google Play.'} <button class="rf" data-go="support">See the ways to help</button>.</p>` : ''}
   <h2>Translations</h2>
   <p>The default text is the Berean Standard Bible, a modern English translation dedicated to the public domain. You can also read the King James Version and the World English Bible, and compare all three verse by verse.</p>
@@ -1187,6 +1188,8 @@ const PLAY = !!API && window.Capacitor?.getPlatform?.() === 'android' && !!windo
 const PLAY_ID = 'quiz_pass';
 const NP = (m, o = {}) => Capacitor.nativePromise('NativePurchases', m, o);
 const CAN_PASS = SELLS || PLAY;
+// the Support page and the links to it are turned off for now; true brings them back
+const SUPPORT = false;
 const RANK = { '': 0, pass: 1, supporter: 2, church: 3 };
 const PLAN_INFO = {
   pass: { name: 'Quiz Pass', term: 'One payment', gets: ['Advanced and Scholar quizzes in every topic', 'New questions as they are added'] },
@@ -1387,7 +1390,7 @@ function passHTML() {
   const lead = `<h2 class="group-h">Quiz Pass</h2><p class="qz-lead">Unlock the Advanced and Scholar quizzes in every topic: ${extra} more questions, and new ones as they are added. It is one payment with no subscription, and it helps keep the rest of Lamplight free.</p>`;
   if (PLAY) return `${lead}<div class="askrow"><button class="btn solid" data-act="playbuy">Get the Quiz Pass${playPrice ? ` · ${esc(playPrice)}` : ''}</button><button class="btn" data-act="playrestore">Restore a purchase</button><span class="status" id="passst" role="status"></span></div>`;
   const p = SHOP?.pass;
-  return `${lead}<div class="askrow">${p ? `<a class="btn solid" href="${esc(p.url)}" target="_blank" rel="noopener">Get the Quiz Pass${p.price ? ` · ${esc(p.price)}` : ''}</a>` : SHOP ? '<span class="status">The Quiz Pass is not on sale yet.</span>' : ''}<button class="btn" data-go="support">Compare plans</button></div>${keyHTML()}`;
+  return `${lead}<div class="askrow">${p ? `<a class="btn solid" href="${esc(p.url)}" target="_blank" rel="noopener">Get the Quiz Pass${p.price ? ` · ${esc(p.price)}` : ''}</a>` : SHOP ? '<span class="status">The Quiz Pass is not on sale yet.</span>' : ''}${SUPPORT ? '<button class="btn" data-go="support">Compare plans</button>' : ''}</div>${keyHTML()}`;
 }
 async function unlockPass() {
   const key = $('#passkey').value.trim(), st = $('#passst');
@@ -1511,7 +1514,7 @@ function vHost() {
   </form>
   <aside class="aside"><div><h3>How it works</h3><ul><li>Read the question and the four answers aloud. Teams write down a letter.</li><li>Show the answer, then tap each team that got it right.</li><li>The verse appears with every answer, so the quiz doubles as a Bible study.</li><li>On a keyboard or clicker, the right arrow or space bar moves on, and the number keys mark teams.</li></ul></div>
     ${church ? '<div><h3>Church licence</h3><p>Every level and pack is open. Thank you for using Lamplight with your church.</p></div>'
-      : SELLS ? `<div><h3>Church licence</h3><p>Beginner and Growing are free for any group. The church licence opens every level and the supporter packs, for all of your leaders.</p><p style="margin-top:8px"><button class="rf" data-go="support">See the church licence</button></p></div>` : ''}</aside></div></div>`;
+      : SELLS && SUPPORT ? `<div><h3>Church licence</h3><p>Beginner and Growing are free for any group. The church licence opens every level and the supporter packs, for all of your leaders.</p><p style="margin-top:8px"><button class="rf" data-go="support">See the church licence</button></p></div>` : ''}</aside></div></div>`;
 }
 function hostStart(cfg) {
   if (!cfg) {
@@ -1907,7 +1910,7 @@ function moreMenu() {
   const groups = [
     ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
     ['Grow', [['journal', 'Journal', 'Your entries by day, week, month and year'], ['topics', 'Topics'], ['help', 'Help', 'Bring a question or a struggle'], ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(child ? [] : [['qa', 'Questions and answers']]), ['people', 'People and nations']]],
-    ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SELLS || PLAY ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
+    ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SUPPORT && (SELLS || PLAY) ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
   ];
   o.innerHTML = `<div class="ov"><div class="ov-top"><div class="wrap"><strong style="flex:1;font:400 1.5rem var(--display)">Menu</strong><button class="icon" data-act="closeov" aria-label="Close">${IC.x}</button></div></div>
     <div class="wrap mgroups">${groups.map(([h, items]) => `<section><h2 class="kick">${h}</h2><div class="mgrid">${items.map(item).join('')}</div></section>`).join('')}</div></div>`;
@@ -1920,12 +1923,12 @@ function moreMenu() {
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="bar"><button class="mark" data-go="today">${IC.lamp}<span>Lamp<span>light</span></span></button>
     <nav class="nav" aria-label="Main">${navs.map(([n, l]) => `<button data-nav="${n}">${l}</button>`).join('')}<button id="navmore" data-act="navmenu" aria-haspopup="true" aria-expanded="false" hidden>More${IC.down}</button></nav><div id="navmenu" class="navmenu" hidden></div>
-    <div class="bar-end"><nav class="nav nav-end" aria-label="About and support"><button data-nav="about">About</button>${SELLS || PLAY ? '<button data-nav="support">Support</button>' : ''}</nav><button class="find" data-act="search" aria-label="Search">${IC.search}<span>Search the Bible</span><kbd>/</kbd></button>
+    <div class="bar-end"><nav class="nav nav-end" aria-label="About and support"><button data-nav="about">About</button>${SUPPORT && (SELLS || PLAY) ? '<button data-nav="support">Support</button>' : ''}</nav><button class="find" data-act="search" aria-label="Search">${IC.search}<span>Search the Bible</span><kbd>/</kbd></button>
     <select class="trsel" id="trsel" aria-label="Translation">${[...Object.keys(TR).map(t => [t, t]), ...Object.entries(LANGS).filter(([, l]) => l.tr).map(([k, l]) => [k, l.name])].map(([v, l]) => `<option value="${v}" ${trValue() === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
-    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SELLS || PLAY ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="library">Library</button><button data-go="room">Reading room</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
+    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SUPPORT && (SELLS || PLAY) ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="library">Library</button><button data-go="room">Reading room</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
     <button data-nav="more" aria-haspopup="dialog">${IC.menu}Menu</button><button data-nav="today">${IC.home}Home</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button id="tabfwd" data-act="forward" aria-label="Forward to the next page" disabled>${IC.right}Forward</button>
   </nav>

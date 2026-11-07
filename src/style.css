@@ -191,7 +191,9 @@ img { display: block; }
 .votd-go svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .votd-go:hover { text-decoration-color: #fff; }
 /* the language and English version switches; phones only, as wider screens have the menu in the bar */
-.trsw { display: none; flex-wrap: wrap; gap: 8px; }
+.trsw { display: flex; flex-wrap: wrap; gap: 8px; }
+.home .trsw { margin: -4px 0 16px; }
+.chopen .trsw { margin-top: 14px; }
 .trsw .seg { margin-left: 0; }
 .trsw .seg button { padding: 6px 12px; font-size: .92rem; }
 .gbtn { border: 1px solid rgba(255, 255, 255, .34); border-radius: 999px; padding: 5px 15px; color: #fff; background: rgba(255, 255, 255, .1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -487,6 +489,9 @@ input[type=range] { accent-color: var(--rubric); width: 100%; }
 /* About me: a card with the developer's contact links */
 .me { margin: 8px 0 10px; padding: 24px 26px 26px; border-radius: 16px; border: 1.5px solid var(--gilt); background: linear-gradient(135deg, color-mix(in srgb, var(--leaf) 88%, var(--gilt)), var(--leaf)); }
 .me .kick { margin-bottom: 6px; }
+/* the introduction, set aside for now but still shown, with a line through it */
+.me.struck p, .me.struck .me-link span { text-decoration: line-through; text-decoration-color: var(--rubric); text-decoration-thickness: 1.5px; }
+.me.struck { opacity: .75; }
 .me-hi { font: 400 1.5rem/1.3 var(--display); color: var(--ink); margin-bottom: .5em !important; }
 .me-links { display: grid; gap: 10px; margin-top: 18px; max-width: 26rem; }
 .me-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule); background: var(--paper); text-decoration: none; font-family: var(--ui); font-size: .95rem; line-height: 1.3; min-width: 0; transition: border-color .15s, transform .15s; }
@@ -665,7 +670,6 @@ body:not(.over) .foot { display: none; }
   .seg button { padding: 3px 9px; }
   .pick .cols { columns: 2 150px; column-gap: 10px; }
   .chopen { margin-top: -64px; }
-  .trsw { display: flex; }
   .home .trsw { margin: -4px 0 14px; }
   .trsw { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
   .trsw .seg button { padding: 5px 9px; font-size: .86rem; }
