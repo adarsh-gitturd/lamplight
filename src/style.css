@@ -1406,3 +1406,11 @@ body.welcoming { overflow: hidden; }
   .tabs button { font-size: .72rem; }
 }
 @media (prefers-reduced-motion: reduce) { .st, .v-seals .st-ic, .v-illum .st-x { transition: none; } }
+
+
+/* background paintings turned off (S.noart): the places that held one get a soft wash of the theme's colours */
+:root.noart .hero, :root.noart .phead { background: radial-gradient(ellipse at 85% -10%, color-mix(in srgb, var(--gilt) 34%, transparent), transparent 55%), radial-gradient(ellipse at -10% 110%, color-mix(in srgb, var(--bind2) 85%, transparent), transparent 60%), linear-gradient(160deg, var(--bind2), var(--bind) 70%); }
+:root.noart .hero::before, :root.noart .phead::before { content: ""; position: absolute; inset: 0; z-index: -2; opacity: .5; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 9px); }
+:root.noart .tile, :root.noart .pick .sh, :root.noart .acct-age, :root.noart .qz-art { background: radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--gilt) 28%, transparent), transparent 60%), linear-gradient(160deg, var(--bind2), var(--bind)); }
+:root.noart .credit { display: none; }
+:root.noart .room-door { padding-left: 18px; }

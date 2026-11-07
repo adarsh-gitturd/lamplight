@@ -50,7 +50,10 @@ const isDark = () => {
 };
 const themeArt = () => THEMES.find(t => t[0] === S.theme)?.[2] || (isDark() ? 'starry' : 'rainy');
 const ART_XL = new Set(['rainy', 'ninth', 'starry', 'jerusalem', 'babel', 'emmaus', 'prodigal', 'magdalen']);
-function artImg(slug, small, eager) {
+// with background paintings turned off (S.noart) a painting is left out, so it is never downloaded;
+// keep draws it anyway, for the theme swatches that show what each theme looks like
+function artImg(slug, small, eager, keep) {
+  if (S.noart && !keep) return '';
   const a = ART[slug];
   const xl = !small && ART_XL.has(slug) ? `srcset="art/${slug}.webp 1800w, art/${slug}-xl.webp 2800w" sizes="100vw"` : '';
   return `<img class="art" ${xl} src="art/${slug}${small ? '-s' : ''}.webp" alt="${esc(a[0])} by ${esc(a[1])}" style="object-position:${a[3]}" ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}>`;
@@ -258,6 +261,7 @@ function setTheme() {
   r.style.fontSize = S.size / BASE * 100 + '%';
   r.style.setProperty('--k', S.size / BASE);
   r.classList.toggle('bigtext', S.size / BASE > 1.15);
+  r.classList.toggle('noart', !!S.noart);
   r.style.setProperty('--lh', S.lh);
   fitNav();
   const h = $('#heroart');
@@ -765,7 +769,7 @@ function drawer() {
   const fonts = [['', 'Original'], ['literata', 'Literata'], ['garamond', 'Garamond'], ['caslon', 'Caslon'], ['atkinson', 'Atkinson']];
   d.innerHTML = `<div class="dhead"><h2>Reading</h2><button class="icon" data-act="closedrawer" aria-label="Close">${IC.x}</button></div>
   <div class="preview"><small>Preview</small>The LORD is my shepherd; I shall not want. He makes me lie down in green pastures.</div>
-  <h3>Theme</h3><div class="swatches">${THEMES.map(([id, n, art, a, g]) => `<button class="swatch ${S.theme === id ? 'on' : ''}" data-theme-id="${id}" style="--c-a:${a};--c-g:${g}">${artImg(art || (isDark() ? 'starry' : 'rainy'), true)}${n}<em></em></button>`).join('')}</div>
+  <h3>Theme</h3><div class="swatches">${THEMES.map(([id, n, art, a, g]) => `<button class="swatch ${S.theme === id ? 'on' : ''}" data-theme-id="${id}" style="--c-a:${a};--c-g:${g}">${artImg(art || (isDark() ? 'starry' : 'rainy'), true, false, true)}${n}<em></em></button>`).join('')}</div>
   <h3>Language</h3><div class="optrow">${Object.entries(LANGS).map(([k, l]) => `<button class="opt ${S.lang === k ? 'on' : ''}" data-lang="${k}" lang="${k}">${l.name}</button>`).join('')}</div>
   <h3>English version</h3><div class="optrow">${Object.keys(TR).map(t => `<button class="opt ${S.lang === 'en' && S.tr === t ? 'on' : ''}" data-tr="${t}" title="${TR[t]}">${t}</button>`).join('')}</div>
   <h3>Typeface</h3><div class="optrow">${fonts.map(([id, n]) => `<button class="opt ${S.font === id ? 'on' : ''}" data-font="${id}">${n}</button>`).join('')}</div>
@@ -775,13 +779,17 @@ function drawer() {
   <h3>Layout</h3>
   <label class="tog">Words of Jesus in red<input id="optred" type="checkbox" ${S.red ? 'checked' : ''}></label>
   <label class="tog">Verse numbers<input id="optnum" type="checkbox" ${S.nums ? 'checked' : ''}></label>
-  <label class="tog">Each verse on its own line<input id="optper" type="checkbox" ${S.perverse ? 'checked' : ''}></label>`;
+  <label class="tog">Each verse on its own line<input id="optper" type="checkbox" ${S.perverse ? 'checked' : ''}></label>
+  <h3>Pictures</h3>
+  <label class="tog">Background paintings<input id="optart" type="checkbox" ${S.noart ? '' : 'checked'}></label>`;
   const rerender = () => { saveSet(); setTheme(); if (R && BM[current.split('.')[0]]) route(false, current); };
   $('#rs').oninput = e => { S.size = fromAlong(+e.target.value, SIZE_R); $('#rsv').value = `${e.target.value}%`; saveSet(); setTheme(); };
   $('#rl').oninput = e => { S.lh = fromAlong(+e.target.value, LH_R); $('#rlv').value = `${e.target.value}%`; saveSet(); setTheme(); };
   $('#optred').onchange = e => { S.red = e.target.checked; $('#reader')?.classList.toggle('nored', !S.red); saveSet(); };
   $('#optnum').onchange = e => { S.nums = e.target.checked; $('#reader')?.classList.toggle('nonum', !S.nums); saveSet(); };
   $('#optper').onchange = e => { S.perverse = e.target.checked; rerender(); };
+  // the page behind the panel is drawn again, with its paintings or without
+  $('#optart').onchange = e => { S.noart = !e.target.checked; saveSet(); setTheme(); const y = scrollY; route(false, current); scrollTo(0, y); };
 }
 
 /* topics */
