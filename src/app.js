@@ -21,6 +21,15 @@ const IC = {
   more: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16.5l-6-4-6 4z"/></svg>',
   menu: '<svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
   home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
+  // the library shelf's tabs
+  bible: '<svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M12 6.5v5M9.8 8.5h4.4"/></svg>',
+  books: '<svg viewBox="0 0 24 24"><path d="M4 5h4v15H4zM9 5h4v15H9zM14.2 6.2l3.8-1 3.6 13.6-3.8 1z"/><path d="M4 8.5h4M9 8.5h4M4 16.5h4M9 16.5h4"/></svg>',
+  corner: '<svg viewBox="0 0 24 24"><path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3"/><path d="M4 12.5a2 2 0 0 1 4 0V15h8v-2.5a2 2 0 0 1 4 0V18H4z"/><path d="M6 18v2M18 18v2"/></svg>',
+  stories: '<svg viewBox="0 0 24 24"><path d="M3 7.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z"/><path d="M12 8v11.5"/><path d="m17 1.8.8 1.6 1.7.2-1.3 1.2.4 1.7-1.6-.9-1.6.9.4-1.7-1.3-1.2 1.7-.2z"/></svg>',
+  topics: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+  quiz: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8v.5M12 16.8v.2"/></svg>',
+  qa: '<svg viewBox="0 0 24 24"><path d="M4 5h11v8H9l-3.5 3v-3H4z"/><path d="M15 9h5v8h-1.5v3L15 17h-4v-4"/></svg>',
+  plans: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h2M12 13.5h2M16 13.5h.5M8 16.5h2M12 16.5h2"/></svg>',
   pen: '<svg viewBox="0 0 24 24"><path d="M5 19.5 6 15 15.5 5.5a2.1 2.1 0 0 1 3 3L9 18zM13.5 7.5l3 3"/></svg>',
   notes: '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>',
   help: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.2v3.6M10.2 10h3.6"/></svg>',
@@ -308,6 +317,7 @@ function route(scroll = true, tok) {
   if (tok === 'journal') return vJournal();
   if (tok === 'library') return vLibrary();
   if (tok === 'room') return vRoom();
+  if (tok === 'corner') return vCorner();
   if (a === 'book') { const [k, n] = b.split('.'); return n ? vBookCh(k, Math.max(1, +n || 1)) : vBook(k); }
   if (tok === 'contents') return vContents();
   if (tok === 'about') return vAbout();
@@ -1806,6 +1816,7 @@ document.addEventListener('click', e => {
   if ((el = c('[data-j]'))) return JACT[el.dataset.j]?.(el);
   if ((el = c('[data-l]'))) return LACT[el.dataset.l]?.(el);
   if ((el = c('[data-shtab]'))) { shelfTab = el.dataset.shtab; $('#homeshelf').innerHTML = homeShelfHTML(); return; }
+  if ((el = c('[data-shs]'))) { const n = SH_VIEWS.length; S.shview = SH_VIEWS[(shView() + +el.dataset.shs + n) % n][0]; saveSet(); $('#homeshelf').innerHTML = homeShelfHTML(); return; }
   if ((el = c('[data-go]'))) { document.body.style.overflow = ''; return go(el.dataset.go); }
   if ((el = c('[data-pick]'))) { return picker(el.dataset.pick); }
   if ((el = c('[data-picksec]'))) { return picker(null, el.dataset.picksec); }
@@ -1908,7 +1919,7 @@ function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
   const child = ageGroup() === 'child', item = ([k, l, sub, act]) => `<button class="mitem${current === k ? ' on' : ''}" ${act ? `data-act="${act}"` : `data-go="${k}"`}><b>${l}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
   const groups = [
-    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
+    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['corner', 'My Corner', 'What you have been reading, the newest first'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
     ['Grow', [['journal', 'Journal', 'Your entries by day, week, month and year'], ['topics', 'Topics'], ['help', 'Help', 'Bring a question or a struggle'], ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(child ? [] : [['qa', 'Questions and answers']]), ['people', 'People and nations']]],
     ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SUPPORT && (SELLS || PLAY) ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
   ];
@@ -1930,7 +1941,7 @@ function moreMenu() {
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
     <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SUPPORT && (SELLS || PLAY) ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="library">Library</button><button data-go="room">Reading room</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
-    <button data-nav="more" aria-haspopup="dialog">${IC.menu}Menu</button><button data-nav="today">${IC.home}Home</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button id="tabfwd" data-act="forward" aria-label="Forward to the next page" disabled>${IC.right}Forward</button>
+    <button data-nav="more" aria-haspopup="dialog">${IC.menu}Menu</button><button data-nav="today">${IC.home}Home</button><button data-nav="corner">${IC.corner}My Corner</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button id="tabfwd" data-act="forward" aria-label="Forward to the next page" disabled>${IC.right}Forward</button>
   </nav>
   <div id="overlay" hidden></div><div id="drawer" class="drawer" hidden></div><div id="pop" class="pop" hidden></div><div id="toast" class="toast" hidden role="status"></div><div id="welcome" class="welcome" hidden></div>`);
   welcomeEvents();

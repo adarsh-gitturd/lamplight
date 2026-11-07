@@ -647,7 +647,7 @@ body:not(.over) .foot { display: none; }
   .hres .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bar { gap: 8px; }
   .mark { font-size: 1.46rem; }
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--leather); color: var(--bind-soft); padding-bottom: env(safe-area-inset-bottom, 0px); height: var(--tabs); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--leather); color: var(--bind-soft); padding-bottom: env(safe-area-inset-bottom, 0px); height: var(--tabs); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
   .tabs::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.5px; background: var(--foil); }
   .tabs button { display: grid; justify-items: center; align-content: center; gap: 1px; font-size: .78rem; }
   .tabs button.on { color: var(--bind-ink); }
@@ -1127,11 +1127,6 @@ body.welcoming { overflow: hidden; }
 .room-door svg { width: 22px; height: 22px; fill: none; stroke: #f6e2ac; stroke-width: 1.6; flex: none; }
 .room-door:hover { filter: brightness(1.08); }
 /* the tabs above the shelf on Today, like the labelled tabs of a card index */
-.shtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding: 10px; border-radius: 10px; background: linear-gradient(#6a4526, #54351c); box-shadow: inset 0 1px 0 rgba(255, 220, 160, .25), 0 8px 18px -12px rgba(0, 0, 0, .7); }
-/* each tab a label plate on the rail above the shelf; tabs wrap onto as many rows as they need */
-.shtabs button { flex: 1 1 auto; min-width: 7.5rem; padding: 8px 14px; border-radius: 7px; font-size: 1rem; font-weight: 600; white-space: nowrap; color: #f3e2bb; background: linear-gradient(#4a2e17, #3a2311); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 220, 160, .15); }
-.shtabs button:hover { color: #fff3d6; background: linear-gradient(#563619, #432914); }
-.shtabs button.on { color: #2a1c05; background: linear-gradient(#f4d98f, #d4a84c); box-shadow: 0 0 0 1px #f6e2a8, 0 4px 12px -4px rgba(244, 217, 143, .6); }
 .shpanel .case { margin-bottom: 22px; }
 .shpanel .room-door { margin-bottom: 0; }
 .corner-note { margin: 14px 0 0; font-size: .95rem; }
@@ -1225,8 +1220,6 @@ body.welcoming { overflow: hidden; }
 
 @media (max-width: 760px) {
   .tomes { --row: 13rem; }
-  .shtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
-  .shtabs button { min-width: 0; padding: 9px 6px; font-size: .92rem; }
   .case .tomes { padding-inline: 10px 30px; }
   .bookend { right: 9px; width: 12px; }
   .tome { width: 2.55rem; }
@@ -1262,3 +1255,154 @@ body.welcoming { overflow: hidden; }
   .ltext p { text-align: left; }
   .lr-nav .btn { font-size: .92rem; padding-inline: 12px; }
 }
+
+
+/* the library's tabs, in ten looks (S.shview, chosen beside the heading). Every tab has an icon
+   (.st-ic), its first letter (.st-x, for the illuminated look) and a hue, --h. */
+.shsw { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: -10px 0 12px; color: var(--soft); }
+.shsw span { display: grid; text-align: center; min-width: 9.5rem; line-height: 1.15; }
+.shsw b { font: 500 .98rem var(--ui); color: var(--ink); }
+.shsw small { font-size: .74rem; letter-spacing: .04em; }
+.shsw button { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--rule); color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); }
+.shsw button:hover { border-color: var(--gilt); }
+.shsw svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.shtabs { --cols: 8; position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+.st { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 12px 6px; font: 600 .92rem/1.15 var(--ui); text-align: center; color: inherit; transition: transform .3s cubic-bezier(.2, .8, .2, 1.2), box-shadow .3s, background .3s, color .3s, filter .3s, height .3s; }
+.st-l { overflow-wrap: anywhere; position: relative; }
+.st-ic { display: grid; place-items: center; position: relative; }
+.st-ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.st-x { display: none; }
+.st:focus-visible { outline: 2px solid var(--gilt); outline-offset: 3px; }
+
+/* 1. folders: manila files with a tab at the top and a sheet peeking out; the open one lifts */
+.v-folders { gap: 18px 10px; padding-top: 14px; }
+.v-folders .st { padding: 16px 6px 12px; border-radius: 0 9px 9px 9px; color: hsl(var(--h) 45% 17%); background: linear-gradient(hsl(var(--h) 42% 74%), hsl(var(--h) 38% 61%)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 16px -10px rgba(0, 0, 0, .7); }
+.v-folders .st::before { content: ""; position: absolute; left: 0; top: -12px; width: 52%; height: 13px; border-radius: 7px 10px 0 0; background: hsl(var(--h) 42% 74%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); }
+.v-folders .st::after { content: ""; position: absolute; left: 46%; right: 9%; top: -7px; height: 9px; border-radius: 2px 2px 0 0; background: repeating-linear-gradient(90deg, #fbf6ea 0 6px, #f1e9d6 6px 7px); box-shadow: 0 -1px 2px rgba(0, 0, 0, .15); }
+.v-folders .st:hover { transform: translateY(-3px); }
+.v-folders .st.on { transform: translateY(-8px); background: linear-gradient(hsl(var(--h) 62% 82%), hsl(var(--h) 52% 67%)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 0 2px #f4d98f, 0 20px 26px -12px rgba(0, 0, 0, .75); }
+.v-folders .st.on::before { background: hsl(var(--h) 62% 82%); box-shadow: 0 0 0 2px #f4d98f; clip-path: inset(-3px -3px 0 -3px); }
+
+/* 2. card catalogue: oak drawers with brass label frames and knobs; the open drawer slides out */
+.v-drawers { gap: 9px; padding: 12px; border-radius: 10px; perspective: 800px; background: linear-gradient(#3b2312, #24140a); box-shadow: inset 0 0 0 7px #5e3d20, inset 0 0 0 8px #2a180b, 0 18px 34px -20px #000; }
+.v-drawers .st { padding: 12px 7px 24px; border-radius: 4px; color: #f0d59a; background: linear-gradient(180deg, #8c5c33, #6c4423); box-shadow: inset 0 1px 0 rgba(255, 220, 170, .35), inset 0 -3px 0 rgba(0, 0, 0, .3), 0 3px 5px rgba(0, 0, 0, .55); }
+.v-drawers .st-l { width: 100%; padding: 3px 4px; border: 2px solid #c9a24b; border-radius: 2px; background: #f6ecd3; color: #3a2410; font-size: .8rem; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .25); }
+.v-drawers .st::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2c0, #c9a24b 45%, #6b4e14); box-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
+.v-drawers .st:hover { transform: translateZ(10px); }
+.v-drawers .st.on { transform: translateZ(34px) translateY(-3px); background: linear-gradient(#a06e40, #7e512a); box-shadow: inset 0 1px 0 rgba(255, 220, 170, .45), 0 22px 20px -10px rgba(0, 0, 0, .85); }
+.v-drawers .st.on .st-l { background: #fffaea; box-shadow: 0 0 14px rgba(255, 220, 140, .75); }
+
+/* 3. standing books: cloth covers that lean away on a shelf; the chosen one turns to face you */
+.v-books3d { gap: 16px; padding: 22px 16px 26px; border-radius: 10px; perspective: 900px; background: radial-gradient(ellipse at 50% 0%, rgba(255, 200, 120, .18), transparent 70%), linear-gradient(#24150a, #3a2513); box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7); }
+.v-books3d::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; border-radius: 0 0 10px 10px; background: linear-gradient(#8a5e36, #6a4526 4px, #54351c); }
+.v-books3d .st { aspect-ratio: 3 / 4; padding: 10px 6px 10px 14px; color: #f6e2ac; border-radius: 2px 7px 7px 2px; transform-origin: left center; transform: rotateY(26deg); transform-style: preserve-3d;
+  background: radial-gradient(ellipse at 30% 18%, hsl(var(--h) 45% 46%), transparent 62%), linear-gradient(150deg, hsl(var(--h) 52% 31%), hsl(var(--h) 58% 15%));
+  box-shadow: inset 7px 0 0 -2px rgba(0, 0, 0, .35), inset 9px 0 6px -6px rgba(255, 255, 255, .25), 10px 12px 18px -8px rgba(0, 0, 0, .75); text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+.v-books3d .st::before { content: ""; position: absolute; inset: 7px 6px 7px 13px; border: 1px solid rgba(220, 184, 102, .7); outline: 1px solid rgba(220, 184, 102, .35); outline-offset: 2px; border-radius: 2px; }
+.v-books3d .st::after { content: ""; position: absolute; top: 3px; bottom: 3px; right: -7px; width: 7px; background: repeating-linear-gradient(#f4ecd6 0 2px, #d8ccb0 2px 3px); transform: rotateY(70deg); transform-origin: left; }
+.v-books3d .st:hover { transform: rotateY(12deg); }
+.v-books3d .st.on { transform: rotateY(0) translateZ(36px) translateY(-6px); box-shadow: inset 7px 0 0 -2px rgba(0, 0, 0, .35), 0 0 0 1px #f4d98f, 0 22px 30px -10px rgba(0, 0, 0, .85), 0 0 26px -6px rgba(244, 217, 143, .55); }
+
+/* 4. stained glass: arched windows of coloured glass and lead; the chosen window is lit */
+.v-glass { gap: 14px; padding: 18px 14px 14px; border-radius: 12px; background: linear-gradient(#3e3830, #27231e); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 30px -20px #000; }
+.v-glass .st { min-height: 9rem; padding: 34px 6px 12px; justify-content: flex-end; color: #fff; border: 3px solid #1b1917; border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px; text-shadow: 0 1px 3px rgba(0, 0, 0, .95);
+  background: repeating-linear-gradient(55deg, transparent 0 17px, rgba(18, 18, 18, .6) 17px 19px), repeating-linear-gradient(-55deg, transparent 0 17px, rgba(18, 18, 18, .6) 17px 19px), radial-gradient(circle at 50% 30%, hsl(var(--h) 92% 72%), hsl(var(--h) 78% 42%) 52%, hsl(calc(var(--h) + 50) 70% 28%));
+  box-shadow: 0 0 0 4px #a89c84, 0 0 0 5px #6d6453, 0 8px 16px rgba(0, 0, 0, .6); filter: saturate(.7) brightness(.78); }
+.v-glass .st-ic { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); }
+.v-glass .st-ic svg { width: 28px; height: 28px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .8)); }
+.v-glass .st:hover { filter: saturate(.9) brightness(.92); }
+.v-glass .st.on { filter: none; box-shadow: 0 0 0 4px #efe3c4, 0 0 0 5px #b9a77e, 0 0 36px 4px hsl(var(--h) 90% 60% / .7); }
+
+/* 5. wax seals: each tab pressed in coloured wax on parchment; the chosen seal is gold */
+.v-seals { gap: 12px 8px; padding: 18px 10px 14px; border-radius: 10px; background: radial-gradient(ellipse at 30% 20%, #faf2dc, #e5d2a8); box-shadow: inset 0 0 34px rgba(130, 85, 30, .4), 0 12px 26px -18px #000; }
+.v-seals .st { padding: 2px; gap: 8px; color: #3b2612; }
+.v-seals .st-ic { width: 64px; height: 64px; border-radius: 47% 53% 50% 50% / 53% 46% 54% 47%; color: hsl(var(--h) 65% 84%); transition: transform .35s cubic-bezier(.2, .8, .2, 1.3);
+  background: radial-gradient(circle at 38% 32%, hsl(var(--h) 68% 56%), hsl(var(--h) 74% 33%) 60%, hsl(var(--h) 80% 19%));
+  box-shadow: inset 0 0 0 5px hsl(var(--h) 70% 27% / .9), inset 0 0 0 7px hsl(var(--h) 70% 46% / .55), 0 4px 8px rgba(80, 30, 10, .45); }
+.v-seals .st-ic svg { width: 28px; height: 28px; filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, .45)) drop-shadow(0 1px 0 rgba(255, 255, 255, .25)); }
+.v-seals .st-l { font: 400 .98rem/1.15 var(--display); }
+.v-seals .st:hover .st-ic { transform: rotate(-4deg) scale(1.04); }
+.v-seals .st.on .st-ic { color: #5a3d0c; transform: rotate(-8deg) scale(1.1); background: radial-gradient(circle at 38% 32%, #fff1b8, #d9a93f 55%, #8a6116); box-shadow: inset 0 0 0 5px #b98a2a, inset 0 0 0 7px #f1d37e, 0 0 0 3px rgba(255, 215, 120, .45), 0 10px 18px rgba(80, 50, 10, .5); }
+.v-seals .st.on .st-l { color: #8a1f1a; }
+
+/* 6. ribbons: satin bookmarks hanging from the head of a book; the chosen one hangs lower, in gold */
+.v-ribbons { align-items: start; gap: 10px; padding: 0 14px 18px; border-top: 14px solid #6a4526; border-radius: 4px 4px 14px 14px; background: linear-gradient(#f4ead2, #e6d6b0); box-shadow: inset 0 12px 10px -10px rgba(0, 0, 0, .4), 0 12px 26px -18px #000; }
+.v-ribbons .st { height: 7.6rem; padding: 14px 4px 28px; justify-content: flex-start; color: #fff7e0; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+  background: linear-gradient(90deg, hsl(var(--h) 58% 26%), hsl(var(--h) 60% 44%) 42%, hsl(var(--h) 60% 34%) 58%, hsl(var(--h) 58% 22%)); }
+.v-ribbons .st::before { content: ""; position: absolute; inset: 0 5px; border-inline: 1px dashed rgba(255, 255, 255, .35); }
+.v-ribbons .st:hover { height: 8.2rem; }
+.v-ribbons .st.on { height: 9.4rem; color: #3a2606; text-shadow: none; background: linear-gradient(90deg, #a87a26, #f4d98f 42%, #e0b85c 58%, #9c6f1f); }
+
+/* 7. book spines: tall cloth spines on a shelf; the chosen one is drawn out */
+.v-spines { align-items: end; gap: 5px; padding: 20px 16px 16px; border-radius: 8px; background: linear-gradient(#24150a, #3a2513); box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7); }
+.v-spines::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; border-radius: 0 0 8px 8px; background: linear-gradient(#8a5e36, #6a4526 4px, #54351c); }
+.v-spines .st { height: 10rem; padding: 14px 3px; justify-content: space-between; color: #f6e2ac; border-radius: 4px 4px 1px 1px; text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
+  background: linear-gradient(90deg, hsl(var(--h) 45% 14%), hsl(var(--h) 45% 31%) 32%, hsl(var(--h) 45% 24%) 68%, hsl(var(--h) 45% 12%)); box-shadow: 2px 0 3px -1px rgba(0, 0, 0, .5); }
+.v-spines .st::before { content: ""; position: absolute; inset: 7px 0; border-block: 2px double #dcb866; opacity: .85; }
+.v-spines .st-l { writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font-size: .98rem; margin-block: auto 0; }
+.v-spines .st:hover { transform: translateY(-6px); }
+.v-spines .st.on { transform: translateY(-16px); box-shadow: 0 0 0 1px #f4d98f, 0 0 24px -4px rgba(244, 217, 143, .6), 0 16px 14px -10px rgba(0, 0, 0, .8); }
+
+/* 8. illuminated: each tab an initial from a manuscript page, gilt and painted */
+.v-illum { gap: 14px 10px; padding: 18px 12px 14px; border-radius: 6px; background: linear-gradient(90deg, transparent 22px, rgba(163, 36, 29, .35) 22px 23px, transparent 23px), linear-gradient(#f6ecd2, #e8d6ab); border: 1px solid #c9a96a; box-shadow: inset 0 0 44px rgba(140, 90, 30, .35), 0 12px 26px -18px #000; }
+.v-illum .st { padding: 4px 2px; gap: 8px; color: #3b2612; }
+.v-illum .st-ic { display: none; }
+.v-illum .st-x { display: grid; place-items: center; width: 60px; height: 60px; font: 400 2.4rem/1 var(--display); color: #f7e2a2; border: 3px double #c9962d; border-radius: 4px; text-shadow: 0 1px 0 #6a4810, 0 0 10px rgba(255, 215, 120, .6); transition: transform .3s;
+  background: radial-gradient(circle at 70% 75%, hsl(calc(var(--h) + 30) 60% 40% / .6), transparent 45%), radial-gradient(circle at 30% 30%, hsl(var(--h) 60% 42%), hsl(var(--h) 65% 24%));
+  box-shadow: 0 0 0 3px #f3dfa0, 0 0 0 4px #c9962d, 0 5px 10px rgba(80, 50, 10, .35); }
+.v-illum .st-x::after { content: "❦"; position: absolute; right: -13px; bottom: -9px; font-size: .95rem; color: hsl(var(--h) 55% 34%); text-shadow: none; }
+.v-illum .st-x { position: relative; }
+.v-illum .st-l { font: 400 1rem/1.15 var(--display); }
+.v-illum .st:hover .st-x { transform: scale(1.05); }
+.v-illum .st.on .st-x { transform: scale(1.1); color: hsl(var(--h) 65% 22%); text-shadow: none; background: radial-gradient(circle at 30% 30%, #fff0b8, #d7a43a 60%, #9a6b19); }
+.v-illum .st.on .st-l { color: #a3241d; }
+
+/* 9. glass tiles: frosted cards over a soft aurora of colour */
+.v-tiles { gap: 12px; padding: 16px; border-radius: 20px; background: radial-gradient(circle at 12% 18%, rgba(255, 170, 80, .55), transparent 42%), radial-gradient(circle at 88% 26%, rgba(140, 90, 255, .5), transparent 46%), radial-gradient(circle at 48% 110%, rgba(40, 190, 170, .5), transparent 52%), #18121f; box-shadow: 0 16px 30px -20px #000; }
+.v-tiles .st { padding: 14px 6px; border-radius: 15px; color: #fff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 22px -14px rgba(0, 0, 0, .7); }
+.v-tiles .st-ic { width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, hsl(var(--h) 80% 63%), hsl(calc(var(--h) + 40) 75% 44%)); box-shadow: 0 8px 16px -8px hsl(var(--h) 80% 50%), inset 0 1px 0 rgba(255, 255, 255, .4); }
+.v-tiles .st:hover { background: rgba(255, 255, 255, .16); }
+.v-tiles .st.on { transform: translateY(-4px); background: rgba(255, 255, 255, .26); border-color: rgba(255, 232, 175, .95); box-shadow: 0 0 0 1px rgba(255, 232, 175, .6), 0 16px 28px -12px rgba(0, 0, 0, .7); }
+
+/* 10. brass plates: engraved plates on a wooden rail */
+.v-plates { gap: 8px; padding: 10px; border-radius: 10px; background: linear-gradient(#6a4526, #54351c); box-shadow: inset 0 1px 0 rgba(255, 220, 160, .25), 0 8px 18px -12px rgba(0, 0, 0, .7); }
+.v-plates .st { flex-direction: row; gap: 8px; padding: 9px 8px; border-radius: 7px; color: #f3e2bb; background: linear-gradient(#4a2e17, #3a2311); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 220, 160, .15); }
+.v-plates .st-ic svg { width: 19px; height: 19px; }
+.v-plates .st:hover { color: #fff3d6; }
+.v-plates .st.on { color: #2a1c05; background: linear-gradient(#f4d98f, #d4a84c); box-shadow: 0 0 0 1px #f6e2a8, 0 4px 12px -4px rgba(244, 217, 143, .6); }
+
+@media (max-width: 1100px) { .shtabs { --cols: 4; } .v-spines { --cols: 8; } }
+@media (max-width: 760px) {
+  .shsw { justify-content: center; margin: -8px 0 12px; }
+  .shtabs { gap: 9px 8px; }
+  .st { font-size: .76rem; padding: 10px 3px; }
+  .st-ic svg { width: 21px; height: 21px; }
+  .v-folders { gap: 18px 8px; }
+  .v-drawers { padding: 10px; gap: 7px; }
+  .v-drawers .st-l { font-size: .7rem; padding: 2px 2px; }
+  .v-books3d { gap: 12px; padding: 18px 12px 24px; }
+  .v-books3d .st { padding: 8px 4px 8px 11px; }
+  .v-glass { gap: 10px; padding: 14px 10px 12px; }
+  .v-glass .st { min-height: 7.6rem; padding: 26px 3px 10px; }
+  .v-glass .st-ic svg { width: 22px; height: 22px; }
+  .v-seals .st-ic { width: 52px; height: 52px; }
+  .v-seals .st-ic svg { width: 23px; height: 23px; }
+  .v-seals .st-l, .v-illum .st-l { font-size: .84rem; }
+  .v-ribbons { --cols: 8; gap: 5px; padding: 0 10px 16px; }
+  .v-ribbons .st { height: 9.4rem; padding: 10px 2px 22px; gap: 8px; }
+  .v-ribbons .st-l { writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font-size: .8rem; margin-block: auto; }
+  .v-ribbons .st-ic svg { width: 17px; height: 17px; }
+  .v-ribbons .st:hover { height: 9.4rem; }
+  .v-ribbons .st.on { height: 11rem; }
+  .v-spines { gap: 4px; padding: 16px 10px 16px; }
+  .v-spines .st { height: 8.6rem; padding: 10px 2px; }
+  .v-spines .st-l { font-size: .8rem; }
+  .v-spines .st-ic svg { width: 17px; height: 17px; }
+  .v-illum .st-x { width: 50px; height: 50px; font-size: 2rem; }
+  .v-tiles { padding: 12px; gap: 9px; }
+  .v-tiles .st-ic { width: 38px; height: 38px; }
+  .v-plates { --cols: 4; }
+  .v-plates .st { flex-direction: column; gap: 4px; }
+  .tabs button { font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) { .st, .v-seals .st-ic, .v-illum .st-x { transition: none; } }

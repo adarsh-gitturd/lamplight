@@ -233,21 +233,31 @@ function cornerHTML() {
     <p class="lib-line corner-note">${secs.length > 1 ? 'What you open across Lamplight gathers here, the most recent first.' : 'As you read chapters, open books and stories, work through topics, play quizzes and follow a plan, they gather here, each on its own shelf.'}</p>`;
 }
 const SHELF_TABS = [
-  { id: 'bible', name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
-  { id: 'christian', name: 'Christian Books', more: ['library', 'The whole library'], body: () => caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))) },
-  { id: 'mine', name: 'My Corner', more: ['room', 'Your reading room'], body: cornerHTML },
-  { id: 'stories', name: 'Bible Stories', more: ['stories', 'All stories'], body: () => caseOf(STORIES.map(s => spineHTML({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' })).join('')) },
-  { id: 'topics', name: 'Topics', more: ['topics', 'All topics'], body: () => caseOf(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => spineHTML({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length })).join('')) },
-  { id: 'quiz', name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => caseOf(quizSpines()) },
-  { id: 'qa', name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
-  { id: 'plans', name: 'Reading Plans', more: ['plans', 'All plans'], body: () => caseOf(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => spineHTML({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id })).join('')) },
+  { id: 'bible', ic: 'bible', h: 32, name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
+  { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], body: () => caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))) },
+  { id: 'mine', ic: 'corner', h: 190, name: 'My Corner', more: ['room', 'Your reading room'], body: cornerHTML },
+  { id: 'stories', ic: 'stories', h: 46, name: 'Bible Stories', more: ['stories', 'All stories'], body: () => caseOf(STORIES.map(s => spineHTML({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' })).join('')) },
+  { id: 'topics', ic: 'topics', h: 150, name: 'Topics', more: ['topics', 'All topics'], body: () => caseOf(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => spineHTML({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length })).join('')) },
+  { id: 'quiz', ic: 'quiz', h: 268, name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => caseOf(quizSpines()) },
+  { id: 'qa', ic: 'qa', h: 214, name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
+  { id: 'plans', ic: 'plans', h: 14, name: 'Reading Plans', more: ['plans', 'All plans'], body: () => caseOf(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => spineHTML({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id })).join('')) },
 ];
 const shelfTabs = () => SHELF_TABS.filter(t => !(t.adult && ageGroup() === 'child'));
 let shelfTab = 'bible';
 const roomDoor = () => { const now = reading()[0]; return `<a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a>`; };
+// ten ways to draw the tabs, chosen with the arrows beside the heading and kept in S.shview.
+// Each tab carries an icon, its first letter and a hue (--h) that every view colours it by.
+const SH_VIEWS = [['folders', 'Folders'], ['drawers', 'Card catalogue'], ['books3d', 'Standing books'], ['glass', 'Stained glass'], ['seals', 'Wax seals'],
+  ['ribbons', 'Ribbons'], ['spines', 'Book spines'], ['illum', 'Illuminated'], ['tiles', 'Glass tiles'], ['plates', 'Brass plates']];
+const shView = () => Math.max(0, SH_VIEWS.findIndex(([k]) => k === S.shview));
 function homeShelfHTML() {
-  const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0];
+  const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0], v = shView();
   return `<div class="sect-h"><h2>The library</h2><button data-go="${t.more[0]}">${t.more[1]}</button></div>
-    <div class="shtabs" role="tablist" aria-label="Shelf">${tabs.map(x => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="${x === t ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="shsw" aria-label="How the tabs look"><button data-shs="-1" aria-label="Previous look">${IC.left}</button><span><b>${SH_VIEWS[v][1]}</b><small>${v + 1} of ${SH_VIEWS.length}</small></span><button data-shs="1" aria-label="Next look">${IC.right}</button></div>
+    <div class="shtabs v-${SH_VIEWS[v][0]}" role="tablist" aria-label="Shelf">${tabs.map((x, i) => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="st${x === t ? ' on' : ''}" style="--h:${x.h};--i:${i}"><span class="st-x" aria-hidden="true">${esc(x.name[0])}</span><span class="st-ic" aria-hidden="true">${IC[x.ic]}</span><span class="st-l">${esc(x.name)}</span></button>`).join('')}</div>
     <div class="shpanel shp-${t.id}" role="tabpanel">${t.body()}</div>`;
+}
+// My Corner as a page of its own, for the bar along the bottom on phones
+function vCorner() {
+  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have been through across Lamplight, the most recent first.')}<div class="wrap pagebody corner-page">${cornerHTML()}</div>`;
 }
