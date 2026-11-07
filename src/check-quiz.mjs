@@ -65,5 +65,35 @@ for (const s of sctx.STORIES) {
     if (!norm(v).includes(norm(check))) fail(where, `"${check}" not in ${ref}: ${v.slice(0, 160)}`);
   });
 }
+// the Faith and life lessons: every number in order, every passage real, every church view sourced,
+// and each quiz answer in the words of the passage it cites
+const AGE_LABELS = ['All ages', '8–12', '13–17', '18–25', '26–55', '56+'];
+const lessons = fs.readdirSync(path.join(root, 'src/faith')).filter(f => /^[a-d]\.json$/.test(f)).sort()
+  .flatMap(f => JSON.parse(fs.readFileSync(path.join(root, 'src/faith', f))));
+const ids = new Set();
+lessons.forEach((x, i) => {
+  const where = `faith ${String(x.n).padStart(3, '0')}`;
+  if (x.n !== i + 1) fail(where, `is out of order, expected ${i + 1}`);
+  if (ids.has(x.id)) fail(where, `duplicate id ${x.id}`);
+  ids.add(x.id);
+  if (!AGE_LABELS.includes(x.ages)) fail(where, `unknown age group ${x.ages}`);
+  const short = x.short.split(/\s+/).length, body = x.body.join(' ').split(/\s+/).length;
+  if (short < 40 || short > 80) fail(where, `short answer is ${short} words, needs 40 to 80`);
+  if (body < 150 || body > 340) fail(where, `explanation is ${body} words, needs about 150 to 300`);
+  if (!x.refs?.length) fail(where, 'has no passages');
+  for (const [ref, why] of x.refs || []) if (verses(ref) === null) fail(where, `bad reference ${ref}`); else if (!why) fail(where, `${ref} has no note`);
+  for (const v of x.views || []) for (const k of ['who', 'position', 'doc', 'section', 'url', 'kind']) if (!v[k]) fail(where, `a church view has no ${k}`);
+  (x.quiz || []).forEach(([q, answers, ref, check], j) => {
+    total++;
+    const at = `${where} quiz[${j}]`;
+    if (seen.has(q)) fail(at, 'duplicate question');
+    seen.add(q);
+    if (answers.length !== 4 || new Set(answers).size !== 4) fail(at, 'needs 4 different answers');
+    const v = verses(ref);
+    if (v === null) return fail(at, `bad reference ${ref}`);
+    if (!norm(v).includes(norm(check))) fail(at, `"${check}" not in ${ref}: ${v.slice(0, 160)}`);
+  });
+});
+console.log(`${lessons.length} Faith and life lessons`);
 console.log(`${total} questions, ${errors} problem${errors === 1 ? '' : 's'}`);
 process.exit(errors ? 1 : 0);
