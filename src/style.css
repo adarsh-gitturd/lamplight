@@ -1526,27 +1526,108 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
 /* the last row of books needs room below it for its own shelf line */
 .shelf:not(.tomes), .cub-in.shelf { padding-bottom: var(--plank); }
 
-/* outside the Bible the books are bright: each a pair of vivid colours (--c to --c2), lit
-   from within and casting a soft glow of their own colour; three finishes (.rk-v1, .rk-v2)
-   add a shine spot or a fine diagonal sheen */
-.rack { --pat: linear-gradient(transparent, transparent); }
-.rack .rk-v1 { --pat: radial-gradient(circle at 30% 18%, rgba(255, 255, 255, .45), transparent 42%); }
-.rack .rk-v2 { --pat: repeating-linear-gradient(135deg, rgba(255, 255, 255, .1) 0 5px, transparent 5px 13px); }
-.rack .tome, .rack .tome.kid {
-  background: var(--pat), linear-gradient(90deg, rgba(0, 0, 0, .32) 0%, transparent 10%, rgba(255, 255, 255, .38) 30%, transparent 50%, rgba(0, 0, 0, .1) 84%, rgba(0, 0, 0, .38) 100%), linear-gradient(172deg, var(--c), var(--c2, var(--c)));
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .2), 4px 0 0 -1px color-mix(in srgb, var(--c2, var(--c)) 55%, #000), 0 0 18px -2px color-mix(in srgb, var(--c) 75%, transparent), 6px 8px 12px -4px rgba(0, 0, 0, .55); }
-.rack .tome:hover { filter: brightness(1.1) saturate(1.1); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 4px 0 0 -1px color-mix(in srgb, var(--c2, var(--c)) 55%, #000), 0 0 30px 2px color-mix(in srgb, var(--c) 80%, transparent), 6px 10px 14px -4px rgba(0, 0, 0, .55); }
-.rack .tome .tm-t { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 10px rgba(0, 0, 0, .25); }
-.rack .cover, .rack .cover.kid {
-  background: var(--pat), linear-gradient(100deg, rgba(0, 0, 0, .3) 0 4%, rgba(255, 255, 255, .3) 9%, transparent 38%, rgba(0, 0, 0, .14) 100%), linear-gradient(150deg, var(--c), var(--c2, var(--c)));
-  box-shadow: inset 7px 0 0 -4px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .5), 3px 3px 0 -1px #f7f1e3, 4px 4px 0 -1px rgba(0, 0, 0, .25), 6px 6px 0 -2px #ebe2cc, 0 0 26px -4px color-mix(in srgb, var(--c) 80%, transparent), 12px 16px 20px -10px rgba(0, 0, 0, .6); }
-.rack .rk-it:hover .cover { box-shadow: inset 7px 0 0 -4px rgba(0, 0, 0, .3), 3px 3px 0 -1px #f7f1e3, 6px 6px 0 -2px #ebe2cc, 0 0 40px 0 color-mix(in srgb, var(--c) 85%, transparent), 12px 18px 22px -10px rgba(0, 0, 0, .6); filter: saturate(1.1) brightness(1.06); }
-.rack .cover .cv-t { text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
-.rack .rk-flat, .rack .rk-flat.kid {
-  background: var(--pat), linear-gradient(180deg, rgba(255, 255, 255, .35) 0%, transparent 40%, rgba(0, 0, 0, .2) 100%), linear-gradient(90deg, var(--c), var(--c2, var(--c)));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset -5px 0 0 -2px #f7f1e3, 0 0 14px -3px color-mix(in srgb, var(--c) 75%, transparent), 0 3px 4px -1px rgba(0, 0, 0, .5); }
-.rack .rk-card { background: linear-gradient(110deg, var(--c), var(--c2, var(--c)) 54px, rgba(255, 255, 255, .07) 54px); box-shadow: 0 0 20px -8px color-mix(in srgb, var(--c) 80%, transparent), 0 8px 16px -12px rgba(0, 0, 0, .8); }
-.rack .rk-card:hover { border-color: color-mix(in srgb, var(--c) 70%, #fff); box-shadow: 0 0 26px -4px color-mix(in srgb, var(--c) 85%, transparent); }
-.rack .rk-co { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
-.rack .rk-dot { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 55%, var(--c2, var(--c))); box-shadow: 0 0 10px -1px color-mix(in srgb, var(--c) 80%, transparent); }
-@media (max-width: 760px) { .rack .rk-card { background: linear-gradient(110deg, var(--c), var(--c2, var(--c)) 40px, rgba(255, 255, 255, .07) 40px); } }
+/* outside the Bible each book is one colour (--c) with simple lines across it in two others
+   (--c2, --c3); .rk-v1 to .rk-v7 choose the lines. A soft shine and shadow give it shape. */
+.rack { --pat: linear-gradient(transparent, transparent); --shine: linear-gradient(90deg, rgba(0, 0, 0, .28) 0%, transparent 10%, rgba(255, 255, 255, .2) 30%, transparent 50%, rgba(0, 0, 0, .08) 84%, rgba(0, 0, 0, .3) 100%); }
+.rack .rk-v1 { --pat: linear-gradient(180deg, transparent 9%, var(--c2) 9% 13%, var(--c3) 13% 14%, transparent 14% 86%, var(--c3) 86% 87%, var(--c2) 87% 91%, transparent 91%); }
+.rack .rk-v2 { --pat: linear-gradient(180deg, transparent 0 62%, var(--c3) 62% 63.5%, var(--c2) 63.5%); }
+.rack .rk-v3 { --pat: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--c2) 70%, transparent) 10px 12px); }
+.rack .rk-v4 { --pat: linear-gradient(180deg, transparent 20%, var(--c2) 20% 21.5%, transparent 21.5% 24%, var(--c3) 24% 25.5%, transparent 25.5% 74.5%, var(--c3) 74.5% 76%, transparent 76% 78.5%, var(--c2) 78.5% 80%, transparent 80%); }
+.rack .rk-v5 { --pat: linear-gradient(90deg, transparent 0 16%, var(--c2) 16% 27%, var(--c3) 27% 31%, transparent 31%); }
+.rack .rk-v6 { --pat: repeating-linear-gradient(45deg, transparent 0 13px, color-mix(in srgb, var(--c2) 55%, transparent) 13px 14.5px), repeating-linear-gradient(-45deg, transparent 0 13px, color-mix(in srgb, var(--c3) 55%, transparent) 13px 14.5px); }
+.rack .rk-v7 { --pat: linear-gradient(180deg, var(--c2) 0 24%, var(--c3) 24% 26%, transparent 26% 92%, var(--c2) 92%); }
+.rack .tome, .rack .tome.kid { background: var(--shine), var(--pat), var(--c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .2), 3px 0 0 -1px color-mix(in srgb, var(--c) 55%, #000), 5px 6px 10px -4px rgba(0, 0, 0, .55); }
+.rack .tome::after, .rack .tome.kid::after { opacity: .55; }
+.rack .tome .tm-t { text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 8px color-mix(in srgb, var(--c) 80%, transparent); }
+.rack .cover, .rack .cover.kid { background: linear-gradient(100deg, rgba(0, 0, 0, .28) 0 4%, rgba(255, 255, 255, .18) 9%, transparent 36%, rgba(0, 0, 0, .12) 100%), var(--pat), var(--c);
+  box-shadow: inset 7px 0 0 -4px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .3), 3px 3px 0 -1px #f2ead8, 4px 4px 0 -1px rgba(0, 0, 0, .25), 6px 6px 0 -2px #e6dcc4, 12px 16px 20px -10px rgba(0, 0, 0, .6); }
+.rack .cover::before { background: linear-gradient(118deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .06) 30%, transparent 31%); }
+.rack .cover .cv-t, .rack .cover .cv-by, .rack .cover .cv-orn { text-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 0 10px color-mix(in srgb, var(--c) 90%, transparent); }
+.rack .rk-flat, .rack .rk-flat.kid { background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, transparent 40%, rgba(0, 0, 0, .18) 100%), linear-gradient(90deg, transparent 0 8%, var(--c2) 8% 11%, var(--c3) 11% 12%, transparent 12% 88%, var(--c3) 88% 89%, var(--c2) 89% 92%, transparent 92%), var(--c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset -5px 0 0 -2px #f2ead8, 0 3px 4px -1px rgba(0, 0, 0, .5); }
+.rack .rk-card { background: linear-gradient(110deg, var(--c) 0 46px, var(--c2) 46px 50px, var(--c3) 50px 52px, rgba(255, 255, 255, .06) 52px); }
+.rack .rk-card:hover { border-color: var(--c2); }
+.rack .rk-co { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.rack .rk-dot { background: var(--c); box-shadow: 0 0 0 2px var(--c2); }
+@media (max-width: 760px) { .rack .rk-card { background: linear-gradient(110deg, var(--c) 0 34px, var(--c2) 34px 37px, var(--c3) 37px 39px, rgba(255, 255, 255, .06) 39px); } }
+
+/* the rack's own wood: a teak grain over the theme's colour */
+.rack { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23w)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--gilt) 20%, transparent), transparent 60%), linear-gradient(color-mix(in srgb, var(--rack) 88%, #b0773e), var(--rack2) 160px, var(--rack3)); background-size: 100% 300px, auto, auto; }
+.st.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23w)'/%3E%3C/svg%3E") 0 0 / 100% 300px, linear-gradient(color-mix(in srgb, var(--rack) 82%, #fff 18%), color-mix(in srgb, var(--rack) 88%, #b0773e) 70%); }
+
+/* Faith and life lessons */
+.fl-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 14px; }
+.fl-topic { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 11rem; padding: 16px 18px; border-radius: 14px; text-align: left; color: #fff; background: var(--bind); box-shadow: 0 10px 26px -16px rgba(0, 0, 0, .55); }
+.fl-topic .art { z-index: -2; transition: transform .6s ease; }
+.fl-topic::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0, 0, 0, .82), rgba(0, 0, 0, .25) 70%); }
+.fl-topic:hover .art { transform: scale(1.04); }
+.fl-k { font-family: var(--sc); font-weight: 500; letter-spacing: .06em; text-transform: lowercase; font-size: .8rem; color: #f0d48a; }
+.fl-topic b { font: 400 1.35rem/1.15 var(--display); }
+.fl-topic em { font-style: normal; font-size: .86rem; opacity: .82; }
+.fl-list { list-style: none; display: grid; gap: 10px; max-width: 52rem; }
+.fl-row { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--rule); background: var(--leaf); text-align: left; transition: border-color .15s, transform .15s; }
+.fl-row:hover { border-color: var(--gilt); transform: translateY(-1px); }
+.fl-n { font: 400 1.05rem var(--display); color: var(--gilt); font-variant-numeric: tabular-nums; }
+.fl-q { display: grid; gap: 2px; min-width: 0; }
+.fl-q b { font: 400 1.2rem/1.25 var(--display); }
+.fl-q small { color: var(--soft); font-size: .9rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fl-s { color: var(--soft); font-size: .85rem; white-space: nowrap; }
+.fl-lesson { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); gap: 44px; align-items: start; }
+.fl-prose { padding-block: 0 20px; }
+.fl-draft { display: inline-block; font-size: .85rem !important; padding: 3px 12px; border-radius: 999px; border: 1px dashed var(--gilt); color: var(--soft); }
+.fl-short { margin: 4px 0 26px; padding: 18px 22px; border-radius: 14px; border-left: 3px solid var(--gilt); background: linear-gradient(135deg, color-mix(in srgb, var(--leaf) 88%, var(--gilt)), var(--leaf)); }
+.fl-short .kick { margin: 0 0 4px; }
+.fl-short p { margin: 0 !important; font-size: 1.12em; line-height: 1.55; color: var(--ink); }
+.fl-views { margin-top: 30px; padding-top: 6px; border-top: 1px solid var(--rule); }
+.fl-views h2 { font-size: 1.45rem !important; }
+.fl-why { color: var(--soft); font-style: italic; }
+.fl-view { margin-top: 14px; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--rule); background: var(--leaf); }
+.fl-view h3 { font: 500 1rem/1.35 var(--ui); margin-bottom: 4px; }
+.fl-view p { margin-bottom: .4em !important; font-size: .98rem; }
+.fl-src { color: var(--soft); font-size: .84rem !important; line-height: 1.45; }
+.fl-src a { color: var(--rubric); }
+.fl-side { position: sticky; top: calc(var(--bar) + 16px); display: grid; gap: 24px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--rule); background: var(--leaf); }
+.fl-side h3 { font-family: var(--sc); font-weight: 500; letter-spacing: .06em; text-transform: lowercase; color: var(--soft); font-size: .95rem; margin-bottom: 8px; }
+.fl-refs, .fl-read { list-style: none; display: grid; gap: 10px; }
+.fl-refs li, .fl-read li { display: grid; gap: 1px; font-size: .92rem; line-height: 1.4; }
+.fl-refs .rf { justify-self: start; font-weight: 500; }
+.fl-refs span, .fl-read span { color: var(--soft); font-size: .86rem; }
+.fl-next { margin-top: 26px; padding: 22px 26px; border-radius: 14px; border: 1.5px solid var(--gilt); display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
+.fl-next .qz-lead { margin: 2px 0 0; }
+.fl-next:empty { display: none; }
+@media (max-width: 980px) { .fl-lesson { grid-template-columns: minmax(0, 1fr); gap: 20px; } .fl-side { position: static; } }
+@media (max-width: 760px) { .fl-row { grid-template-columns: auto minmax(0, 1fr); padding: 12px 14px; } .fl-s { grid-column: 2; } .fl-next { padding: 18px; } }
+
+/* Today opens with the verse and the reading cards in the top quarter of the screen, and the
+   library's rack filling the three quarters below it */
+.hero { height: 25vh; height: 25svh; min-height: calc(var(--bar) + 110px); align-items: stretch; }
+.hero .wrap { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); gap: 28px; align-items: center; padding-block: calc(var(--bar) + 6px) 10px; }
+.hero .when { font-size: .8rem; margin-bottom: 3px; }
+.votd { min-height: 0; max-width: 34em; font-size: calc(var(--k) * clamp(17px, 1.75vw, 27px)); line-height: 1.24; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.votd-ref { margin-top: 6px; font-size: .92rem; gap: 6px 8px; }
+.votd-ref .gbtn { padding: 2px 11px; font-size: .84rem; }
+.votd-ref .artsw { position: static; padding: 3px 10px 3px 7px; font-size: .8rem; opacity: .85; }
+.votd-ref .artsw svg { width: 15px; height: 15px; }
+.glass { gap: 6px; padding: 8px 14px; border-radius: 12px; }
+.glass h3 { font-size: .74rem; }
+.glass .big { font-size: 1.05rem; }
+.glass small, .glass .meter { display: none; }
+.hero .credit { bottom: 4px; font-size: .7rem; }
+.home { padding-top: 10px; }
+#homeshelf { display: flex; flex-direction: column; min-height: calc(75vh - 10px - var(--tabs)); min-height: calc(75svh - 10px - var(--tabs)); }
+#homeshelf .shfolder { flex: 1; display: flex; flex-direction: column; margin-bottom: 0; }
+#homeshelf .rack { flex: 1; }
+@media (max-width: 760px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: center; padding-block: calc(var(--bar) + 2px) 8px; }
+  .hero .when, .hero .credit { display: none; }
+  .votd { font-size: calc(var(--k) * 16px); line-height: 1.25; }
+  .votd-ref { margin-top: 4px; font-size: .86rem; }
+  .votd-ref .gbtn { display: none; }
+  .votd-ref .artsw span { display: none; }
+  .votd-ref .artsw { padding: 3px; margin-left: auto; }
+  .glass { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 5px 12px; }
+  .glass h3 { font-size: .68rem; }
+  .glass .big { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

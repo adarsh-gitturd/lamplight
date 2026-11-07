@@ -72,8 +72,8 @@ const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 
 
 // a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
 // same size, so the ornaments, titles and names line up along the shelf.
-function spineHTML({ title, sub = '', label = title, c, c2, v, go, orn, kid, mark }) {
-  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}${v ? ` rk-v${v}` : ''}" style="--c:${c}${c2 ? `;--c2:${c2}` : ''}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+function spineHTML({ title, sub = '', label = title, c, c2, c3, v, go, orn, kid, mark }) {
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}${v ? ` rk-v${v}` : ''}" style="--c:${c}${c2 ? `;--c2:${c2};--c3:${c3}` : ''}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
 }
 function tomeHTML(k) {
   const b = LIB[k];
@@ -339,12 +339,13 @@ const ARRS = [['face', 'Face out'], ['up', 'Upright'], ['stack', 'Stacked'], ['l
 const arrAt = () => Math.max(0, ARRS.findIndex(([k]) => k === S.arr));
 const libItem = k => { const b = LIB[k]; return { title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
 const itemCover = o => `<span class="cover${o.kid ? ' kid' : ''}" style="--c:${o.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${o.orn}</span><b class="cv-t">${esc(o.title)}</b><span class="cv-rule"></span><span class="cv-by">${esc(o.sub)}</span></span>${o.mark ? '<i class="rk-mk"></i>' : ''}</span>`;
-const itemBtn = (o, cls, inner) => `<button class="${cls}${o.v ? ` rk-v${o.v}` : ''}" style="--c:${o.c}${o.c2 ? `;--c2:${o.c2}` : ''}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
-/* outside the Bible each book is dressed in one of these bright pairs, the same pair for the
-   same book every time, with one of three finishes (v) */
-const VIVID = [['#ff3d77', '#ff9a3d'], ['#7b5cff', '#2ec5ff'], ['#00a97a', '#00bfe0'], ['#ff5e3a', '#ffbf2e'], ['#d93df5', '#7c4dff'], ['#1e7bff', '#00cbbd'],
-  ['#ff4f9a', '#a94dff'], ['#15a34a', '#2fcf6e'], ['#ff7a1a', '#ff3d5a'], ['#00a6ff', '#6a5cff'], ['#f59e0b', '#ff5f3d'], ['#14b8a6', '#3d7bff']];
-const vivid = o => { const h = hashOf(o.go + o.title), [c, c2] = VIVID[h % VIVID.length]; return { ...o, c, c2, v: (h >> 4) % 3 }; };
+const itemBtn = (o, cls, inner) => `<button class="${cls}${o.v ? ` rk-v${o.v}` : ''}" style="--c:${o.c}${o.c2 ? `;--c2:${o.c2};--c3:${o.c3}` : ''}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+/* outside the Bible each book is a plain colour (c) drawn over with simple lines in one or two
+   others (c2, c3): bands, a split, pinstripes, diagonals, a lattice and so on (v, 1 to 7). The
+   same book gets the same colours and lines every time. */
+const BOOK_C = ['#c8414f', '#00798c', '#30638e', '#14466b', '#8e5572', '#5f8c45', '#b0413e', '#4f8a78', '#d8613f', '#23867c', '#2f4f5f', '#8a5a3b', '#53698a', '#6d4c7d', '#3d405b', '#a4557a'];
+const LINE_C = ['#edae49', '#f2d4a0', '#7fc8c0', '#f4a259', '#e9c46a', '#f6ecd6', '#9ad1e8', '#f08c7a', '#b9d88a', '#d9b8e8'];
+const vivid = o => { const h = hashOf(o.go + o.title); return { ...o, c: BOOK_C[h % BOOK_C.length], c2: LINE_C[(h >>> 5) % LINE_C.length], c3: LINE_C[(h >>> 9) % LINE_C.length], v: 1 + (h >>> 13) % 7 }; };
 function rackHTML(items) {
   if (!items.length) return '';
   items = items.map(vivid);

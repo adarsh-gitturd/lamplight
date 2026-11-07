@@ -307,7 +307,7 @@ function route(scroll = true, tok) {
   navButtons();
   $$('[data-nav]').forEach(b => {
     const n = b.dataset.nav;
-    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (tok.startsWith('quiz.') || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')) || (n === 'library' && (tok === 'room' || tok.startsWith('book.'))));
+    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (/^(quiz|faith|lesson)\./.test(tok) || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')) || (n === 'library' && (tok === 'room' || tok.startsWith('book.'))));
   });
   $('#navmore')?.classList.toggle('on', !!$('.bar .nav .spill.on'));
   // the bar settles in one step on a page change; only scrolling fades it
@@ -343,6 +343,8 @@ function route(scroll = true, tok) {
   if ((tok === 'quiz' || a === 'quiz' || tok === 'host') && !canSave()) { view().innerHTML = lockedHTML('philosopher', 'Quizzes', 'Quizzes'); return; }
   if (tok === 'quiz') return vQuiz();
   if (a === 'quiz') return vQuizPlay(b);
+  if (a === 'faith') return vFaithTopic(b);
+  if (a === 'lesson') return vLesson(b);
   if (tok === 'host') return vHost();
   if (tok === 'account') return vAccount();
   if (tok === 'stories') return vStories();
@@ -403,11 +405,11 @@ function vToday() {
   <section class="hero">${artImg(k, false, true).replace('class="art"', 'class="art" id="heroart"')}<div class="wrap">
     <div><div class="when"><span class="foil">${now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} · verse of the day</span></div>
       <blockquote class="votd" id="votd" lang="${S.lang}">&nbsp;</blockquote>
-      <div class="votd-ref"><button class="votd-go" id="votdr" data-go="${ref}">${esc(refLabel(ref))}${IC.right}</button><button class="gbtn" data-go="${ref}">Read in context</button><button class="gbtn" data-act="copyvotd">Copy</button></div></div>
+      <div class="votd-ref"><button class="votd-go" id="votdr" data-go="${ref}">${esc(refLabel(ref))}${IC.right}</button><button class="gbtn" data-go="${ref}">Read in context</button><button class="gbtn" data-act="copyvotd">Copy</button>${artSwitch()}</div></div>
     <div class="glass">
       <div><h3>${U.last ? 'Continue reading' : 'Start reading'}</h3><button class="big" data-go="${last}">${esc(refLabel(last))}</button><small>${readN ? `${readN} of 1,189 chapters read` : U.last ? 'Pick up where you left off' : 'John is a good place to begin'}</small><div class="meter"><i style="width:${readN / 11.89}%"></i></div></div>
       <div><h3>Reading plan</h3>${np ? `<button class="big" data-go="${np.day[0]}">${esc(dayLabel(np.day))}</button><small>Day ${np.i + 1} of ${np.total}</small>` : `<button class="big" data-go="plans">Choose a plan</button><small>The Bible in a year, the Gospels in a month and more</small>`}</div>
-    </div></div>${artSwitch()}<span class="credit" id="herocred">${artCredit(k)}</span></section>
+    </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
     <section id="homeshelf">${homeShelfHTML()}</section>
     <section id="recent" class="recent">${recentHTML()}</section>
@@ -1400,6 +1402,7 @@ function vQuiz() {
   ${ageGroup() === 'child' ? `<section class="block"><h2 class="group-h">Story quizzes</h2><p class="qz-lead">Four questions about each Bible story. Read the story first, then see what you remember.</p><div class="qz-levels">${STORIES.map(storyQuiz).join('')}</div></section>` : ''}
   <section class="block qz-daily"><div><h2 class="group-h">Today's quiz</h2><p>Five questions from across the Bible, new every day.${st ? ` You are on a ${st}-day streak.` : ''}</p></div>
     <div class="qz-daily-go">${done === undefined ? '' : `<span class="status">Today you scored ${done} of 5</span>`}<button class="btn solid" data-go="quiz.daily">${done === undefined ? 'Start today\'s quiz' : 'Play again'}</button></div></section>
+  ${faithHTML()}
   <section class="block"><h2 class="group-h">Mixed quizzes by level</h2><p class="qz-lead">Ten questions drawn from every topic.</p><div class="qz-levels">${levels.map(l => lockOf('', l.id)
     ? `<button class="qz-mix locked" data-jumpto="qzpass"><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>Quiz Pass</em></button>`
     : `<button class="qz-mix" data-go="quiz.mix.${l.id}"><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>${U.quiz.best[`mix.${l.id}`] === undefined ? 'Start' : `Best ${U.quiz.best[`mix.${l.id}`]} of 10`}</em></button>`).join('')}</div></section>
@@ -1477,6 +1480,12 @@ async function vQuizPlay(id) {
   } else if (t === 'random') {
     const n = RANDOM_SIZES.some(([k]) => k === +l) ? +l : 10;
     qs = shuffle(randomPool()).slice(0, n); title = 'Random quiz'; sub = `${qs.length} questions from every topic and level`; art = 'philosopher';
+  } else if (t === 'faith') {
+    await loadFaith();
+    const x = lessonOf(l);
+    if (!x?.quiz?.length) return go('quiz', false);
+    if (current !== `quiz.${id}`) return;
+    qs = shuffle(x.quiz); title = x.q; sub = `FAQ ${faqNum(x.n)} · ${qs.length} questions`; art = FAITH_TOPICS.find(k => k.id === x.topic).art;
   } else if (id === 'ai') {
     if (!AIQZ) { try { history.replaceState({ d: depth }, '', '#quiz'); } catch { /* sandboxed */ } return go('quiz', false); }
     qs = shuffle(AIQZ.qs); title = AIQZ.topic.charAt(0).toUpperCase() + AIQZ.topic.slice(1); sub = `Made by AI · ${qs.length} questions`; art = 'philosopher';
@@ -1499,7 +1508,7 @@ async function vQuizPlay(id) {
     title = t === 'mix' ? `Mixed ${lv.name.toLowerCase()} quiz` : topicOf(t).name; sub = `${lv.name} · ${qs.length} questions`; art = t === 'mix' ? 'philosopher' : topicOf(t).art;
   }
   QZ = { id, i: 0, score: 0, missed: [], qs: asked(qs) };
-  view().innerHTML = `${pageHead(art, title, esc(sub), '<button class="back" data-go="quiz">‹ All quizzes</button>', id === 'ai' ? '' : keepBtn('quiz', id)).replace('class="phead"', 'class="phead slim"')}<div class="wrap pagebody"><div class="qz" id="qz"></div></div>`;
+  view().innerHTML = `${pageHead(art, title, esc(sub), t === 'faith' ? `<button class="back" data-go="lesson.${l}">‹ Back to the lesson</button>` : '<button class="back" data-go="quiz">‹ All quizzes</button>', id === 'ai' || t === 'faith' ? '' : keepBtn('quiz', id)).replace('class="phead"', 'class="phead slim"')}<div class="wrap pagebody"><div class="qz" id="qz"></div></div>`;
   renderQ();
 }
 function renderQ() {
