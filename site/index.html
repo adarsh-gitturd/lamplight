@@ -1094,7 +1094,10 @@ body.welcoming { overflow: hidden; }
 .tome::after { content: ""; position: absolute; left: 0; right: 0; top: 8px; bottom: 8px; border-block: 2px double #dcb866; opacity: .8; pointer-events: none; }
 .tome .tm-t { position: relative; z-index: 1; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font: 600 .95rem/1.08 var(--ui); letter-spacing: .01em; color: #ffecbb; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .45); max-height: calc(100% - 46px); max-width: calc(100% - 4px); overflow: hidden; text-align: start; flex: 0 1 auto; margin: auto 0 8px; line-height: 1.15; }
 .tome .tm-o { position: relative; z-index: 1; color: #e3c278; font-size: .72rem; line-height: 1; margin-top: 2px; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
-.tome .tm-a { position: relative; z-index: 1; font-family: var(--ui); font-weight: 600; font-size: .7rem; letter-spacing: .02em; color: #f6dfa0; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); white-space: nowrap; max-width: calc(100% - 4px); overflow: hidden; }
+.tome .tm-a { position: relative; z-index: 1; font-family: var(--ui); font-weight: 600; font-size: .58rem; letter-spacing: -.03em; color: #f6dfa0; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); white-space: nowrap; max-width: 100%; overflow: hidden; }
+.tome.long .tm-t { font-size: .78rem; }
+/* a long name or note at the foot, such as Drummond, a little smaller so it fits the spine */
+.tome .tm-a.tight { font-size: .48rem; }
 .tome:hover { transform: translateY(-9px); filter: brightness(1.12); }
 .tome .tm-mark { position: absolute; z-index: 2; top: 0; right: 10%; width: 6px; height: 13px; background: var(--rubric); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
 /* children's books: bright cloth with a paper label */
@@ -1132,6 +1135,7 @@ body.welcoming { overflow: hidden; }
 .shtabs button.on { color: #2a1c05; background: linear-gradient(#f4d98f, #d4a84c); box-shadow: 0 0 0 1px #f6e2a8, 0 4px 12px -4px rgba(244, 217, 143, .6); }
 .shpanel .case { margin-bottom: 22px; }
 .shpanel .room-door { margin-bottom: 0; }
+.corner-note { margin: 14px 0 0; font-size: .95rem; }
 
 /* covers */
 .cover { --c: #4a2f1d; position: relative; display: block; aspect-ratio: 2 / 3; width: 100%; border-radius: 3px 7px 7px 3px; overflow: hidden; color: #f3dfa6;
@@ -1224,7 +1228,9 @@ body.welcoming { overflow: hidden; }
   .case .tomes { padding-inline: 10px 30px; }
   .bookend { right: 9px; width: 12px; }
   .tome { width: 2.55rem; }
-  .tome .tm-a { font-size: .6rem; letter-spacing: 0; }
+  .tome .tm-a { font-size: .5rem; letter-spacing: -.04em; }
+  .tome.long .tm-t { font-size: .74rem; }
+  .tome .tm-a.tight { font-size: .42rem; }
   .tome .tm-t { font-size: .9rem; }
   .tome.kid .tm-t { font-size: .84rem; }
   .tome { padding-block: 10px 9px; }
@@ -3885,7 +3891,7 @@ const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 
 // a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
 // same size, so the ornaments, titles and names line up along the shelf.
 function spineHTML({ title, sub = '', label = title, c, go, orn, kid, mark }) {
-  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
 }
 function tomeHTML(k) {
   const b = LIB[k];
@@ -3997,14 +4003,32 @@ const quizSpines = () => {
     spine('random', 'Random quiz', 'Shuffle', 'quiz.random.10'),
     ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])].join('');
 };
+// My Corner: one shelf of what the reader has chosen or begun, from every part of Lamplight:
+// the books in their reading room, their reading plan, the topics they are working through and
+// the quizzes they have played, each a spine that opens it again
+function cornerHTML() {
+  const spine = (id, title, sub, go, orn) => spineHTML({ title, sub, c: cloth(id), go, orn, mark: true });
+  const plan = PLANS[U.plan] && spine(U.plan, PLANS[U.plan].name, 'Plan', 'plans', '❧');
+  const topics = GUIDES.filter(g => topicFor(g, ageGroup()) && Object.keys(U.guide[g.id] || {}).length).map(g => spine(g.id, g.title, `${Object.keys(U.guide[g.id]).length}/${g.readings.length}`, `guide.${g.id}`, '✦'));
+  const quizzes = Object.entries(U.quiz.best).map(([k, best]) => {
+    const [a, b] = k.split('.');
+    if (a === 'story') { const st = STORIES.find(x => x.id === b); return st && spine(k, st.title, `Best ${best}`, `quiz.${k}`, '✎'); }
+    if (a === 'mix') return levelOf(b) && spine(k, `${levelOf(b).name} mix`, `Best ${best}`, `quiz.${k}`, '✎');
+    const t = topicOf(a);
+    return t && levelOf(b) && !lockOf(a, b) && spine(k, `${t.name} (${levelOf(b).name})`, `Best ${best}`, `quiz.${k}`, '✎');
+  }).filter(Boolean);
+  if (U.quiz.daily[todayKey()] !== undefined) quizzes.unshift(spine('daily', 'Today’s quiz', `${U.quiz.daily[todayKey()]}/5`, 'quiz.daily', '✎'));
+  const all = [...roomBooks().map(tomeHTML), plan, ...topics, ...quizzes].filter(Boolean);
+  return `${caseOf(all.join(''))}${roomDoor()}<p class="lib-line corner-note">Books you add to your reading room, your reading plan, topics you begin and quizzes you play all gather here.</p>`;
+}
 const SHELF_TABS = [
   { id: 'bible', name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
   { id: 'christian', name: 'Christian Books', more: ['library', 'The whole library'], body: () => caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))) },
-  { id: 'mine', name: 'My Books', more: ['room', 'Your reading room'], body: () => roomBooks().length ? `${caseHTML(roomBooks())}${roomDoor()}` : '<p class="lib-line">Your shelf is empty. Open any book in Christian Books and add it to your reading room.</p>' },
+  { id: 'mine', name: 'My Corner', more: ['room', 'Your reading room'], body: cornerHTML },
   { id: 'stories', name: 'Bible Stories', more: ['stories', 'All stories'], body: () => caseOf(STORIES.map(s => spineHTML({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' })).join('')) },
   { id: 'topics', name: 'Topics', more: ['topics', 'All topics'], body: () => caseOf(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => spineHTML({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length })).join('')) },
   { id: 'quiz', name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => caseOf(quizSpines()) },
-  { id: 'qa', name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} answers`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
+  { id: 'qa', name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
   { id: 'plans', name: 'Reading Plans', more: ['plans', 'All plans'], body: () => caseOf(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => spineHTML({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id })).join('')) },
 ];
 const shelfTabs = () => SHELF_TABS.filter(t => !(t.adult && ageGroup() === 'child'));

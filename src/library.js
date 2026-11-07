@@ -73,7 +73,7 @@ const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 
 // a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
 // same size, so the ornaments, titles and names line up along the shelf.
 function spineHTML({ title, sub = '', label = title, c, go, orn, kid, mark }) {
-  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
 }
 function tomeHTML(k) {
   const b = LIB[k];
@@ -185,14 +185,32 @@ const quizSpines = () => {
     spine('random', 'Random quiz', 'Shuffle', 'quiz.random.10'),
     ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])].join('');
 };
+// My Corner: one shelf of what the reader has chosen or begun, from every part of Lamplight:
+// the books in their reading room, their reading plan, the topics they are working through and
+// the quizzes they have played, each a spine that opens it again
+function cornerHTML() {
+  const spine = (id, title, sub, go, orn) => spineHTML({ title, sub, c: cloth(id), go, orn, mark: true });
+  const plan = PLANS[U.plan] && spine(U.plan, PLANS[U.plan].name, 'Plan', 'plans', '❧');
+  const topics = GUIDES.filter(g => topicFor(g, ageGroup()) && Object.keys(U.guide[g.id] || {}).length).map(g => spine(g.id, g.title, `${Object.keys(U.guide[g.id]).length}/${g.readings.length}`, `guide.${g.id}`, '✦'));
+  const quizzes = Object.entries(U.quiz.best).map(([k, best]) => {
+    const [a, b] = k.split('.');
+    if (a === 'story') { const st = STORIES.find(x => x.id === b); return st && spine(k, st.title, `Best ${best}`, `quiz.${k}`, '✎'); }
+    if (a === 'mix') return levelOf(b) && spine(k, `${levelOf(b).name} mix`, `Best ${best}`, `quiz.${k}`, '✎');
+    const t = topicOf(a);
+    return t && levelOf(b) && !lockOf(a, b) && spine(k, `${t.name} (${levelOf(b).name})`, `Best ${best}`, `quiz.${k}`, '✎');
+  }).filter(Boolean);
+  if (U.quiz.daily[todayKey()] !== undefined) quizzes.unshift(spine('daily', 'Today’s quiz', `${U.quiz.daily[todayKey()]}/5`, 'quiz.daily', '✎'));
+  const all = [...roomBooks().map(tomeHTML), plan, ...topics, ...quizzes].filter(Boolean);
+  return `${caseOf(all.join(''))}${roomDoor()}<p class="lib-line corner-note">Books you add to your reading room, your reading plan, topics you begin and quizzes you play all gather here.</p>`;
+}
 const SHELF_TABS = [
   { id: 'bible', name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
   { id: 'christian', name: 'Christian Books', more: ['library', 'The whole library'], body: () => caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))) },
-  { id: 'mine', name: 'My Books', more: ['room', 'Your reading room'], body: () => roomBooks().length ? `${caseHTML(roomBooks())}${roomDoor()}` : '<p class="lib-line">Your shelf is empty. Open any book in Christian Books and add it to your reading room.</p>' },
+  { id: 'mine', name: 'My Corner', more: ['room', 'Your reading room'], body: cornerHTML },
   { id: 'stories', name: 'Bible Stories', more: ['stories', 'All stories'], body: () => caseOf(STORIES.map(s => spineHTML({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' })).join('')) },
   { id: 'topics', name: 'Topics', more: ['topics', 'All topics'], body: () => caseOf(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => spineHTML({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length })).join('')) },
   { id: 'quiz', name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => caseOf(quizSpines()) },
-  { id: 'qa', name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} answers`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
+  { id: 'qa', name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
   { id: 'plans', name: 'Reading Plans', more: ['plans', 'All plans'], body: () => caseOf(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => spineHTML({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id })).join('')) },
 ];
 const shelfTabs = () => SHELF_TABS.filter(t => !(t.adult && ageGroup() === 'child'));
