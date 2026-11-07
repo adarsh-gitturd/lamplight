@@ -72,8 +72,8 @@ const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 
 
 // a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
 // same size, so the ornaments, titles and names line up along the shelf.
-function spineHTML({ title, sub = '', label = title, c, go, orn, kid, mark }) {
-  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+function spineHTML({ title, sub = '', label = title, c, ink, v, sans, go, orn, kid, mark }) {
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}${v ? ` rk-v${v}` : ''}${sans ? ' sans' : ''}" style="--c:${c}${ink ? `;--ink:${ink}` : ''}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
 }
 function tomeHTML(k) {
   const b = LIB[k];
@@ -339,11 +339,13 @@ const ARRS = [['face', 'Face out'], ['up', 'Upright'], ['stack', 'Stacked'], ['l
 const arrAt = () => Math.max(0, ARRS.findIndex(([k]) => k === S.arr));
 const libItem = k => { const b = LIB[k]; return { title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
 const itemCover = o => `<span class="cover${o.kid ? ' kid' : ''}" style="--c:${o.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${o.orn}</span><b class="cv-t">${esc(o.title)}</b><span class="cv-rule"></span><span class="cv-by">${esc(o.sub)}</span></span>${o.mark ? '<i class="rk-mk"></i>' : ''}</span>`;
-const itemBtn = (o, cls, inner) => `<button class="${cls}" style="--c:${o.c}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
-/* outside the Bible each book is a hardback in one plain colour of its own, the same colour
-   for the same book every time */
-const BOOK_C = ['#c8414f', '#00798c', '#30638e', '#14466b', '#8e5572', '#5f8c45', '#b0413e', '#4f8a78', '#d8613f', '#23867c', '#2f4f5f', '#8a5a3b', '#53698a', '#6d4c7d', '#3d405b', '#a4557a'];
-const vivid = o => ({ ...o, c: BOOK_C[hashOf(o.go + o.title) % BOOK_C.length] });
+const itemBtn = (o, cls, inner) => `<button class="${cls}${o.v ? ` rk-v${o.v}` : ''}${o.sans ? ' sans' : ''}" style="--c:${o.c}${o.ink ? `;--ink:${o.ink}` : ''}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+/* outside the Bible each book is dressed like a modern trade book: a jacket colour (c) with
+   lettering in its own ink, set in a serif or a bold sans, and now and then a small device (v):
+   a dot, a picture band at the foot, or a rule at the head. The same book looks the same every time. */
+const BOOK_C = [['#efe7d6', '#a3221b'], ['#2b2f36', '#f2efe8'], ['#1f2f4f', '#f4efe4'], ['#e9e2cf', '#2a2a2a'], ['#22403a', '#f3efe2'], ['#e2552d', '#fbefe0'], ['#21456e', '#f4efe4'],
+  ['#f2ede2', '#1d1d1d'], ['#8c2330', '#f6e9da'], ['#1e1e22', '#f1e9d8'], ['#ebe6dc', '#8f1f1f'], ['#3c5f8a', '#f6efe3'], ['#6b4e2e', '#f3e6cc'], ['#3f5b3a', '#f1ead8']];
+const vivid = o => { const h = hashOf(o.go + o.title), [c, ink] = BOOK_C[h % BOOK_C.length]; return { ...o, c, ink, v: (h >>> 6) % 4, sans: (h >>> 9) % 2 }; };
 function rackHTML(items) {
   if (!items.length) return '';
   items = items.map(vivid);

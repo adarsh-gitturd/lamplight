@@ -385,9 +385,9 @@ const SECS = () => [...new Set(BOOKS.map(b => b.sec))];
 function shelfHTML() {
   const secs = SECS(), row = t => BOOKS.filter(b => b.ot === t).map(b => {
     const ch = b.v.length, words = b.v.reduce((a, x) => a + x, 0);
-    const nm = bname(b), w = (25 + Math.log2(words) * 1.6) / 16, h = Math.max(nm.length * 7.6 + 62, 136 + Math.min(ch, 60) * .95) / 16;
+    const nm = bname(b), w = (25 + Math.log2(words) * 1.6) / 16, fs = nm.length > 12 ? .74 : nm.length > 9 ? .82 : .9, h = Math.max(nm.length * fs * 11.2 + 92, 136 + Math.min(ch, 60) * .95) / 16;
     const n = b.v.filter((_, i) => U.read[chapterKey(b.id, i + 1)]).length;
-    return `<div class="spine-w"><button class="bk c${secs.indexOf(b.sec)}${n === ch ? ' done' : ''}" style="--w:${w.toFixed(2)}rem;--h:min(${h.toFixed(2)}rem,calc(var(--row) - 4px))" data-pick="${b.id}" title="${esc(nm)}, ${ch} chapter${ch > 1 ? 's' : ''}" aria-label="${esc(nm)}"><span lang="${S.lang}">${esc(nm)}</span>${n ? `<i style="height:${Math.min(100, n / ch * 100)}%"></i>` : ''}</button></div>`;
+    return `<div class="spine-w"><button class="bk c${secs.indexOf(b.sec)}${n === ch ? ' done' : ''}" style="--w:${w.toFixed(2)}rem;--h:min(${h.toFixed(2)}rem,calc(var(--row) - 4px));--fs:${fs}rem" data-pick="${b.id}" title="${esc(nm)}, ${ch} chapter${ch > 1 ? 's' : ''}" aria-label="${esc(nm)}"><span lang="${S.lang}">${esc(nm)}</span><b class="bk-x" aria-hidden="true">✝</b>${n ? `<i style="height:${Math.min(100, n / ch * 100)}%"></i>` : ''}</button></div>`;
   }).join('');
   return `<div class="tst">Old Testament</div><div class="shelf">${row(true)}</div><div class="tst" style="margin-top:34px">New Testament</div><div class="shelf">${row(false)}</div>
   <div class="legend">${secs.map((s, i) => `<span class="c${i}"><i></i>${esc(s)}</span>`).join('')}</div>`;
