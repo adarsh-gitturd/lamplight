@@ -21,7 +21,11 @@ const IC = {
   more: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16.5l-6-4-6 4z"/></svg>',
   menu: '<svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
   home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
+  pic: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4.5 3.5"/></svg>',
+  nopic: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4.5 3.5M3 3l18 18"/></svg>',
   // the library shelf's tabs
+  keep: '<svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z"/><path d="M12 7.5v5M9.5 10h5"/></svg>',
+  kept: '<svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z" fill="currentColor"/></svg>',
   bible: '<svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M12 6.5v5M9.8 8.5h4.4"/></svg>',
   books: '<svg viewBox="0 0 24 24"><path d="M4 5h4v15H4zM9 5h4v15H9zM14.2 6.2l3.8-1 3.6 13.6-3.8 1z"/><path d="M4 8.5h4M9 8.5h4M4 16.5h4M9 16.5h4"/></svg>',
   corner: '<svg viewBox="0 0 24 24"><path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3"/><path d="M4 12.5a2 2 0 0 1 4 0V15h8v-2.5a2 2 0 0 1 4 0V18H4z"/><path d="M6 18v2M18 18v2"/></svg>',
@@ -59,8 +63,13 @@ function artImg(slug, small, eager, keep) {
   return `<img class="art" ${xl} src="art/${slug}${small ? '-s' : ''}.webp" alt="${esc(a[0])} by ${esc(a[1])}" style="object-position:${a[3]}" ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}>`;
 }
 const artCredit = slug => `${esc(ART[slug][1])}, <i>${esc(ART[slug][0])}</i>, ${esc(ART[slug][2])}`;
-function pageHead(slug, title, sub = '', back = '') {
-  return `<header class="phead">${artImg(slug, false, true)}<div class="wrap">${back}<h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div><span class="credit">${artCredit(slug)}</span></header>`;
+// extra goes under the title, such as the button that saves the page to My Corner
+function pageHead(slug, title, sub = '', back = '', extra = '') {
+  return `<header class="phead">${artImg(slug, false, true)}${artSwitch()}<div class="wrap">${back}<h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}${extra}</div><span class="credit">${artCredit(slug)}</span></header>`;
+}
+// a button on the painting itself that hides the paintings, or brings them back
+function artSwitch() {
+  return `<button class="artsw" data-act="toggleart" aria-pressed="${!S.noart}" title="${S.noart ? 'Show the paintings' : 'Hide the paintings'}" aria-label="${S.noart ? 'Show the background paintings' : 'Hide the background paintings'}">${S.noart ? IC.pic : IC.nopic}<span>${S.noart ? 'Show painting' : 'Hide painting'}</span></button>`;
 }
 const TR = { BSB: 'Berean Standard Bible', KJV: 'King James Version', WEB: 'World English Bible' };
 // the Bible itself can also be read in Tamil or Malayalam, in the Indian Revised Version; the rest of the app stays in English
@@ -81,7 +90,7 @@ const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
-const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, seen: [], pass: '', play: '', owner: '', at: 0 };
+const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, seen: [], keep: [], hist: [], pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
 if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
@@ -322,13 +331,14 @@ function route(scroll = true, tok) {
   if (tok === 'library') return vLibrary();
   if (tok === 'room') return vRoom();
   if (tok === 'corner') return vCorner();
+  if (tok === 'history') return vHistory();
   if (a === 'book') { const [k, n] = b.split('.'); return n ? vBookCh(k, Math.max(1, +n || 1)) : vBook(k); }
   if (tok === 'contents') return vContents();
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
   if (tok === 'qa') return vQA();
   // one preacher's answers, from their spine on the Q&A shelf
-  if (a === 'qa') { vQA(); return PREACHERS[b] && qaFilter(b); }
+  if (a === 'qa') { vQA(); return PREACHERS[b] ? qaFilter(b) : qaOpen(b.slice(1)); }
   // quizzes keep scores, so they need an account
   if ((tok === 'quiz' || a === 'quiz' || tok === 'host') && !canSave()) { view().innerHTML = lockedHTML('philosopher', 'Quizzes', 'Quizzes'); return; }
   if (tok === 'quiz') return vQuiz();
@@ -397,9 +407,10 @@ function vToday() {
     <div class="glass">
       <div><h3>${U.last ? 'Continue reading' : 'Start reading'}</h3><button class="big" data-go="${last}">${esc(refLabel(last))}</button><small>${readN ? `${readN} of 1,189 chapters read` : U.last ? 'Pick up where you left off' : 'John is a good place to begin'}</small><div class="meter"><i style="width:${readN / 11.89}%"></i></div></div>
       <div><h3>Reading plan</h3>${np ? `<button class="big" data-go="${np.day[0]}">${esc(dayLabel(np.day))}</button><small>Day ${np.i + 1} of ${np.total}</small>` : `<button class="big" data-go="plans">Choose a plan</button><small>The Bible in a year, the Gospels in a month and more</small>`}</div>
-    </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
+    </div></div>${artSwitch()}<span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
     <section id="homeshelf">${homeShelfHTML()}</section>
+    <section id="recent" class="recent">${recentHTML()}</section>
     ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
@@ -497,7 +508,7 @@ async function vRead(tok) {
       ${bmk ? '<div class="ribbon" aria-hidden="true"></div>' : ''}
       <div class="banner"><img src="art/${slug}.webp" alt="${esc(ART[slug][0])} by ${esc(ART[slug][1])}" style="object-position:${ART[slug][3]}" decoding="async"></div>
       <div class="page-in">
-        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1 id="chtitle" lang="${S.lang}">${esc(chTitle(p.b, c, names))}</h1><span class="credit">${artCredit(slug)}</span>${trSwitch()}${c === 1 ? factsHTML(R.sum) : ''}</header>
+        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1 id="chtitle" lang="${S.lang}">${esc(chTitle(p.b, c, names))}</h1><span class="credit">${artCredit(slug)}</span><div class="ch-keep">${keepBtn('bible', chapterKey(p.b, c))}</div>${trSwitch()}${c === 1 ? factsHTML(R.sum) : ''}</header>
         <div class="orn" aria-hidden="true"><i></i></div>
         <div class="text ${S.perverse || S.mode === 'under' ? 'perverse' : ''}" id="text" lang="${S.lang}">${renderText(data, p.b, c, R.st)}</div>
         <div class="endnav">
@@ -808,7 +819,7 @@ function vGuide(id) {
   const g = GUIDES.find(x => x.id === id);
   if (!g || !topicFor(g, ageGroup())) return vTopics();
   const dn = U.guide[id] || {};
-  view().innerHTML = `${pageHead(GUIDE_ART[id], g.title, esc(g.line), '<button class="back" data-go="topics">‹ All topics</button>')}<div class="wrap">
+  view().innerHTML = `${pageHead(GUIDE_ART[id], g.title, esc(g.line), '<button class="back" data-go="topics">‹ All topics</button>', keepBtn('topic', id))}<div class="wrap">
   <div class="guide"><div>
     <p class="lede">${esc(g.intro)}</p>
     <blockquote class="keyv" id="keyv">&nbsp;<cite>${esc(refLabel(g.key))}</cite></blockquote>
@@ -874,7 +885,7 @@ function vPlans() {
     const n = Object.keys(U.planDone[id] || {}).length, t = planDays(id).length, locked = p.supporter && !has('supporter') && active !== id;
     return `<div class="tile wide plan-t">${artImg(p.art, false)}<h3>${esc(p.name)}</h3><p>${esc(p.d)}${n ? ` ${n} of ${t} days done.` : ''}</p>${locked
       ? (SUPPORT ? '<button class="btn" data-go="support">Supporter plan</button>' : '<button class="btn" disabled>Coming later</button>')
-      : `<button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button>`}</div>`;
+      : `<button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button>`}${keepBtn('plans', id, true)}</div>`;
   };
   const extra = Object.entries(PLANS).filter(([id, p]) => p.supporter && (SELLS || has('supporter') || active === id));
   let h = `${pageHead('wanderer', 'Reading plans', 'Pick one and work through it at your own pace. A missed day stays where you left it.')}<div class="wrap pagebody">`;
@@ -1172,12 +1183,12 @@ function vQA() {
   <div class="tfind"><input id="qf" type="search" placeholder="Find a question: prayer, anger, heaven…" aria-label="Find a question" autocomplete="off"><span class="status" id="qfn">${QA.length} questions</span></div>
   <div class="chips tjump"><button class="chip on" data-qaby="">All preachers</button>${used.map(k => `<button class="chip" data-qaby="${k}">${esc(PREACHERS[k].name)}</button>`).join('')}</div>
   <p class="src qa-note">Every answer is an exact quotation from the preacher's own published work, written in the language of their day. "In plain words" is a short summary added by this app. These are their own views, and faithful Christians sometimes differ.</p>
-  ${groups.map(g => `<section class="block qgroup"><h2 class="group-h">${esc(g)}</h2>${QA.filter(x => x.g === g).map((x, i) => `<details class="qa" data-by="${x.by}" ${g === groups[0] && i === 0 ? 'open' : ''}>
+  ${groups.map(g => `<section class="block qgroup"><h2 class="group-h">${esc(g)}</h2>${QA.filter(x => x.g === g).map((x, i) => `<details class="qa" data-by="${x.by}" data-qid="${qaId(x)}" ${g === groups[0] && i === 0 ? 'open' : ''}>
     <summary>${esc(x.q)}<span class="qa-who">${esc(PREACHERS[x.by].name)}</span></summary>
     <div class="qa-body">${x.a.map(p => `<blockquote>${esc(p.replace(/--/g, '—'))}</blockquote>`).join('')}
     <p class="qa-cite">${esc(PREACHERS[x.by].name)}, <a class="rf" href="https://www.gutenberg.org/ebooks/${x.gid}" target="_blank" rel="noopener"><i>${esc(x.book)}</i></a>, ${esc(x.year)}</p>
     <p class="qa-plain"><b>In plain words:</b> ${esc(x.plain)}</p>
-    <div class="qa-acts"><button class="btn" data-go="${x.ref}">Read ${esc(refLabel(x.ref))}</button><button class="btn" data-go="guide.${x.topic}">Topic: ${esc(GUIDES.find(g2 => g2.id === x.topic).title)}</button></div></div></details>`).join('')}</section>`).join('')}
+    <div class="qa-acts"><button class="btn" data-go="${x.ref}">Read ${esc(refLabel(x.ref))}</button><button class="btn" data-go="guide.${x.topic}">Topic: ${esc(GUIDES.find(g2 => g2.id === x.topic).title)}</button>${keepBtn('qa', qaId(x), true)}</div></div></details>`).join('')}</section>`).join('')}
   <section class="block"><div class="sect-h"><h2>Answers from modern teachers</h2></div>
     <p class="qa-lead">The work of more recent preachers is still under copyright, so it can't be reproduced here. Their ministries publish it free on their own sites.</p>
     <div class="modern">${MODERN.map(([who, name, line, url]) => `<a class="mod" href="${url}" target="_blank" rel="noopener"><b>${esc(who)}</b><span>${esc(name)}</span><small>${esc(line)}</small></a>`).join('')}</div></section>
@@ -1186,6 +1197,15 @@ function vQA() {
   <section class="block"><h2 class="group-h">About these preachers</h2><div class="alpha">${used.map(k => `<p class="qa-bio"><b>${esc(PREACHERS[k].name)}</b> (${esc(PREACHERS[k].dates)}). ${esc(PREACHERS[k].note)}</p>`).join('')}</div></section></div>`;
   showReads();
 }
+// one question from My Corner or the history, opened where it stands
+function qaOpen(id) {
+  const d = $(`details.qa[data-qid="${id}"]`);
+  if (!d) return;
+  $$('details.qa[open]').forEach(x => { x.open = false; });
+  d.open = true; d.scrollIntoView({ block: 'start' });
+}
+// a question opened by hand is noted in the history too
+document.addEventListener('click', e => { const sm = e.target.closest?.('details.qa > summary'); if (sm && !sm.parentElement.open) noteSeen(`qa.n${sm.parentElement.dataset.qid}`); });
 function qaFilter(by) {
   if (by !== undefined) { qaBy = by; $$('[data-qaby]').forEach(b => b.classList.toggle('on', b.dataset.qaby === by)); }
   const q = $('#qf').value.trim().toLowerCase();
@@ -1479,7 +1499,7 @@ async function vQuizPlay(id) {
     title = t === 'mix' ? `Mixed ${lv.name.toLowerCase()} quiz` : topicOf(t).name; sub = `${lv.name} · ${qs.length} questions`; art = t === 'mix' ? 'philosopher' : topicOf(t).art;
   }
   QZ = { id, i: 0, score: 0, missed: [], qs: asked(qs) };
-  view().innerHTML = `${pageHead(art, title, esc(sub), '<button class="back" data-go="quiz">‹ All quizzes</button>').replace('class="phead"', 'class="phead slim"')}<div class="wrap pagebody"><div class="qz" id="qz"></div></div>`;
+  view().innerHTML = `${pageHead(art, title, esc(sub), '<button class="back" data-go="quiz">‹ All quizzes</button>', id === 'ai' ? '' : keepBtn('quiz', id)).replace('class="phead"', 'class="phead slim"')}<div class="wrap pagebody"><div class="qz" id="qz"></div></div>`;
   renderQ();
 }
 function renderQ() {
@@ -1756,6 +1776,7 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Copying is blocked here. Select the text instead.'); }
 }
 const ACT = {
+  toggleart() { S.noart = !S.noart; saveSet(); setTheme(); const y = scrollY; route(false, current); scrollTo(0, y); },
   adminrefresh: () => { vAdmin(); },
   navmenu: navMenu,
   back: () => { if (!$('#overlay').hidden || !$('#drawer').hidden) return closeAll(); if (depth > 0) history.back(); },
@@ -1823,8 +1844,24 @@ document.addEventListener('click', e => {
   if ((el = c('[data-showask]'))) { const a = U.asks[+el.dataset.showask]; $('#hq').value = a.q; return renderAnswer(a.q, a.a); }
   if ((el = c('[data-j]'))) return JACT[el.dataset.j]?.(el);
   if ((el = c('[data-l]'))) return LACT[el.dataset.l]?.(el);
-  if ((el = c('[data-shtab]'))) { shelfTab = el.dataset.shtab; $('#homeshelf').innerHTML = homeShelfHTML(); return; }
-  if ((el = c('[data-shs]'))) { const n = SH_VIEWS.length; S.shview = SH_VIEWS[(shView() + +el.dataset.shs + n) % n][0]; saveSet(); $('#homeshelf').innerHTML = homeShelfHTML(); return; }
+  if ((el = c('[data-keep]'))) {
+    const [t, id] = el.dataset.keep.split('|');
+    toggleKeep(t, id);
+    $$(`[data-keep="${el.dataset.keep}"]`).forEach(b => { b.outerHTML = keepBtn(t, id, b.classList.contains('sm')); });
+    if (current === 'corner' || (current === 'today' && shelfTab === 'mine')) route(false, current);
+    return;
+  }
+  if ((el = c('[data-recent]'))) { S.recent = +el.dataset.recent; saveSet(); $('#recent').innerHTML = recentHTML(); return; }
+  if ((el = c('[data-histk]'))) { histKind = el.dataset.histk; const y = scrollY; vHistory(); scrollTo(0, y); return; }
+  if ((el = c('[data-shtab]'))) {
+    // the row of tabs keeps its place, and the chosen tab is brought into view
+    const x = $('.shtabs')?.scrollLeft || 0;
+    shelfTab = el.dataset.shtab; $('#homeshelf').innerHTML = homeShelfHTML();
+    const row = $('.shtabs'), on = $('.shtabs .on');
+    row.scrollLeft = x; row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+    return;
+  }
+  if ((el = c('[data-arr]'))) { const n = ARRS.length; S.arr = ARRS[(arrAt() + +el.dataset.arr + n) % n][0]; saveSet(); $('#homeshelf').innerHTML = homeShelfHTML(); return; }
   if ((el = c('[data-go]'))) { document.body.style.overflow = ''; return go(el.dataset.go); }
   if ((el = c('[data-pick]'))) { return picker(el.dataset.pick); }
   if ((el = c('[data-picksec]'))) { return picker(null, el.dataset.picksec); }
@@ -1927,7 +1964,7 @@ function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
   const child = ageGroup() === 'child', item = ([k, l, sub, act]) => `<button class="mitem${current === k ? ' on' : ''}" ${act ? `data-act="${act}"` : `data-go="${k}"`}><b>${l}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
   const groups = [
-    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['corner', 'My Corner', 'What you have been reading, the newest first'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
+    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['corner', 'My Corner', 'What you have saved, ten of each kind'], ['history', 'History', 'Everything you have opened, by day'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
     ['Grow', [['journal', 'Journal', 'Your entries by day, week, month and year'], ['topics', 'Topics'], ['help', 'Help', 'Bring a question or a struggle'], ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(child ? [] : [['qa', 'Questions and answers']]), ['people', 'People and nations']]],
     ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SUPPORT && (SELLS || PLAY) ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
   ];

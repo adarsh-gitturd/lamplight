@@ -126,7 +126,7 @@ async function vBook(k) {
   const b = LIB[k], at = U.bk?.[k], inRoom = roomBooks().includes(k);
   view().innerHTML = `<header class="bookhead" style="--c:${b.c}"><div class="wrap"><button class="back" data-go="library">‹ The library</button>
     <div class="bh">${coverHTML(k, 'big')}<div class="bh-txt"><p class="kick">${esc(SHELVES[b.sh].name)}</p><h1>${esc(b.t)}</h1><p class="bh-by">${esc(b.by)} · ${esc(b.y)}</p><p class="bh-about">${esc(b.about)}</p>
-    <div class="askrow"><button class="btn solid" data-go="book.${k}.${at?.c || 1}">${at ? `Continue · chapter ${at.c}` : 'Start reading'}</button><button class="btn" data-l="room" data-k="${k}">${inRoom ? 'In your reading room ✓' : 'Add to your reading room'}</button></div>
+    <div class="askrow"><button class="btn solid" data-go="book.${k}.${at?.c || 1}">${at ? `Continue · chapter ${at.c}` : 'Start reading'}</button><button class="btn" data-l="room" data-k="${k}">${inRoom ? 'In your reading room ✓' : 'Add to your reading room'}</button>${keepBtn('book', k)}</div>
     <p class="bh-meta">About ${hours(b.n)} of reading${b.tr ? ` · ${esc(b.tr)}` : ''}</p></div></div></div></header>
     <div class="wrap pagebody"><h2 class="group-h">Contents</h2><div class="loading">Opening…</div></div>`;
   const cat = await libCat().catch(() => null);
@@ -177,39 +177,111 @@ const LACT = {
 const CLOTHS = ['#6b1f2a', '#1f3b5c', '#2e4d34', '#4a2f1d', '#3b2a4a', '#24434a', '#5a1d1d', '#5b4a1a', '#2f3d55', '#6a2c3e', '#3f5a3a', '#5d2d4b', '#7a3b1c', '#1d4a63'];
 const cloth = id => CLOTHS[hashOf(id) % CLOTHS.length];
 const quizSpines = () => {
-  const child = ageGroup() === 'child', spine = (id, title, sub, go, mark) => spineHTML({ title, sub, c: cloth(id), go, orn: '✎', mark });
+  const child = ageGroup() === 'child', spine = (id, title, sub, go, mark) => ({ title, sub, c: cloth(id), go, orn: '✎', mark });
   return [spine('daily', 'Today’s quiz', 'Daily', 'quiz.daily', U.quiz.daily[todayKey()] !== undefined),
     ...(child ? STORIES.map(s => spine(s.id, s.title, 'Story', `quiz.story.${s.id}`, U.quiz.best[`story.${s.id}`] !== undefined)) : []),
     ...quizLevels().filter(l => !lockOf('', l.id)).map(l => spine(l.id, `${l.name} mix`, 'Mixed', `quiz.mix.${l.id}`, U.quiz.best[`mix.${l.id}`] !== undefined)),
     ...QUIZ_TOPICS.map(t => spine(t.id, t.name, 'Topic', `quiz.${t.id}.beginner`, U.quiz.best[`${t.id}.beginner`] !== undefined)),
     spine('random', 'Random quiz', 'Shuffle', 'quiz.random.10'),
-    ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])].join('');
+    ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])];
 };
-/* My Corner: what the reader has been through, a shelf for each part of Lamplight, most recent
-   first. route() notes each page opened in U.seen as { t: kind, id, at }; the newest few of each
-   kind are kept, and they travel with the rest of the reader's marks. */
-const SEEN_KINDS = 'bible book story topic quiz qa plans'.split(' '), SEEN_EACH = 12;
+/* History: every page the reader opens is noted in U.hist as { k: page, at }, the newest
+   first, up to HIST_MAX. Opening the same page again within half an hour only moves its time. */
+const HIST_MAX = 500, HIST_SKIP = new Set(['today', 'read', 'history', 'admin', 'quiz.ai']);
+function histTok(tok) {
+  const [a, ...r] = tok.split('.');
+  if (/^[1-3A-Z]{3}$/.test(a) && BM[a]) return `${a}.${+r[0] || 1}`;
+  return HIST_SKIP.has(tok) ? '' : tok;
+}
+// earlier versions kept only the newest few pages of each kind, in U.seen; they start the history
+const SEEN_TOK = { bible: id => id, book: id => `book.${id}`, story: id => `story.${id}`, topic: id => `guide.${id}`, quiz: id => `quiz.${id}`, qa: id => id === 'all' ? 'qa' : `qa.${id}`, plans: () => 'plans' };
 function noteSeen(tok) {
-  const [a, ...r] = tok.split('.'), b = r.join('.');
-  const hit = /^[1-3A-Z]{3}$/.test(a) && BM[a] ? ['bible', `${a}.${+r[0] || 1}`]
-    : a === 'book' && LIB[r[0]] ? ['book', r[0]]
-    : a === 'story' && STORIES.some(x => x.id === b) ? ['story', b]
-    : a === 'guide' && GUIDES.some(g => g.id === b) ? ['topic', b]
-    : a === 'quiz' && b && b !== 'ai' && canSave() ? ['quiz', b]
-    : tok === 'qa' || (a === 'qa' && PREACHERS[b]) ? ['qa', b || 'all']
-    : tok === 'plans' ? ['plans', 'plans'] : null;
-  if (!hit) return;
-  const [t, id] = hit, list = (U.seen || []).filter(x => !(x.t === t && x.id === id));
-  list.unshift({ t, id, at: Date.now() });
-  U.seen = SEEN_KINDS.flatMap(k => list.filter(x => x.t === k).slice(0, SEEN_EACH)).sort((x, y) => y.at - x.at);
+  if (!U.hist?.length && U.seen?.length) U.hist = (U.seen || []).map(x => ({ k: SEEN_TOK[x.t]?.(x.id), at: x.at })).filter(x => x.k);
+  const k = histTok(tok), h = U.hist, now = Date.now();
+  if (!k || !histInfo(k)) return;
+  if (h[0]?.k === k && now - h[0].at < 18e5) h[0].at = now; else h.unshift({ k, at: now });
+  if (h.length > HIST_MAX) h.length = HIST_MAX;
   saveUser();
 }
-const seenOf = t => (U.seen || []).filter(x => x.t === t);
-// a spine for a page the reader has been to, or nothing when it is no longer open to them
+const PAGE_NAMES = { topics: 'Topics', people: 'People and nations', saved: 'Saved', journal: 'Journal', library: 'The library', room: 'Reading room', corner: 'My Corner', contents: 'Contents', about: 'About', help: 'Help', quiz: 'Quizzes', host: 'Host a quiz night', account: 'Your account', stories: 'Bible stories', contact: 'Contact', search: 'Search' };
+const HIST_KINDS = [['bible', 'Bible', 'bible', 'Bible'], ['book', 'Books', 'books', 'Book'], ['story', 'Stories', 'stories', 'Story'], ['topic', 'Topics', 'topics', 'Topic'], ['quiz', 'Quizzes', 'quiz', 'Quiz'], ['qa', 'Q&A', 'qa', 'Q&A'], ['plans', 'Plans', 'plans', 'Plan'], ['page', 'Pages', 'corner', 'Page']];
+// what a page in the history is called, its kind and its colour, or nothing for a page no longer there
+function histInfo(k) {
+  const [a, ...r] = k.split('.'), b = r.join('.'), o = (t, title, c = cloth(k)) => title && { t, title, c };
+  if (BM[a]) return o('bible', refLabel(k), cloth(a));
+  if (a === 'intro') return BM[b] && o('bible', `About ${BM[b].name}`, cloth(b));
+  if (a === 'book') { const [bk, n] = r; return LIB[bk] && libOpen(bk) && o('book', n ? `${LIB[bk].s || LIB[bk].t}, chapter ${n}` : LIB[bk].t, LIB[bk].c); }
+  if (a === 'story') { const st = STORIES.find(x => x.id === b); return st && o('story', st.title, cloth(b)); }
+  if (a === 'guide') { const g = GUIDES.find(x => x.id === b); return g && topicFor(g, ageGroup()) && o('topic', g.title, cloth(b)); }
+  if (a === 'quiz' && b) { const sp = seenSpine({ t: 'quiz', id: b }); return sp && o('quiz', sp.title, cloth(b)); }
+  if (a === 'qa' && ageGroup() !== 'child') {
+    if (!b) return o('qa', 'All questions');
+    if (PREACHERS[b]) return o('qa', `Answers from ${PREACHERS[b].name}`, cloth(b));
+    const x = qaOf(b.slice(1)); return x && o('qa', x.q, cloth(x.by));
+  }
+  if (a === 'person') return o('page', people?.find(x => x.id === b)?.name || b.replace(/-/g, ' ').replace(/^./, m => m.toUpperCase()));
+  if (k === 'plans') return o('plans', 'Reading plans');
+  return PAGE_NAMES[k] && o('page', PAGE_NAMES[k]);
+}
+const ago = at => {
+  const m = Math.round((Date.now() - at) / 6e4);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  if (m < 1440) return `${Math.round(m / 60)} h ago`;
+  if (m < 2880) return 'yesterday';
+  return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+const kindOf = t => HIST_KINDS.find(x => x[0] === t);
+const histRow = (e, when) => { const i = histInfo(e.k), [, , ic, kn] = kindOf(i.t); return `<li><button class="rv-it" data-go="${e.k}" style="--c:${i.c}"><span class="rv-ic">${IC[ic]}</span><span class="rv-t"><b>${esc(i.title)}</b><small>${kn} · ${when}</small></span></button></li>`; };
+// the newest pages on Today, each once, ten, thirty or fifty of them (S.recent)
+const RECENT = [10, 30, 50];
+function recentHTML() {
+  const n = RECENT.includes(S.recent) ? S.recent : 10, got = new Set(), list = [];
+  for (const e of U.hist || []) { if (list.length >= n) break; if (!got.has(e.k) && histInfo(e.k)) { got.add(e.k); list.push(e); } }
+  return `<div class="sect-h"><h2>Recently viewed</h2><button data-go="history">Full history</button></div>
+    <div class="rv-box"><div class="rv-bar"><span>Show the last</span><div class="seg" role="group" aria-label="How many to show">${RECENT.map(x => `<button data-recent="${x}" class="${x === n ? 'on' : ''}">${x}</button>`).join('')}</div></div>
+    ${list.length ? `<ol class="rv">${list.map(e => histRow(e, ago(e.at))).join('')}</ol>` : '<p class="rv-empty">The chapters, books, stories, topics and quizzes you open will gather here.</p>'}</div>`;
+}
+// the whole history on a page of its own, by day, with a choice of kind
+let histKind = '';
+function vHistory() {
+  const all = (U.hist || []).filter(e => histInfo(e.k)), list = all.filter(e => !histKind || histInfo(e.k).t === histKind);
+  const day = at => { const d = new Date(at), t = new Date(); t.setHours(0, 0, 0, 0); const n = Math.round((t - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === t.getFullYear() ? undefined : 'numeric' }); };
+  const days = [];
+  for (const e of list) { const d = day(e.at); if (days.at(-1)?.[0] !== d) days.push([d, []]); days.at(-1)[1].push(e); }
+  const n = t => all.filter(e => histInfo(e.k).t === t).length;
+  view().innerHTML = `${pageHead('morning', 'History', `Everything you have opened in Lamplight, the newest first. ${all.length ? `${all.length} ${all.length === 1 ? 'page' : 'pages'} so far.` : ''}`)}<div class="wrap pagebody hist-page">
+    <div class="chips hist-kinds"><button class="chip${histKind ? '' : ' on'}" data-histk="">All <em>${all.length}</em></button>${HIST_KINDS.filter(([t]) => n(t)).map(([t, name, ic]) => `<button class="chip${histKind === t ? ' on' : ''}" data-histk="${t}">${IC[ic]}${name} <em>${n(t)}</em></button>`).join('')}</div>
+    ${days.length ? days.map(([d, es]) => `<section class="hist-day"><h2 class="hist-d"><span>${esc(d)}</span><small>${es.length}</small></h2><ol class="rv hist">${es.map(e => histRow(e, new Date(e.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))).join('')}</ol></section>`).join('')
+      : `<div class="hist-none">${IC.corner}<p>Nothing here yet. Open a chapter, a book or a story and it will be noted here.</p></div>`}
+    ${all.length ? '<p class="hist-foot"><button class="btn" data-l="clearhist">Clear the history</button></p>' : ''}</div>`;
+}
+LACT.clearhist = () => { if (!confirm('Clear your whole history? This cannot be undone.')) return; U.hist = []; U.seen = []; saveUser(); vHistory(); toast('History cleared'); };
+
+/* My Corner holds only what the reader saves to it, with the Save to My Corner button on a
+   chapter, a book, a story, a topic, a quiz, a question or a plan. U.keep lists them as
+   { t: kind, id, at }; each kind keeps its newest ten, so saving an eleventh lets the oldest go. */
+const KEEP_EACH = 10, KEEP_KINDS = 'bible book story topic quiz qa plans'.split(' ');
+const qaId = x => hashOf(x.q).toString(36);
+const qaOf = id => QA.find(x => qaId(x) === id);
+const kept = (t, id) => (U.keep || []).some(x => x.t === t && x.id === id);
+const keptOf = t => (U.keep || []).filter(x => x.t === t);
+function toggleKeep(t, id) {
+  const was = kept(t, id), list = (U.keep || []).filter(x => !(x.t === t && x.id === id)), full = !was && keptOf(t).length >= KEEP_EACH;
+  if (!was) list.unshift({ t, id, at: Date.now() });
+  U.keep = KEEP_KINDS.flatMap(k => list.filter(x => x.t === k).sort((x, y) => y.at - x.at).slice(0, KEEP_EACH));
+  saveUser();
+  toast(was ? 'Taken out of My Corner' : full ? 'Saved to My Corner. The oldest made room for it.' : 'Saved to My Corner');
+}
+function keepBtn(t, id, small) {
+  const on = kept(t, id);
+  return `<button class="keep${on ? ' on' : ''}${small ? ' sm' : ''}" data-keep="${t}|${id}" aria-pressed="${on}" title="${on ? 'Take it out of My Corner' : 'Save it to My Corner'}">${on ? IC.kept : IC.keep}<span>${on ? 'In My Corner' : 'Save to My Corner'}</span></button>`;
+}
+// the book for a page the reader has been to, or nothing when it is no longer open to them
 function seenSpine({ t, id }) {
-  const spine = (title, sub, go, orn) => spineHTML({ title, sub, c: cloth(id), go, orn });
+  const spine = (title, sub, go, orn) => ({ title, sub, c: cloth(id), go, orn });
   if (t === 'bible') { const [bk] = id.split('.'); return BM[bk] && spine(refLabel(id), trShort(readTr()), id, '✠'); }
-  if (t === 'book') { if (!libOpen(id)) return ''; const at = U.bk?.[id]; return spineHTML({ title: LIB[id].s || LIB[id].t, sub: at ? `Ch. ${at.c}` : LIB[id].by.split(',')[0].split(' ').at(-1), label: LIB[id].t, c: LIB[id].c, go: at ? `book.${id}.${at.c}` : `book.${id}`, orn: SHELVES[LIB[id].sh].orn, kid: LIB[id].for === 'kids' }); }
+  if (t === 'book') { if (!libOpen(id)) return ''; const at = U.bk?.[id]; return { ...libItem(id), sub: at ? `Ch. ${at.c}` : libItem(id).sub, go: at ? `book.${id}.${at.c}` : `book.${id}`, mark: false }; }
   if (t === 'story') { const st = STORIES.find(x => x.id === id); return st && spine(st.title, refLabel(st.ref).split(' ')[0], `story.${id}`, '★'); }
   if (t === 'topic') { const g = GUIDES.find(x => x.id === id); return g && topicFor(g, ageGroup()) && spine(g.title, `${Object.keys(U.guide[id] || {}).length}/${g.readings.length}`, `guide.${id}`, '✦'); }
   if (t === 'quiz') {
@@ -221,43 +293,77 @@ function seenSpine({ t, id }) {
     return topicOf(a) && levelOf(b) && !lockOf(a, b) && spine(`${topicOf(a).name} (${levelOf(b).name})`, sub, `quiz.${id}`, '✎');
   }
   if (t === 'qa') return ageGroup() !== 'child' && (id === 'all' ? spine('All questions', `${QA.length} Q&A`, 'qa', '❝') : PREACHERS[id] && spine(PREACHERS[id].name, `${QA.filter(x => x.by === id).length} Q&A`, `qa.${id}`, '❝'));
-  if (t === 'plans') return PLANS[U.plan] ? spineHTML({ title: PLANS[U.plan].name, sub: `${Object.keys(U.planDone[U.plan] || {}).length}/${planDays(U.plan).length}`, c: cloth(U.plan), go: 'plans', orn: '❧', mark: true }) : spine('Reading plans', 'Choose', 'plans', '❧');
+  if (t === 'plans') return PLANS[U.plan] ? { title: PLANS[U.plan].name, sub: `${Object.keys(U.planDone[U.plan] || {}).length}/${planDays(U.plan).length}`, c: cloth(U.plan), go: 'plans', orn: '❧', mark: true } : spine('Reading plans', 'Choose', 'plans', '❧');
   return '';
 }
-const CORNER = [['book', 'Books you have opened'], ['bible', 'Bible chapters'], ['story', 'Bible stories'], ['topic', 'Topics'], ['quiz', 'Quizzes'], ['qa', 'Questions and answers'], ['plans', 'Reading plans']];
+// a saved question or plan, which the history's books above do not cover
+function keepSpine(x) {
+  if (x.t === 'qa') { const q = qaOf(x.id); return q && ageGroup() !== 'child' && { title: q.q.length > 34 ? q.q.slice(0, 32).replace(/\s+\S*$/, '') + '…' : q.q, sub: PREACHERS[q.by].name.split(' ').at(-1), label: q.q, c: cloth(q.by), go: `qa.n${x.id}`, orn: '❝' }; }
+  if (x.t === 'plans') { const p = PLANS[x.id]; return p && { title: p.name, sub: `${p.days} days`, c: cloth(x.id), go: 'plans', orn: '❧', mark: U.plan === x.id }; }
+  return seenSpine(x);
+}
+// a bookcase of partitions, one for each kind, every one standing even while empty
+const CORNER = [
+  ['bible', 'Bible chapters', 'Save a chapter from the button under its title.'],
+  ['book', 'Christian books', 'Save a book from its page in the library.'],
+  ['story', 'Bible stories', 'Save a story from the top of its page.'],
+  ['plans', 'Reading plans', 'Save a plan from the Reading plans page.'],
+  ['topic', 'Topics', 'Save a topic from the top of its page.'],
+  ['quiz', 'Quizzes', 'Save a quiz from the top of the quiz.'],
+  ['qa', 'Questions and answers', 'Save a question from under its answer.']];
 function cornerHTML() {
-  const room = roomBooks();
-  const secs = [room.length && ['Your reading room', caseHTML(room), roomDoor()],
-    ...CORNER.map(([t, name]) => { const sp = seenOf(t).map(seenSpine).filter(Boolean); return sp.length && [name, caseOf(sp.join(''))]; })].filter(Boolean);
-  return `${secs.map(([h, ...body]) => `<section class="corner-sec"><h3 class="kick">${esc(h)}</h3>${body.join('')}</section>`).join('')}
-    <p class="lib-line corner-note">${secs.length > 1 ? 'What you open across Lamplight gathers here, the most recent first.' : 'As you read chapters, open books and stories, work through topics, play quizzes and follow a plan, they gather here, each on its own shelf.'}</p>`;
+  const secs = CORNER.filter(([t]) => !(t === 'qa' && ageGroup() === 'child'));
+  return `<div class="bay">${secs.map(([t, name, hint]) => {
+    const items = keptOf(t).map(keepSpine).filter(Boolean);
+    return `<section class="cub"><header class="cub-h"><h3>${esc(name)}</h3><span class="cub-n" title="Up to ${KEEP_EACH}">${items.length}<i>/${KEEP_EACH}</i></span></header>
+      <div class="cub-in shelf tomes">${items.length ? items.map(spineHTML).join('') : `<p class="cub-empty">${esc(hint)}</p>`}</div></section>`;
+  }).join('')}</div>`;
 }
 const SHELF_TABS = [
   { id: 'bible', ic: 'bible', h: 32, name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
-  { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], body: () => caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))) },
-  { id: 'mine', ic: 'corner', h: 190, name: 'My Corner', more: ['room', 'Your reading room'], body: cornerHTML },
-  { id: 'stories', ic: 'stories', h: 46, name: 'Bible Stories', more: ['stories', 'All stories'], body: () => caseOf(STORIES.map(s => spineHTML({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' })).join('')) },
-  { id: 'topics', ic: 'topics', h: 150, name: 'Topics', more: ['topics', 'All topics'], body: () => caseOf(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => spineHTML({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length })).join('')) },
-  { id: 'quiz', ic: 'quiz', h: 268, name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => caseOf(quizSpines()) },
-  { id: 'qa', ic: 'qa', h: 214, name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
-  { id: 'plans', ic: 'plans', h: 14, name: 'Reading Plans', more: ['plans', 'All plans'], body: () => caseOf(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => spineHTML({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id })).join('')) },
+  { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], body: () => rackHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))).map(libItem)) },
+  { id: 'mine', ic: 'corner', h: 190, name: 'My Corner', more: ['history', 'Your history'], body: cornerHTML },
+  { id: 'stories', ic: 'stories', h: 46, name: 'Bible Stories', more: ['stories', 'All stories'], body: () => rackHTML(STORIES.map(s => ({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' }))) },
+  { id: 'topics', ic: 'topics', h: 150, name: 'Topics', more: ['topics', 'All topics'], body: () => rackHTML(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => ({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length }))) },
+  { id: 'quiz', ic: 'quiz', h: 268, name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => rackHTML(quizSpines()) },
+  { id: 'qa', ic: 'qa', h: 214, name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => rackHTML([...new Set(QA.map(x => x.by))].map(k => ({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' }))) },
+  { id: 'plans', ic: 'plans', h: 14, name: 'Reading Plans', more: ['plans', 'All plans'], body: () => rackHTML(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => ({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id }))) },
 ];
 const shelfTabs = () => SHELF_TABS.filter(t => !(t.adult && ageGroup() === 'child'));
 let shelfTab = 'bible';
 const roomDoor = () => { const now = reading()[0]; return `<a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a>`; };
-// ten ways to draw the tabs, chosen with the arrows beside the heading and kept in S.shview.
-// Each tab carries an icon, its first letter and a hue (--h) that every view colours it by.
-const SH_VIEWS = [['folders', 'Folders'], ['drawers', 'Card catalogue'], ['books3d', 'Standing books'], ['glass', 'Stained glass'], ['seals', 'Wax seals'],
-  ['ribbons', 'Ribbons'], ['spines', 'Book spines'], ['illum', 'Illuminated'], ['tiles', 'Glass tiles'], ['plates', 'Brass plates']];
-const shView = () => Math.max(0, SH_VIEWS.findIndex(([k]) => k === S.shview));
+/* each book on the rack is { title, sub, label, c: cloth colour, go, orn: ornament, kid, mark },
+   drawn in one of seven arrangements, chosen in the rack and kept in S.arr. The Bible keeps
+   its own upright shelf. */
+const ARRS = [['face', 'Face out'], ['up', 'Upright'], ['stack', 'Stacked'], ['lean', 'Leaning display'], ['flow', 'Carousel'], ['cards', 'Cards'], ['list', 'Catalogue']];
+const arrAt = () => Math.max(0, ARRS.findIndex(([k]) => k === S.arr));
+const libItem = k => { const b = LIB[k]; return { title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
+const itemCover = o => `<span class="cover${o.kid ? ' kid' : ''}" style="--c:${o.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${o.orn}</span><b class="cv-t">${esc(o.title)}</b><span class="cv-rule"></span><span class="cv-by">${esc(o.sub)}</span></span>${o.mark ? '<i class="rk-mk"></i>' : ''}</span>`;
+const itemBtn = (o, cls, inner) => `<button class="${cls}" style="--c:${o.c}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+function rackHTML(items) {
+  if (!items.length) return '';
+  const a = ARRS[arrAt()][0];
+  if (a === 'up') return `<div class="shelf tomes rk-up">${items.map(spineHTML).join('')}</div>`;
+  if (a === 'stack') {
+    // piles of up to five books lying flat, each a little narrower or wider than the next
+    const piles = [];
+    for (let i = 0; i < items.length; i += 5) piles.push(items.slice(i, i + 5));
+    return `<div class="rk-stack">${piles.map(p => `<div class="rk-pile">${p.map((o, i) => itemBtn(o, `rk-flat${o.kid ? ' kid' : ''}`, `<span class="rk-ft">${esc(o.title)}</span><span class="rk-fs">${esc(o.sub)}</span>${o.mark ? '<i class="rk-mk"></i>' : ''}`).replace('style="', `style="--w:${86 + (hashOf(o.go) % 15)}%;--r:${(hashOf(o.go) % 5) - 2}deg;`)).join('')}</div>`).join('')}</div>`;
+  }
+  if (a === 'cards') return `<div class="rk-cards">${items.map(o => itemBtn(o, 'rk-card', `<span class="rk-co">${o.orn}</span><span class="rk-ct"><b>${esc(o.title)}</b><small>${esc(o.sub)}</small></span>${o.mark ? '<i class="rk-mk"></i>' : ''}`)).join('')}</div>`;
+  if (a === 'list') return `<div class="rk-list">${items.map(o => itemBtn(o, 'rk-row', `<span class="rk-dot">${o.orn}</span><b>${esc(o.title)}</b><small>${esc(o.sub)}</small>${o.mark ? '<em>Started</em>' : ''}${IC.right}`)).join('')}</div>`;
+  return `<div class="rk-${a}">${items.map(o => itemBtn(o, 'rk-it', `${itemCover(o)}<span class="rk-t">${esc(o.title)}</span>`)).join('')}</div>`;
+}
 function homeShelfHTML() {
-  const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0], v = shView();
+  const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0], ti = tabs.indexOf(t), a = arrAt();
   return `<div class="sect-h"><h2>The library</h2><button data-go="${t.more[0]}">${t.more[1]}</button></div>
-    <div class="shsw" aria-label="How the tabs look"><button data-shs="-1" aria-label="Previous look">${IC.left}</button><span><b>${SH_VIEWS[v][1]}</b><small>${v + 1} of ${SH_VIEWS.length}</small></span><button data-shs="1" aria-label="Next look">${IC.right}</button></div>
-    <div class="shtabs v-${SH_VIEWS[v][0]}" role="tablist" aria-label="Shelf">${tabs.map((x, i) => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="st${x === t ? ' on' : ''}" style="--h:${x.h};--i:${i}"><span class="st-x" aria-hidden="true">${esc(x.name[0])}</span><span class="st-ic" aria-hidden="true">${IC[x.ic]}</span><span class="st-l">${esc(x.name)}</span></button>`).join('')}</div>
-    <div class="shpanel shp-${t.id}" role="tabpanel">${t.body()}</div>`;
+    <div class="shfolder">
+    <div class="shtabs" role="tablist" aria-label="Shelf">${tabs.map(x => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="st${x === t ? ' on' : ''}" style="--h:${x.h}"><span class="st-ic" aria-hidden="true">${IC[x.ic]}</span><span class="st-l">${esc(x.name)}</span></button>`).join('')}</div>
+    <div class="rack${ti === 0 ? ' first' : ''}" role="tabpanel">
+      ${t.id === 'bible' || t.id === 'mine' ? '' : `<div class="shsw" aria-label="How the books are arranged"><button data-arr="-1" aria-label="Previous arrangement">${IC.left}</button><span><b>${ARRS[a][1]}</b><small>${a + 1} of ${ARRS.length}</small></span><button data-arr="1" aria-label="Next arrangement">${IC.right}</button></div>`}
+      <div class="shpanel shp-${t.id}">${t.body()}</div></div></div>`;
 }
 // My Corner as a page of its own, for the bar along the bottom on phones
 function vCorner() {
-  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have been through across Lamplight, the most recent first.')}<div class="wrap pagebody corner-page">${cornerHTML()}</div>`;
+  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have saved, ten of each kind. Save an eleventh and the oldest makes room.')}<div class="wrap pagebody corner-page"><div class="rack solo">${cornerHTML()}</div></div>`;
 }

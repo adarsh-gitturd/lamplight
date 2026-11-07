@@ -236,7 +236,7 @@ img { display: block; }
 .tile.wide { aspect-ratio: 16 / 9; }
 
 /* bookshelf */
-.shelf { --row: 13.5rem; --plank: 16px; --gapr: 34px; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; row-gap: calc(var(--plank) + var(--gapr)); column-gap: 2px; padding-inline: 16px; background: repeating-linear-gradient(180deg, transparent 0 var(--row), #6a4526 var(--row), #8a5e36 calc(var(--row) + 3px), #54351c calc(var(--row) + var(--plank)), rgba(0, 0, 0, .22) calc(var(--row) + var(--plank)), transparent calc(var(--row) + var(--plank) + 12px), transparent calc(var(--row) + var(--plank) + var(--gapr))); }
+.shelf { --row: 13.5rem; --plank: 16px; --gapr: 34px; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; row-gap: calc(var(--plank) + var(--gapr)); column-gap: 2px; padding-inline: 16px; background: repeating-linear-gradient(180deg, transparent 0 var(--row), var(--pk2) var(--row), var(--pk1) calc(var(--row) + 3px), var(--pk3) calc(var(--row) + var(--plank)), rgba(0, 0, 0, .22) calc(var(--row) + var(--plank)), transparent calc(var(--row) + var(--plank) + 12px), transparent calc(var(--row) + var(--plank) + var(--gapr))); }
 .tst { font: 400 1.6rem/1.2 var(--display); margin: 0 0 12px; }
 .spine-w { height: var(--row); display: flex; align-items: flex-end; flex: 0 0 auto; }
 .bk { --c: var(--bind); position: relative; width: var(--w); height: var(--h); border-radius: 3px 3px 0 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 62%, #000) 0%, var(--c) 18%, color-mix(in srgb, var(--c) 76%, #fff) 44%, var(--c) 66%, color-mix(in srgb, var(--c) 54%, #000) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); transition: transform .18s ease, filter .18s; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -1117,15 +1117,15 @@ body.welcoming { overflow: hidden; }
 .lib-line { color: var(--soft); margin-bottom: 16px; max-width: 40rem; }
 .lib-sh .lib-line { flex: 1; }
 /* a bookcase: a dark back, wooden sides and top, and a plank the books stand on */
-.case { position: relative; padding: 16px 0 0; border: 9px solid #5e3d20; border-bottom: 0; border-radius: 5px 5px 0 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 9%, transparent 91%, rgba(0, 0, 0, .45)), radial-gradient(ellipse at 50% 0%, rgba(255, 200, 120, .16), transparent 70%), linear-gradient(#24150a, #3a2513);
-  box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7), 0 20px 30px -22px rgba(0, 0, 0, .8); border-image: linear-gradient(#7a5230, #4e321a) 1; }
+.case { position: relative; padding: 16px 0 0; border: 9px solid var(--rack); border-bottom: 0; border-radius: 5px 5px 0 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 9%, transparent 91%, rgba(0, 0, 0, .45)), radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--gilt) 20%, transparent), transparent 70%), linear-gradient(var(--rack3), var(--rack2));
+  box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7), 0 20px 30px -22px rgba(0, 0, 0, .8); border-image: linear-gradient(var(--pk1), var(--rack3)) 1; }
 .case .tomes { --gapr: 16px; padding: 0 34px var(--plank) 20px; min-height: calc(var(--row) + var(--plank)); position: relative; }
 .bookend { position: absolute; right: 12px; bottom: var(--plank); width: 14px; height: 4.2rem; border-radius: 2px 6px 0 0; background: linear-gradient(90deg, #8d6a2c, #e2c06a 40%, #a07a30); box-shadow: 1px 0 3px rgba(0, 0, 0, .5); }
 .library .shelf:not(.tomes) { margin-top: 14px; }
 
 .room-door { display: flex; align-items: center; gap: 16px; padding: 10px 18px 10px 10px; margin-bottom: 40px; border-radius: 14px; color: var(--bind-ink); text-decoration: none; position: relative; overflow: hidden; background: linear-gradient(100deg, #2a1a0c, #4a3016 60%, #6b4520); box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .7); }
-.room-door .art { width: 84px; height: 64px; border-radius: 8px; object-fit: cover; position: static; flex: none; box-shadow: 0 0 0 1px rgba(232, 196, 120, .5); }
+.room-door .art { width: 84px; height: 64px; border-radius: 8px; object-fit: cover; position: static; flex: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gilt) 50%, transparent); }
 .room-door span { display: grid; flex: 1; gap: 2px; }
 .room-door b { font: 400 1.4rem/1.15 var(--display); color: #f6e2ac; }
 .room-door small { color: #e6d5b4; font-size: .98rem; }
@@ -1184,7 +1184,7 @@ body.welcoming { overflow: hidden; }
 
 /* the reading room */
 .room .desk { margin-bottom: 44px; border-radius: 16px; padding: 28px; color: #f3e6c8; background: radial-gradient(ellipse at 20% 0%, rgba(255, 214, 140, .28), transparent 55%), linear-gradient(170deg, #3b2412, #24150a); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .15), 0 18px 40px -24px rgba(0, 0, 0, .8); position: relative; overflow: hidden; }
-.room .desk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: linear-gradient(#6a4526, #8a5e36 3px, #54351c); }
+.room .desk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: linear-gradient(var(--pk2), var(--pk1) 3px, var(--pk3)); }
 .desk-in { display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: center; position: relative; padding-bottom: 10px; }
 .desk.empty .desk-in { grid-template-columns: 1fr; }
 .desk .kick { color: #d8b878; }
@@ -1193,7 +1193,7 @@ body.welcoming { overflow: hidden; }
 .desk-at { color: #e9dbbd; max-width: 34rem; }
 .desk .meter { max-width: 22rem; margin: 10px 0 16px; background: rgba(255, 255, 255, .15); }
 .desk .btn:not(.solid) { color: #f3e6c8; border-color: rgba(243, 230, 200, .35); }
-.faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 30px 22px; padding: 22px 18px 26px; border-radius: 12px; background: linear-gradient(transparent calc(100% - 18px), #6a4526 calc(100% - 18px), #8a5e36 calc(100% - 15px), #54351c), color-mix(in srgb, var(--wash) 70%, transparent); }
+.faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 30px 22px; padding: 22px 18px 26px; border-radius: 12px; background: linear-gradient(transparent calc(100% - 18px), var(--pk2) calc(100% - 18px), var(--pk1) calc(100% - 15px), var(--pk3)), color-mix(in srgb, var(--wash) 70%, transparent); }
 .face { display: grid; gap: 4px; text-align: left; align-content: start; }
 .face .cover { margin-bottom: 8px; transition: transform .18s ease; }
 .face:hover .cover { transform: translateY(-6px) rotate(-1deg); }
@@ -1262,155 +1262,143 @@ body.welcoming { overflow: hidden; }
 }
 
 
-/* the library's tabs, in ten looks (S.shview, chosen beside the heading). Every tab has an icon
-   (.st-ic), its first letter (.st-x, for the illuminated look) and a hue, --h. */
-.shsw { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: -10px 0 12px; color: var(--soft); }
-.shsw span { display: grid; text-align: center; min-width: 9.5rem; line-height: 1.15; }
-.shsw b { font: 500 .98rem var(--ui); color: var(--ink); }
-.shsw small { font-size: .74rem; letter-spacing: .04em; }
-.shsw button { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--rule); color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); }
+/* the library's tabs and the rack below them, one piece like a file folder: the chosen tab is
+   cut from the same wood as the rack, so its foot opens into it; the others stand closed
+   behind, each in its own colour (--h). On phones the tabs scroll along one row. */
+/* the rack takes its wood from the theme: the binding colour, warmed by the theme's glow */
+:root { --rack: color-mix(in srgb, var(--bind2) 76%, var(--glow) 24%); --rack2: color-mix(in srgb, var(--bind2) 55%, var(--bind)); --rack3: color-mix(in srgb, var(--bind) 82%, #000);
+  --rack-ink: var(--bind-ink); --rk-soft: color-mix(in srgb, var(--bind-ink) 70%, transparent); --rk-line: color-mix(in srgb, var(--bind-ink) 24%, transparent); --rk-gilt: color-mix(in srgb, var(--gilt) 45%, transparent);
+  --pk1: color-mix(in srgb, var(--rack) 62%, var(--gilt) 38%); --pk2: color-mix(in srgb, var(--rack) 82%, #fff 6%); --pk3: color-mix(in srgb, var(--rack) 62%, #000); }
+#homeshelf, .shfolder { min-width: 0; }
+.shfolder { position: relative; margin-bottom: 26px; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .35)); }
+.shtabs { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 6px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; margin-bottom: -1px; }
+.shtabs::-webkit-scrollbar { display: none; }
+.st { position: relative; flex: 1 0 auto; min-width: 7.6rem; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px 10px; margin-top: 10px; border-radius: 13px 13px 0 0;
+  font: 600 .95rem/1.1 var(--ui); white-space: nowrap; color: hsl(var(--h) 45% 18%);
+  background: linear-gradient(hsl(var(--h) 46% 78%), hsl(var(--h) 38% 64%)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -10px 12px -10px rgba(0, 0, 0, .35);
+  transition: margin .25s ease, padding .25s ease, background .25s, color .25s, filter .2s; }
+.st::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(0, 0, 0, .25); }
+.st:hover { filter: brightness(1.06); margin-top: 6px; padding-bottom: 12px; }
+.st-ic { display: grid; place-items: center; }
+.st-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.st:focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+/* the open tab: taller, of the rack's own wood, with a gilt edge and a coloured label line */
+.st.on { margin-top: 0; padding: 15px 18px 14px; color: var(--rack-ink); background: linear-gradient(color-mix(in srgb, var(--rack) 82%, #fff 18%), var(--rack) 70%); box-shadow: inset 0 1px 0 rgba(255, 230, 180, .35), inset 0 0 0 1px color-mix(in srgb, var(--gilt) 35%, transparent); filter: none; z-index: 3; }
+.st.on::after { left: 0; right: 0; bottom: -1px; height: 3px; background: var(--rack); }
+.st.on::before { content: ""; position: absolute; left: 18%; right: 18%; top: 6px; height: 3px; border-radius: 2px; background: hsl(var(--h) 70% 62%); box-shadow: 0 0 10px hsl(var(--h) 80% 60% / .6); }
+.st.on .st-ic { color: hsl(var(--h) 75% 74%); }
+/* the curve where the open tab's foot meets the rack, on each side */
+.st.on .st-l::before, .st.on .st-l::after { content: ""; position: absolute; bottom: 0; width: 14px; height: 14px; background: radial-gradient(circle at var(--cx) 0, transparent 13.5px, var(--rack) 14px); }
+.st.on .st-l::before { --cx: 0; left: -14px; }
+.st.on .st-l::after { --cx: 100%; right: -14px; }
+.st-l { position: static; }
+.rack { position: relative; padding: 18px 18px 22px; border-radius: 16px; color: var(--rack-ink);
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--gilt) 22%, transparent), transparent 60%), repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 7px), linear-gradient(var(--rack), var(--rack2) 140px, var(--rack3));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gilt) 35%, transparent), inset 0 0 0 7px rgba(0, 0, 0, .12), inset 0 14px 22px -14px rgba(0, 0, 0, .6); }
+.rack.first { border-top-left-radius: 0; }
+.rack .tst, .rack .corner-sec > .kick, .rack h3 { color: var(--rack-ink); }
+.rack .legend, .rack .lib-line { color: color-mix(in srgb, var(--rack-ink) 72%, transparent); }
+.rack .seg { background: rgba(0, 0, 0, .25); border-color: color-mix(in srgb, var(--rack-ink) 22%, transparent); }
+.rack .seg button { color: color-mix(in srgb, var(--rack-ink) 80%, transparent); }
+.rack .seg button.on { background: var(--foil); color: #2a1c05; }
+.rack .seg button:not(.on):hover { background: rgba(255, 255, 255, .08); }
+.rack .shelf:not(.tomes) { padding-inline: 4px; }
+.rack.solo { border-radius: 16px; }
+/* the arrangement switch, at the head of the rack */
+.shsw { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: -4px 0 14px; color: color-mix(in srgb, var(--rack-ink) 70%, transparent); }
+.shsw span { display: grid; text-align: center; min-width: 8.5rem; line-height: 1.15; }
+.shsw b { font: 500 .96rem var(--ui); color: var(--rack-ink); }
+.shsw small { font-size: .72rem; letter-spacing: .04em; }
+.shsw button { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--rack-ink); border: 1px solid color-mix(in srgb, var(--rack-ink) 30%, transparent); background: rgba(0, 0, 0, .2); }
 .shsw button:hover { border-color: var(--gilt); }
-.shsw svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.shtabs { --cols: 8; position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
-.st { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 12px 6px; font: 600 .92rem/1.15 var(--ui); text-align: center; color: inherit; transition: transform .3s cubic-bezier(.2, .8, .2, 1.2), box-shadow .3s, background .3s, color .3s, filter .3s, height .3s; }
-.st-l { overflow-wrap: anywhere; position: relative; }
-.st-ic { display: grid; place-items: center; position: relative; }
-.st-ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.st-x { display: none; }
-.st:focus-visible { outline: 2px solid var(--gilt); outline-offset: 3px; }
+.shsw svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 1. folders: manila files with a tab at the top and a sheet peeking out; the open one lifts */
-.v-folders { gap: 18px 10px; padding-top: 14px; }
-.v-folders .st { padding: 16px 6px 12px; border-radius: 0 9px 9px 9px; color: hsl(var(--h) 45% 17%); background: linear-gradient(hsl(var(--h) 42% 74%), hsl(var(--h) 38% 61%)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 16px -10px rgba(0, 0, 0, .7); }
-.v-folders .st::before { content: ""; position: absolute; left: 0; top: -12px; width: 52%; height: 13px; border-radius: 7px 10px 0 0; background: hsl(var(--h) 42% 74%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); }
-.v-folders .st::after { content: ""; position: absolute; left: 46%; right: 9%; top: -7px; height: 9px; border-radius: 2px 2px 0 0; background: repeating-linear-gradient(90deg, #fbf6ea 0 6px, #f1e9d6 6px 7px); box-shadow: 0 -1px 2px rgba(0, 0, 0, .15); }
-.v-folders .st:hover { transform: translateY(-3px); }
-.v-folders .st.on { transform: translateY(-8px); background: linear-gradient(hsl(var(--h) 62% 82%), hsl(var(--h) 52% 67%)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 0 2px #f4d98f, 0 20px 26px -12px rgba(0, 0, 0, .75); }
-.v-folders .st.on::before { background: hsl(var(--h) 62% 82%); box-shadow: 0 0 0 2px #f4d98f; clip-path: inset(-3px -3px 0 -3px); }
+/* the seven arrangements. A plank: */
+.rk-face, .rk-lean, .rk-stack { --plank: linear-gradient(var(--pk1), var(--pk2) 4px, var(--pk3)); }
+.rk-mk { position: absolute; z-index: 2; top: -2px; right: 12%; width: 9px; height: 26px; background: var(--rubric); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.rk-t { display: block; margin-top: 7px; font: 500 .84rem/1.2 var(--ui); color: var(--rack-ink); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rk-it { position: relative; display: block; padding: 0 9px 18px; text-align: center; }
+.rk-it .cover { transition: transform .25s cubic-bezier(.2, .8, .2, 1.2), box-shadow .25s; font-size: .76rem; }
+/* 1. face out: covers stood facing you on ledges, each ledge one piece along the row */
+.rk-face { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); row-gap: 20px; }
+.rk-face .rk-it::after, .rk-lean .rk-it::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--plank); box-shadow: 0 6px 8px -4px rgba(0, 0, 0, .6); }
+.rk-face .rk-t, .rk-lean .rk-t { position: absolute; left: 6px; right: 6px; bottom: 100%; opacity: 0; pointer-events: none; }
+.rk-face .rk-it { padding-top: 6px; }
+.rk-face .rk-it:hover .cover { transform: translateY(-6px) rotate(-1.5deg); }
+/* 2. upright spines use the library's own .tomes */
+.rk-up { --row: 13rem; padding: 0 8px var(--plank, 16px); }
+/* 3. stacked: piles of books lying flat, titles read across */
+.rk-stack { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 22px 0; }
+.rk-pile { position: relative; flex: 1 1 13rem; max-width: 17rem; display: flex; flex-direction: column-reverse; align-items: center; padding: 0 10px 12px; }
+.rk-pile::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--plank); box-shadow: 0 6px 8px -4px rgba(0, 0, 0, .6); }
+.rk-flat { position: relative; width: var(--w); display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 2.25rem; padding: 6px 12px; margin-top: -1px; border-radius: 3px; transform: rotate(var(--r));
+  color: #f3dfa6; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); background: linear-gradient(color-mix(in srgb, var(--c) 70%, #fff 12%), var(--c) 40%, color-mix(in srgb, var(--c) 60%, #000)); box-shadow: inset 6px 0 0 -3px rgba(220, 184, 102, .8), inset -6px 0 0 -3px rgba(220, 184, 102, .8), 0 2px 3px rgba(0, 0, 0, .45); transition: transform .2s; }
+.rk-flat:hover { transform: rotate(0) translateX(6px); }
+.rk-flat.kid { color: #3a2a17; text-shadow: none; background: linear-gradient(color-mix(in srgb, var(--c) 60%, #fff 30%), color-mix(in srgb, var(--c) 80%, #fff)); }
+.rk-ft { font: 600 .86rem/1.15 var(--ui); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-fs { font: 600 .66rem var(--ui); opacity: .8; white-space: nowrap; }
+.rk-flat .rk-mk { height: 16px; right: auto; left: 18px; top: 100%; }
+/* 4. leaning display: covers turned toward you as in a bookshop window */
+.rk-lean { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); row-gap: 24px; perspective: 900px; }
+.rk-lean .rk-it { padding-top: 8px; }
+.rk-lean .cover { transform: rotateY(-24deg) rotateZ(-2deg); transform-origin: left bottom; box-shadow: inset 6px 0 0 -2px rgba(0, 0, 0, .28), 14px 10px 16px -8px rgba(0, 0, 0, .7); }
+.rk-lean .rk-it:nth-child(even) .cover { transform: rotateY(-16deg) rotateZ(1.5deg); }
+.rk-lean .rk-it:hover .cover { transform: rotateY(0) translateY(-6px); }
+/* 5. carousel: a row of covers to swipe along, the rest turned away */
+.rk-flow { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 30% 24px 4px; perspective: 900px; scrollbar-width: thin; }
+.rk-flow .rk-it { flex: 0 0 150px; scroll-snap-align: start; padding-bottom: 0; margin-right: -26px; }
+.rk-flow .cover { transform: rotateY(32deg) scale(.92); transform-origin: left center; box-shadow: inset 6px 0 0 -2px rgba(0, 0, 0, .3), 18px 16px 22px -12px rgba(0, 0, 0, .8); -webkit-box-reflect: below 6px linear-gradient(transparent 70%, rgba(255, 255, 255, .18)); }
+.rk-flow .rk-it:first-child .cover, .rk-flow .rk-it:hover .cover, .rk-flow .rk-it:focus-visible .cover { transform: none; z-index: 2; }
+.rk-flow .rk-it:hover, .rk-flow .rk-it:first-child { z-index: 2; margin-right: 8px; }
+.rk-flow .rk-t { opacity: .9; }
+/* 6. cards: small cards with a band of the book's colour */
+.rk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.rk-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; border-radius: 12px; text-align: left; color: var(--rack-ink); background: linear-gradient(110deg, color-mix(in srgb, var(--c) 85%, #000) 0 54px, rgba(255, 255, 255, .06) 54px); border: 1px solid color-mix(in srgb, var(--rack-ink) 16%, transparent); box-shadow: 0 8px 16px -12px rgba(0, 0, 0, .8); transition: transform .2s, border-color .2s; }
+.rk-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--gilt) 70%, transparent); }
+.rk-co { flex: none; width: 30px; text-align: center; color: #f0d59a; font-size: 1.15rem; }
+.rk-ct { display: grid; gap: 2px; min-width: 0; }
+.rk-ct b { font: 600 .95rem/1.2 var(--ui); }
+.rk-ct small { color: color-mix(in srgb, var(--rack-ink) 65%, transparent); font-size: .8rem; }
+.rk-card .rk-mk { right: 14px; }
+/* 7. catalogue: ruled rows, like the drawers of a card index */
+.rk-list { display: grid; border-radius: 10px; overflow: hidden; background: #f6ecd3; box-shadow: inset 0 0 0 1px #c9a24b, 0 10px 18px -12px rgba(0, 0, 0, .8); }
+.rk-row { display: grid; grid-template-columns: 30px 1fr auto auto 16px; align-items: center; gap: 10px; padding: 10px 14px; text-align: left; color: #2e1f0e; border-bottom: 1px solid rgba(163, 36, 29, .22); background: linear-gradient(90deg, transparent 44px, rgba(163, 36, 29, .3) 44px 45px, transparent 45px); }
+.rk-row:last-child { border-bottom: 0; }
+.rk-row:hover { background-color: #fff6df; }
+.rk-dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #f3dfa6; background: var(--c); font-size: .8rem; }
+.rk-row b { font: 600 .95rem/1.2 var(--ui); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-row small { color: #7a6142; font-size: .8rem; white-space: nowrap; }
+.rk-row em { font-style: normal; font-size: .7rem; font-weight: 600; color: #fff; background: var(--rubric); border-radius: 999px; padding: 2px 8px; }
+.rk-row svg { width: 15px; height: 15px; fill: none; stroke: #7a6142; stroke-width: 1.8; }
+.rk-row:not(:has(em)) { grid-template-columns: 30px 1fr auto 16px; }
 
-/* 2. card catalogue: oak drawers with brass label frames and knobs; the open drawer slides out */
-.v-drawers { gap: 9px; padding: 12px; border-radius: 10px; perspective: 800px; background: linear-gradient(#3b2312, #24140a); box-shadow: inset 0 0 0 7px #5e3d20, inset 0 0 0 8px #2a180b, 0 18px 34px -20px #000; }
-.v-drawers .st { padding: 12px 7px 24px; border-radius: 4px; color: #f0d59a; background: linear-gradient(180deg, #8c5c33, #6c4423); box-shadow: inset 0 1px 0 rgba(255, 220, 170, .35), inset 0 -3px 0 rgba(0, 0, 0, .3), 0 3px 5px rgba(0, 0, 0, .55); }
-.v-drawers .st-l { width: 100%; padding: 3px 4px; border: 2px solid #c9a24b; border-radius: 2px; background: #f6ecd3; color: #3a2410; font-size: .8rem; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .25); }
-.v-drawers .st::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2c0, #c9a24b 45%, #6b4e14); box-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
-.v-drawers .st:hover { transform: translateZ(10px); }
-.v-drawers .st.on { transform: translateZ(34px) translateY(-3px); background: linear-gradient(#a06e40, #7e512a); box-shadow: inset 0 1px 0 rgba(255, 220, 170, .45), 0 22px 20px -10px rgba(0, 0, 0, .85); }
-.v-drawers .st.on .st-l { background: #fffaea; box-shadow: 0 0 14px rgba(255, 220, 140, .75); }
-
-/* 3. standing books: cloth covers that lean away on a shelf; the chosen one turns to face you */
-.v-books3d { gap: 16px; padding: 22px 16px 26px; border-radius: 10px; perspective: 900px; background: radial-gradient(ellipse at 50% 0%, rgba(255, 200, 120, .18), transparent 70%), linear-gradient(#24150a, #3a2513); box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7); }
-.v-books3d::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; border-radius: 0 0 10px 10px; background: linear-gradient(#8a5e36, #6a4526 4px, #54351c); }
-.v-books3d .st { aspect-ratio: 3 / 4; padding: 10px 6px 10px 14px; color: #f6e2ac; border-radius: 2px 7px 7px 2px; transform-origin: left center; transform: rotateY(26deg); transform-style: preserve-3d;
-  background: radial-gradient(ellipse at 30% 18%, hsl(var(--h) 45% 46%), transparent 62%), linear-gradient(150deg, hsl(var(--h) 52% 31%), hsl(var(--h) 58% 15%));
-  box-shadow: inset 7px 0 0 -2px rgba(0, 0, 0, .35), inset 9px 0 6px -6px rgba(255, 255, 255, .25), 10px 12px 18px -8px rgba(0, 0, 0, .75); text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
-.v-books3d .st::before { content: ""; position: absolute; inset: 7px 6px 7px 13px; border: 1px solid rgba(220, 184, 102, .7); outline: 1px solid rgba(220, 184, 102, .35); outline-offset: 2px; border-radius: 2px; }
-.v-books3d .st::after { content: ""; position: absolute; top: 3px; bottom: 3px; right: -7px; width: 7px; background: repeating-linear-gradient(#f4ecd6 0 2px, #d8ccb0 2px 3px); transform: rotateY(70deg); transform-origin: left; }
-.v-books3d .st:hover { transform: rotateY(12deg); }
-.v-books3d .st.on { transform: rotateY(0) translateZ(36px) translateY(-6px); box-shadow: inset 7px 0 0 -2px rgba(0, 0, 0, .35), 0 0 0 1px #f4d98f, 0 22px 30px -10px rgba(0, 0, 0, .85), 0 0 26px -6px rgba(244, 217, 143, .55); }
-
-/* 4. stained glass: arched windows of coloured glass and lead; the chosen window is lit */
-.v-glass { gap: 14px; padding: 18px 14px 14px; border-radius: 12px; background: linear-gradient(#3e3830, #27231e); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 30px -20px #000; }
-.v-glass .st { min-height: 9rem; padding: 34px 6px 12px; justify-content: flex-end; color: #fff; border: 3px solid #1b1917; border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px; text-shadow: 0 1px 3px rgba(0, 0, 0, .95);
-  background: repeating-linear-gradient(55deg, transparent 0 17px, rgba(18, 18, 18, .6) 17px 19px), repeating-linear-gradient(-55deg, transparent 0 17px, rgba(18, 18, 18, .6) 17px 19px), radial-gradient(circle at 50% 30%, hsl(var(--h) 92% 72%), hsl(var(--h) 78% 42%) 52%, hsl(calc(var(--h) + 50) 70% 28%));
-  box-shadow: 0 0 0 4px #a89c84, 0 0 0 5px #6d6453, 0 8px 16px rgba(0, 0, 0, .6); filter: saturate(.7) brightness(.78); }
-.v-glass .st-ic { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); }
-.v-glass .st-ic svg { width: 28px; height: 28px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .8)); }
-.v-glass .st:hover { filter: saturate(.9) brightness(.92); }
-.v-glass .st.on { filter: none; box-shadow: 0 0 0 4px #efe3c4, 0 0 0 5px #b9a77e, 0 0 36px 4px hsl(var(--h) 90% 60% / .7); }
-
-/* 5. wax seals: each tab pressed in coloured wax on parchment; the chosen seal is gold */
-.v-seals { gap: 12px 8px; padding: 18px 10px 14px; border-radius: 10px; background: radial-gradient(ellipse at 30% 20%, #faf2dc, #e5d2a8); box-shadow: inset 0 0 34px rgba(130, 85, 30, .4), 0 12px 26px -18px #000; }
-.v-seals .st { padding: 2px; gap: 8px; color: #3b2612; }
-.v-seals .st-ic { width: 64px; height: 64px; border-radius: 47% 53% 50% 50% / 53% 46% 54% 47%; color: hsl(var(--h) 65% 84%); transition: transform .35s cubic-bezier(.2, .8, .2, 1.3);
-  background: radial-gradient(circle at 38% 32%, hsl(var(--h) 68% 56%), hsl(var(--h) 74% 33%) 60%, hsl(var(--h) 80% 19%));
-  box-shadow: inset 0 0 0 5px hsl(var(--h) 70% 27% / .9), inset 0 0 0 7px hsl(var(--h) 70% 46% / .55), 0 4px 8px rgba(80, 30, 10, .45); }
-.v-seals .st-ic svg { width: 28px; height: 28px; filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, .45)) drop-shadow(0 1px 0 rgba(255, 255, 255, .25)); }
-.v-seals .st-l { font: 400 .98rem/1.15 var(--display); }
-.v-seals .st:hover .st-ic { transform: rotate(-4deg) scale(1.04); }
-.v-seals .st.on .st-ic { color: #5a3d0c; transform: rotate(-8deg) scale(1.1); background: radial-gradient(circle at 38% 32%, #fff1b8, #d9a93f 55%, #8a6116); box-shadow: inset 0 0 0 5px #b98a2a, inset 0 0 0 7px #f1d37e, 0 0 0 3px rgba(255, 215, 120, .45), 0 10px 18px rgba(80, 50, 10, .5); }
-.v-seals .st.on .st-l { color: #8a1f1a; }
-
-/* 6. ribbons: satin bookmarks hanging from the head of a book; the chosen one hangs lower, in gold */
-.v-ribbons { align-items: start; gap: 10px; padding: 0 14px 18px; border-top: 14px solid #6a4526; border-radius: 4px 4px 14px 14px; background: linear-gradient(#f4ead2, #e6d6b0); box-shadow: inset 0 12px 10px -10px rgba(0, 0, 0, .4), 0 12px 26px -18px #000; }
-.v-ribbons .st { height: 7.6rem; padding: 14px 4px 28px; justify-content: flex-start; color: #fff7e0; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
-  background: linear-gradient(90deg, hsl(var(--h) 58% 26%), hsl(var(--h) 60% 44%) 42%, hsl(var(--h) 60% 34%) 58%, hsl(var(--h) 58% 22%)); }
-.v-ribbons .st::before { content: ""; position: absolute; inset: 0 5px; border-inline: 1px dashed rgba(255, 255, 255, .35); }
-.v-ribbons .st:hover { height: 8.2rem; }
-.v-ribbons .st.on { height: 9.4rem; color: #3a2606; text-shadow: none; background: linear-gradient(90deg, #a87a26, #f4d98f 42%, #e0b85c 58%, #9c6f1f); }
-
-/* 7. book spines: tall cloth spines on a shelf; the chosen one is drawn out */
-.v-spines { align-items: end; gap: 5px; padding: 20px 16px 16px; border-radius: 8px; background: linear-gradient(#24150a, #3a2513); box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7); }
-.v-spines::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; border-radius: 0 0 8px 8px; background: linear-gradient(#8a5e36, #6a4526 4px, #54351c); }
-.v-spines .st { height: 10rem; padding: 14px 3px; justify-content: space-between; color: #f6e2ac; border-radius: 4px 4px 1px 1px; text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
-  background: linear-gradient(90deg, hsl(var(--h) 45% 14%), hsl(var(--h) 45% 31%) 32%, hsl(var(--h) 45% 24%) 68%, hsl(var(--h) 45% 12%)); box-shadow: 2px 0 3px -1px rgba(0, 0, 0, .5); }
-.v-spines .st::before { content: ""; position: absolute; inset: 7px 0; border-block: 2px double #dcb866; opacity: .85; }
-.v-spines .st-l { writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font-size: .98rem; margin-block: auto 0; }
-.v-spines .st:hover { transform: translateY(-6px); }
-.v-spines .st.on { transform: translateY(-16px); box-shadow: 0 0 0 1px #f4d98f, 0 0 24px -4px rgba(244, 217, 143, .6), 0 16px 14px -10px rgba(0, 0, 0, .8); }
-
-/* 8. illuminated: each tab an initial from a manuscript page, gilt and painted */
-.v-illum { gap: 14px 10px; padding: 18px 12px 14px; border-radius: 6px; background: linear-gradient(90deg, transparent 22px, rgba(163, 36, 29, .35) 22px 23px, transparent 23px), linear-gradient(#f6ecd2, #e8d6ab); border: 1px solid #c9a96a; box-shadow: inset 0 0 44px rgba(140, 90, 30, .35), 0 12px 26px -18px #000; }
-.v-illum .st { padding: 4px 2px; gap: 8px; color: #3b2612; }
-.v-illum .st-ic { display: none; }
-.v-illum .st-x { display: grid; place-items: center; width: 60px; height: 60px; font: 400 2.4rem/1 var(--display); color: #f7e2a2; border: 3px double #c9962d; border-radius: 4px; text-shadow: 0 1px 0 #6a4810, 0 0 10px rgba(255, 215, 120, .6); transition: transform .3s;
-  background: radial-gradient(circle at 70% 75%, hsl(calc(var(--h) + 30) 60% 40% / .6), transparent 45%), radial-gradient(circle at 30% 30%, hsl(var(--h) 60% 42%), hsl(var(--h) 65% 24%));
-  box-shadow: 0 0 0 3px #f3dfa0, 0 0 0 4px #c9962d, 0 5px 10px rgba(80, 50, 10, .35); }
-.v-illum .st-x::after { content: "❦"; position: absolute; right: -13px; bottom: -9px; font-size: .95rem; color: hsl(var(--h) 55% 34%); text-shadow: none; }
-.v-illum .st-x { position: relative; }
-.v-illum .st-l { font: 400 1rem/1.15 var(--display); }
-.v-illum .st:hover .st-x { transform: scale(1.05); }
-.v-illum .st.on .st-x { transform: scale(1.1); color: hsl(var(--h) 65% 22%); text-shadow: none; background: radial-gradient(circle at 30% 30%, #fff0b8, #d7a43a 60%, #9a6b19); }
-.v-illum .st.on .st-l { color: #a3241d; }
-
-/* 9. glass tiles: frosted cards over a soft aurora of colour */
-.v-tiles { gap: 12px; padding: 16px; border-radius: 20px; background: radial-gradient(circle at 12% 18%, rgba(255, 170, 80, .55), transparent 42%), radial-gradient(circle at 88% 26%, rgba(140, 90, 255, .5), transparent 46%), radial-gradient(circle at 48% 110%, rgba(40, 190, 170, .5), transparent 52%), #18121f; box-shadow: 0 16px 30px -20px #000; }
-.v-tiles .st { padding: 14px 6px; border-radius: 15px; color: #fff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 22px -14px rgba(0, 0, 0, .7); }
-.v-tiles .st-ic { width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, hsl(var(--h) 80% 63%), hsl(calc(var(--h) + 40) 75% 44%)); box-shadow: 0 8px 16px -8px hsl(var(--h) 80% 50%), inset 0 1px 0 rgba(255, 255, 255, .4); }
-.v-tiles .st:hover { background: rgba(255, 255, 255, .16); }
-.v-tiles .st.on { transform: translateY(-4px); background: rgba(255, 255, 255, .26); border-color: rgba(255, 232, 175, .95); box-shadow: 0 0 0 1px rgba(255, 232, 175, .6), 0 16px 28px -12px rgba(0, 0, 0, .7); }
-
-/* 10. brass plates: engraved plates on a wooden rail */
-.v-plates { gap: 8px; padding: 10px; border-radius: 10px; background: linear-gradient(#6a4526, #54351c); box-shadow: inset 0 1px 0 rgba(255, 220, 160, .25), 0 8px 18px -12px rgba(0, 0, 0, .7); }
-.v-plates .st { flex-direction: row; gap: 8px; padding: 9px 8px; border-radius: 7px; color: #f3e2bb; background: linear-gradient(#4a2e17, #3a2311); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 220, 160, .15); }
-.v-plates .st-ic svg { width: 19px; height: 19px; }
-.v-plates .st:hover { color: #fff3d6; }
-.v-plates .st.on { color: #2a1c05; background: linear-gradient(#f4d98f, #d4a84c); box-shadow: 0 0 0 1px #f6e2a8, 0 4px 12px -4px rgba(244, 217, 143, .6); }
-
-@media (max-width: 1100px) { .shtabs { --cols: 4; } .v-spines { --cols: 8; } }
 @media (max-width: 760px) {
-  .shsw { justify-content: center; margin: -8px 0 12px; }
-  .shtabs { gap: 9px 8px; }
-  .st { font-size: .76rem; padding: 10px 3px; }
-  .st-ic svg { width: 21px; height: 21px; }
-  .v-folders { gap: 18px 8px; }
-  .v-drawers { padding: 10px; gap: 7px; }
-  .v-drawers .st-l { font-size: .7rem; padding: 2px 2px; }
-  .v-books3d { gap: 12px; padding: 18px 12px 24px; }
-  .v-books3d .st { padding: 8px 4px 8px 11px; }
-  .v-glass { gap: 10px; padding: 14px 10px 12px; }
-  .v-glass .st { min-height: 7.6rem; padding: 26px 3px 10px; }
-  .v-glass .st-ic svg { width: 22px; height: 22px; }
-  .v-seals .st-ic { width: 52px; height: 52px; }
-  .v-seals .st-ic svg { width: 23px; height: 23px; }
-  .v-seals .st-l, .v-illum .st-l { font-size: .84rem; }
-  .v-ribbons { --cols: 8; gap: 5px; padding: 0 10px 16px; }
-  .v-ribbons .st { height: 9.4rem; padding: 10px 2px 22px; gap: 8px; }
-  .v-ribbons .st-l { writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font-size: .8rem; margin-block: auto; }
-  .v-ribbons .st-ic svg { width: 17px; height: 17px; }
-  .v-ribbons .st:hover { height: 9.4rem; }
-  .v-ribbons .st.on { height: 11rem; }
-  .v-spines { gap: 4px; padding: 16px 10px 16px; }
-  .v-spines .st { height: 8.6rem; padding: 10px 2px; }
-  .v-spines .st-l { font-size: .8rem; }
-  .v-spines .st-ic svg { width: 17px; height: 17px; }
-  .v-illum .st-x { width: 50px; height: 50px; font-size: 2rem; }
-  .v-tiles { padding: 12px; gap: 9px; }
-  .v-tiles .st-ic { width: 38px; height: 38px; }
-  .v-plates { --cols: 4; }
-  .v-plates .st { flex-direction: column; gap: 4px; }
+  .shtabs { padding: 0 10px; gap: 5px; scroll-padding-inline: 10px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .st { min-width: 0; padding: 9px 11px 8px; font-size: .84rem; gap: 6px; }
+  .st.on { padding: 12px 14px 12px; }
+  .st-ic svg { width: 18px; height: 18px; }
+  .rack { padding: 14px 12px 18px; border-radius: 14px; }
+  .shsw { justify-content: center; margin: -2px 0 12px; }
+  .rk-face, .rk-lean { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rk-it { padding: 0 6px 16px; }
+  .rk-it .cover { font-size: .5rem; }
+  .rk-pile { flex-basis: 100%; max-width: none; }
+  .rk-up { --row: 12rem; }
+  .rk-flow .rk-it { flex-basis: 108px; margin-right: -22px; }
+  .rk-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rk-card { padding: 10px; gap: 8px; background: linear-gradient(110deg, color-mix(in srgb, var(--c) 85%, #000) 0 40px, rgba(255, 255, 255, .06) 40px); }
+  .rk-co { width: 22px; font-size: 1rem; }
+  .rk-ct b { font-size: .84rem; }
+  .rk-row { padding: 9px 10px; gap: 8px; }
   .tabs button { font-size: .72rem; }
 }
-@media (prefers-reduced-motion: reduce) { .st, .v-seals .st-ic, .v-illum .st-x { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .st, .rk-it .cover, .rk-flat, .rk-card { transition: none; } }
+
+/* the switch on the painting itself */
+.artsw { position: absolute; z-index: 3; right: 16px; top: calc(var(--bar) + 12px); display: flex; align-items: center; gap: 7px; padding: 7px 12px 7px 9px; border-radius: 999px; color: #fff; font-size: .82rem; background: rgba(10, 8, 6, .42); border: 1px solid rgba(255, 255, 255, .25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: .8; transition: opacity .2s, background .2s; }
+.artsw:hover { opacity: 1; background: rgba(10, 8, 6, .6); }
+.artsw svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 760px) { .artsw span { display: none; } .artsw { padding: 7px; right: 12px; } }
 
 
 /* background paintings turned off (S.noart): the places that held one get a soft wash of the theme's colours */
@@ -1419,6 +1407,114 @@ body.welcoming { overflow: hidden; }
 :root.noart .tile, :root.noart .pick .sh, :root.noart .acct-age, :root.noart .qz-art { background: radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--gilt) 28%, transparent), transparent 60%), linear-gradient(160deg, var(--bind2), var(--bind)); }
 :root.noart .credit { display: none; }
 :root.noart .room-door { padding-left: 18px; }
+
+/* Save to My Corner: a ribbon-marked pill, filled once the page is saved */
+.keep { display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px 7px 11px; border-radius: 999px; font: 600 .9rem var(--ui); color: var(--ink); border: 1px solid var(--rule); background: color-mix(in srgb, var(--paper) 70%, transparent); transition: background .2s, border-color .2s, color .2s, transform .15s; }
+.keep svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.keep:hover { border-color: var(--gilt); }
+.keep:active { transform: scale(.96); }
+.keep.on { color: var(--bind-ink); border-color: transparent; background: linear-gradient(135deg, var(--bind2), var(--bind)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gilt) 55%, transparent); }
+.keep.on svg { color: var(--gilt); }
+.keep.sm { padding: 5px 12px 5px 9px; font-size: .84rem; }
+.phead .keep, .plan-t .keep { color: #fff; border-color: rgba(255, 255, 255, .4); background: rgba(10, 8, 6, .38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.phead .keep { margin-top: 16px; }
+.phead .keep.on, .plan-t .keep.on { color: #2a1c05; background: linear-gradient(135deg, #f3d488, var(--gilt)); border-color: transparent; }
+.phead .keep.on svg, .plan-t .keep.on svg { color: #7a1f16; }
+.plan-t .keep { align-self: flex-start; margin-top: 8px; }
+.ch-keep { margin-top: 12px; }
+.bookhead .askrow .keep { padding-block: 9px; }
+details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
+
+/* My Corner: one bookcase filling the rack, cut into partitions two to a row, one for each
+   kind; every partition stands even while empty and holds up to ten */
+.bay { display: grid; grid-template-columns: 1fr 1fr; margin: -6px -8px -10px; }
+.cub { position: relative; min-width: 0; padding: 14px 16px 0; }
+.cub:nth-child(odd):not(:last-child)::after { content: ""; position: absolute; z-index: 1; top: 6px; bottom: 0; right: -6px; width: 12px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, var(--pk3), var(--pk1) 35%, var(--pk2) 70%, var(--pk3)); box-shadow: 4px 0 8px -2px rgba(0, 0, 0, .45), -4px 0 8px -2px rgba(0, 0, 0, .45); }
+.cub:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.cub-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px 10px; }
+.cub-h h3 { font: 400 1.22rem/1.15 var(--display); color: var(--rack-ink); }
+.cub-n { font: 600 .82rem var(--ui); color: var(--rack-ink); padding: 2px 9px; border-radius: 999px; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 1px var(--rk-line); }
+.cub-n i { font-style: normal; color: var(--rk-soft); font-weight: 500; }
+.cub-in.shelf { --row: 11.5rem; --gapr: 18px; padding: 0 8px; min-height: calc(var(--row) + var(--plank) + 18px); flex-wrap: wrap; }
+.cub-empty { flex: 1; align-self: flex-start; height: calc(var(--row) - 14px); margin-top: 4px; display: grid; place-items: center; padding: 0 20px; text-align: center; font: italic 400 .95rem/1.35 var(--read); color: var(--rk-soft); border: 1.5px dashed var(--rk-line); border-bottom: 0; border-radius: 8px 8px 0 0;
+  background: repeating-linear-gradient(90deg, transparent 0 2.6rem, color-mix(in srgb, var(--rack-ink) 5%, transparent) 2.6rem 2.9rem); }
+.shp-mine { margin: -4px 0 0; }
+.corner-page .rack.solo { padding-top: 22px; }
+
+/* Recently viewed, under the library on Today */
+.recent { margin-bottom: 34px; }
+.rv-box { padding: 14px 16px 16px; border-radius: 18px; background: linear-gradient(160deg, var(--leaf), color-mix(in srgb, var(--leaf) 55%, var(--paper))); border: 1px solid var(--rule); box-shadow: 0 16px 30px -26px rgba(0, 0, 0, .6); }
+.rv-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 12px; color: var(--soft); font-size: .9rem; }
+.rv-bar .seg { margin-left: 0; }
+.rv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.rv li { min-width: 0; }
+.rv-it { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 13px; text-align: left; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); transition: border-color .2s, transform .2s, box-shadow .2s; }
+.rv-it:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--gilt)); transform: translateY(-2px); box-shadow: 0 10px 18px -14px rgba(0, 0, 0, .55); }
+.rv-ic { flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: #fbf1d8; background: linear-gradient(145deg, color-mix(in srgb, var(--c) 78%, #fff 22%), var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), 0 3px 6px -3px rgba(0, 0, 0, .5); }
+.rv-ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rv-t { display: grid; gap: 1px; min-width: 0; }
+.rv-t b { font: 600 .96rem/1.25 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-t small { color: var(--soft); font-size: .8rem; }
+.rv-empty { padding: 18px 6px 8px; color: var(--soft); font: italic 1rem var(--read); text-align: center; }
+
+/* History: the days down a gilt thread, each visit a bead on it */
+.hist-page { max-width: 50rem; }
+.hist-kinds { margin: 0 0 26px; }
+.hist-kinds .chip { display: inline-flex; align-items: center; gap: 6px; }
+.hist-kinds .chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hist-kinds em { font-style: normal; font-size: .76rem; opacity: .7; }
+.hist-day { margin-bottom: 26px; }
+.hist-d { position: sticky; top: calc(var(--bar) + 4px); z-index: 2; display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 6px 0; font: 400 1.35rem var(--display); background: linear-gradient(var(--paper) 75%, transparent); }
+.hist-d::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gilt), transparent); }
+.hist-d small { order: 2; font: 600 .78rem var(--ui); color: var(--soft); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--rule); }
+.rv.hist { grid-template-columns: 1fr; gap: 6px; position: relative; padding-left: 26px; }
+.rv.hist::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: linear-gradient(var(--gilt), color-mix(in srgb, var(--gilt) 20%, transparent)); }
+.rv.hist li { position: relative; }
+.rv.hist li::before { content: ""; position: absolute; left: -23px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2px var(--gilt); }
+.hist-none { display: grid; justify-items: center; gap: 10px; padding: 50px 20px; text-align: center; color: var(--soft); font: italic 1.05rem var(--read); }
+.hist-none svg { width: 44px; height: 44px; fill: none; stroke: var(--gilt); stroke-width: 1.4; }
+.hist-foot { margin-top: 30px; text-align: center; }
+
+@media (max-width: 760px) {
+  .bay { grid-template-columns: 1fr; margin: -4px -4px -8px; }
+  .cub { padding: 12px 6px 0; }
+  .cub:nth-child(odd):not(:last-child)::after { display: none; }
+  .cub + .cub { margin-top: 6px; }
+  .cub-in.shelf { --row: 10.5rem; padding: 0 2px; }
+  .rv { grid-template-columns: 1fr; gap: 6px; }
+  .rv-box { padding: 12px; }
+  .rv-bar { justify-content: space-between; }
+  .rv.hist { padding-left: 22px; }
+  .rv.hist li::before { left: -19px; }
+  .rv.hist::before { left: 6px; }
+}
+
+/* My Corner's planks and partitions are mahogany, whatever the theme */
+.bay { --pk1: #a65a37; --pk2: #7a361b; --pk3: #3e170a; }
+
+/* outside the Bible, each book is one plain colour with a glossy, rounded, three-dimensional finish */
+.rack .tome, .rack .tome.kid { border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #000) 0%, var(--c) 9%, color-mix(in srgb, var(--c) 72%, #fff) 30%, var(--c) 52%, color-mix(in srgb, var(--c) 82%, #000) 84%, color-mix(in srgb, var(--c) 50%, #000) 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -3px 0 rgba(0, 0, 0, .25), 4px 0 0 -1px color-mix(in srgb, var(--c) 45%, #000), 6px 6px 10px -3px rgba(0, 0, 0, .65); }
+.rack .tome::before { background: linear-gradient(180deg, rgba(255, 255, 255, .22), transparent 18%, transparent 86%, rgba(0, 0, 0, .25)); }
+.rack .tome::after, .rack .tome.kid::after { inset: 0 auto 0 17%; width: 16%; border: 0; border-radius: 0; opacity: 1; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .42), transparent); }
+.rack .tome .tm-t, .rack .tome.kid .tm-t { color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); max-height: calc(100% - 46px); max-width: calc(100% - 4px); margin-bottom: auto; font-size: .95rem; }
+.rack .tome.long .tm-t { font-size: .78rem; }
+.rack .tome .tm-o, .rack .tome.kid .tm-o { visibility: visible; color: rgba(255, 255, 255, .85); }
+.rack .tome .tm-a, .rack .tome.kid .tm-a { display: block; color: rgba(255, 255, 255, .9); }
+.rack .cover, .rack .cover.kid { color: #fff; border-radius: 3px 8px 8px 3px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 62%, #000) 0 4%, color-mix(in srgb, var(--c) 80%, #fff) 9%, var(--c) 40%, color-mix(in srgb, var(--c) 78%, #000) 100%);
+  box-shadow: inset 7px 0 0 -4px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .35), 3px 3px 0 -1px #f2ead8, 4px 4px 0 -1px rgba(0, 0, 0, .3), 6px 6px 0 -2px #e6dcc4, 12px 16px 20px -10px rgba(0, 0, 0, .75); }
+.rack .cover::before { background: linear-gradient(118deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .14) 30%, transparent 31%, transparent 72%, rgba(255, 255, 255, .08) 100%); z-index: 1; pointer-events: none; }
+.rack .cover .cv-in, .rack .cover.kid .cv-in { border: 0; outline: 0; background: none; box-shadow: none; inset: 9% 10% 9% 14%; }
+.rack .cover .cv-orn, .rack .cover.kid .cv-orn { color: rgba(255, 255, 255, .85); }
+.rack .cover .cv-t, .rack .cover.kid .cv-t { color: #fff; font-weight: 400; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.rack .cover .cv-rule, .rack .cover.kid .cv-rule { background: rgba(255, 255, 255, .7); }
+.rack .cover .cv-by, .rack .cover.kid .cv-by { color: rgba(255, 255, 255, .85); }
+.rack .rk-flat, .rack .rk-flat.kid { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); border-radius: 3px 5px 5px 3px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff) 0%, var(--c) 38%, color-mix(in srgb, var(--c) 72%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset -5px 0 0 -2px #f2ead8, 0 3px 4px -1px rgba(0, 0, 0, .55); }
+.rack .rk-dot { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000)); color: #fff; }
 
 </style>
 <script src="vendor/firebase.js"></script>
@@ -3510,6 +3606,10 @@ function mergeMarks(acct, guest) {
   out.room = acct.room || guest.room || null;
   // the pages each has been to, newest first, with each one kept once
   out.seen = [...(acct.seen || []), ...(guest.seen || [])].sort((x, y) => y.at - x.at).filter((x, i, l) => l.findIndex(y => y.t === x.t && y.id === x.id) === i).slice(0, 84);
+  // the history from both, each visit once; what is saved to My Corner from both, ten of each kind
+  out.hist = [...(acct.hist || []), ...(guest.hist || [])].sort((x, y) => y.at - x.at).filter((x, i, l) => !i || x.at !== l[i - 1].at || x.k !== l[i - 1].k).slice(0, 500);
+  const keep = [...(acct.keep || []), ...(guest.keep || [])].sort((x, y) => y.at - x.at).filter((x, i, l) => l.findIndex(y => y.t === x.t && y.id === x.id) === i);
+  out.keep = [...new Set(keep.map(x => x.t))].flatMap(t => keep.filter(x => x.t === t).slice(0, 10));
   out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
   out.journal = [...(acct.journal || []), ...(guest.journal || []).filter(e => !acct.journal?.some(x => x.id === e.id))];
   return out;
@@ -3842,7 +3942,7 @@ function vStory(id) {
   const s = storyOf(id);
   if (!s) return vStories();
   const i = STORIES.indexOf(s), next = STORIES[i + 1], best = U.quiz.best[`story.${id}`];
-  view().innerHTML = `${pageHead(s.art, s.title, esc(refLabel(s.ref)), '<button class="back" data-go="stories">‹ All stories</button>')}<div class="wrap pagebody"><div class="story">
+  view().innerHTML = `${pageHead(s.art, s.title, esc(refLabel(s.ref)), '<button class="back" data-go="stories">‹ All stories</button>', keepBtn('story', id))}<div class="wrap pagebody"><div class="story">
     ${s.tell.map(p => `<p>${esc(p)}</p>`).join('')}
     <blockquote class="keyv" id="keyv">&nbsp;<cite>${esc(refLabel(s.verse))}</cite></blockquote>
     <div class="story-think"><h3 class="kick">Talk about it</h3><p>${esc(s.think)}</p></div>
@@ -4105,7 +4205,7 @@ async function vBook(k) {
   const b = LIB[k], at = U.bk?.[k], inRoom = roomBooks().includes(k);
   view().innerHTML = `<header class="bookhead" style="--c:${b.c}"><div class="wrap"><button class="back" data-go="library">‹ The library</button>
     <div class="bh">${coverHTML(k, 'big')}<div class="bh-txt"><p class="kick">${esc(SHELVES[b.sh].name)}</p><h1>${esc(b.t)}</h1><p class="bh-by">${esc(b.by)} · ${esc(b.y)}</p><p class="bh-about">${esc(b.about)}</p>
-    <div class="askrow"><button class="btn solid" data-go="book.${k}.${at?.c || 1}">${at ? `Continue · chapter ${at.c}` : 'Start reading'}</button><button class="btn" data-l="room" data-k="${k}">${inRoom ? 'In your reading room ✓' : 'Add to your reading room'}</button></div>
+    <div class="askrow"><button class="btn solid" data-go="book.${k}.${at?.c || 1}">${at ? `Continue · chapter ${at.c}` : 'Start reading'}</button><button class="btn" data-l="room" data-k="${k}">${inRoom ? 'In your reading room ✓' : 'Add to your reading room'}</button>${keepBtn('book', k)}</div>
     <p class="bh-meta">About ${hours(b.n)} of reading${b.tr ? ` · ${esc(b.tr)}` : ''}</p></div></div></div></header>
     <div class="wrap pagebody"><h2 class="group-h">Contents</h2><div class="loading">Opening…</div></div>`;
   const cat = await libCat().catch(() => null);
@@ -4156,39 +4256,111 @@ const LACT = {
 const CLOTHS = ['#6b1f2a', '#1f3b5c', '#2e4d34', '#4a2f1d', '#3b2a4a', '#24434a', '#5a1d1d', '#5b4a1a', '#2f3d55', '#6a2c3e', '#3f5a3a', '#5d2d4b', '#7a3b1c', '#1d4a63'];
 const cloth = id => CLOTHS[hashOf(id) % CLOTHS.length];
 const quizSpines = () => {
-  const child = ageGroup() === 'child', spine = (id, title, sub, go, mark) => spineHTML({ title, sub, c: cloth(id), go, orn: '✎', mark });
+  const child = ageGroup() === 'child', spine = (id, title, sub, go, mark) => ({ title, sub, c: cloth(id), go, orn: '✎', mark });
   return [spine('daily', 'Today’s quiz', 'Daily', 'quiz.daily', U.quiz.daily[todayKey()] !== undefined),
     ...(child ? STORIES.map(s => spine(s.id, s.title, 'Story', `quiz.story.${s.id}`, U.quiz.best[`story.${s.id}`] !== undefined)) : []),
     ...quizLevels().filter(l => !lockOf('', l.id)).map(l => spine(l.id, `${l.name} mix`, 'Mixed', `quiz.mix.${l.id}`, U.quiz.best[`mix.${l.id}`] !== undefined)),
     ...QUIZ_TOPICS.map(t => spine(t.id, t.name, 'Topic', `quiz.${t.id}.beginner`, U.quiz.best[`${t.id}.beginner`] !== undefined)),
     spine('random', 'Random quiz', 'Shuffle', 'quiz.random.10'),
-    ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])].join('');
+    ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])];
 };
-/* My Corner: what the reader has been through, a shelf for each part of Lamplight, most recent
-   first. route() notes each page opened in U.seen as { t: kind, id, at }; the newest few of each
-   kind are kept, and they travel with the rest of the reader's marks. */
-const SEEN_KINDS = 'bible book story topic quiz qa plans'.split(' '), SEEN_EACH = 12;
+/* History: every page the reader opens is noted in U.hist as { k: page, at }, the newest
+   first, up to HIST_MAX. Opening the same page again within half an hour only moves its time. */
+const HIST_MAX = 500, HIST_SKIP = new Set(['today', 'read', 'history', 'admin', 'quiz.ai']);
+function histTok(tok) {
+  const [a, ...r] = tok.split('.');
+  if (/^[1-3A-Z]{3}$/.test(a) && BM[a]) return `${a}.${+r[0] || 1}`;
+  return HIST_SKIP.has(tok) ? '' : tok;
+}
+// earlier versions kept only the newest few pages of each kind, in U.seen; they start the history
+const SEEN_TOK = { bible: id => id, book: id => `book.${id}`, story: id => `story.${id}`, topic: id => `guide.${id}`, quiz: id => `quiz.${id}`, qa: id => id === 'all' ? 'qa' : `qa.${id}`, plans: () => 'plans' };
 function noteSeen(tok) {
-  const [a, ...r] = tok.split('.'), b = r.join('.');
-  const hit = /^[1-3A-Z]{3}$/.test(a) && BM[a] ? ['bible', `${a}.${+r[0] || 1}`]
-    : a === 'book' && LIB[r[0]] ? ['book', r[0]]
-    : a === 'story' && STORIES.some(x => x.id === b) ? ['story', b]
-    : a === 'guide' && GUIDES.some(g => g.id === b) ? ['topic', b]
-    : a === 'quiz' && b && b !== 'ai' && canSave() ? ['quiz', b]
-    : tok === 'qa' || (a === 'qa' && PREACHERS[b]) ? ['qa', b || 'all']
-    : tok === 'plans' ? ['plans', 'plans'] : null;
-  if (!hit) return;
-  const [t, id] = hit, list = (U.seen || []).filter(x => !(x.t === t && x.id === id));
-  list.unshift({ t, id, at: Date.now() });
-  U.seen = SEEN_KINDS.flatMap(k => list.filter(x => x.t === k).slice(0, SEEN_EACH)).sort((x, y) => y.at - x.at);
+  if (!U.hist?.length && U.seen?.length) U.hist = (U.seen || []).map(x => ({ k: SEEN_TOK[x.t]?.(x.id), at: x.at })).filter(x => x.k);
+  const k = histTok(tok), h = U.hist, now = Date.now();
+  if (!k || !histInfo(k)) return;
+  if (h[0]?.k === k && now - h[0].at < 18e5) h[0].at = now; else h.unshift({ k, at: now });
+  if (h.length > HIST_MAX) h.length = HIST_MAX;
   saveUser();
 }
-const seenOf = t => (U.seen || []).filter(x => x.t === t);
-// a spine for a page the reader has been to, or nothing when it is no longer open to them
+const PAGE_NAMES = { topics: 'Topics', people: 'People and nations', saved: 'Saved', journal: 'Journal', library: 'The library', room: 'Reading room', corner: 'My Corner', contents: 'Contents', about: 'About', help: 'Help', quiz: 'Quizzes', host: 'Host a quiz night', account: 'Your account', stories: 'Bible stories', contact: 'Contact', search: 'Search' };
+const HIST_KINDS = [['bible', 'Bible', 'bible', 'Bible'], ['book', 'Books', 'books', 'Book'], ['story', 'Stories', 'stories', 'Story'], ['topic', 'Topics', 'topics', 'Topic'], ['quiz', 'Quizzes', 'quiz', 'Quiz'], ['qa', 'Q&A', 'qa', 'Q&A'], ['plans', 'Plans', 'plans', 'Plan'], ['page', 'Pages', 'corner', 'Page']];
+// what a page in the history is called, its kind and its colour, or nothing for a page no longer there
+function histInfo(k) {
+  const [a, ...r] = k.split('.'), b = r.join('.'), o = (t, title, c = cloth(k)) => title && { t, title, c };
+  if (BM[a]) return o('bible', refLabel(k), cloth(a));
+  if (a === 'intro') return BM[b] && o('bible', `About ${BM[b].name}`, cloth(b));
+  if (a === 'book') { const [bk, n] = r; return LIB[bk] && libOpen(bk) && o('book', n ? `${LIB[bk].s || LIB[bk].t}, chapter ${n}` : LIB[bk].t, LIB[bk].c); }
+  if (a === 'story') { const st = STORIES.find(x => x.id === b); return st && o('story', st.title, cloth(b)); }
+  if (a === 'guide') { const g = GUIDES.find(x => x.id === b); return g && topicFor(g, ageGroup()) && o('topic', g.title, cloth(b)); }
+  if (a === 'quiz' && b) { const sp = seenSpine({ t: 'quiz', id: b }); return sp && o('quiz', sp.title, cloth(b)); }
+  if (a === 'qa' && ageGroup() !== 'child') {
+    if (!b) return o('qa', 'All questions');
+    if (PREACHERS[b]) return o('qa', `Answers from ${PREACHERS[b].name}`, cloth(b));
+    const x = qaOf(b.slice(1)); return x && o('qa', x.q, cloth(x.by));
+  }
+  if (a === 'person') return o('page', people?.find(x => x.id === b)?.name || b.replace(/-/g, ' ').replace(/^./, m => m.toUpperCase()));
+  if (k === 'plans') return o('plans', 'Reading plans');
+  return PAGE_NAMES[k] && o('page', PAGE_NAMES[k]);
+}
+const ago = at => {
+  const m = Math.round((Date.now() - at) / 6e4);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  if (m < 1440) return `${Math.round(m / 60)} h ago`;
+  if (m < 2880) return 'yesterday';
+  return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+const kindOf = t => HIST_KINDS.find(x => x[0] === t);
+const histRow = (e, when) => { const i = histInfo(e.k), [, , ic, kn] = kindOf(i.t); return `<li><button class="rv-it" data-go="${e.k}" style="--c:${i.c}"><span class="rv-ic">${IC[ic]}</span><span class="rv-t"><b>${esc(i.title)}</b><small>${kn} · ${when}</small></span></button></li>`; };
+// the newest pages on Today, each once, ten, thirty or fifty of them (S.recent)
+const RECENT = [10, 30, 50];
+function recentHTML() {
+  const n = RECENT.includes(S.recent) ? S.recent : 10, got = new Set(), list = [];
+  for (const e of U.hist || []) { if (list.length >= n) break; if (!got.has(e.k) && histInfo(e.k)) { got.add(e.k); list.push(e); } }
+  return `<div class="sect-h"><h2>Recently viewed</h2><button data-go="history">Full history</button></div>
+    <div class="rv-box"><div class="rv-bar"><span>Show the last</span><div class="seg" role="group" aria-label="How many to show">${RECENT.map(x => `<button data-recent="${x}" class="${x === n ? 'on' : ''}">${x}</button>`).join('')}</div></div>
+    ${list.length ? `<ol class="rv">${list.map(e => histRow(e, ago(e.at))).join('')}</ol>` : '<p class="rv-empty">The chapters, books, stories, topics and quizzes you open will gather here.</p>'}</div>`;
+}
+// the whole history on a page of its own, by day, with a choice of kind
+let histKind = '';
+function vHistory() {
+  const all = (U.hist || []).filter(e => histInfo(e.k)), list = all.filter(e => !histKind || histInfo(e.k).t === histKind);
+  const day = at => { const d = new Date(at), t = new Date(); t.setHours(0, 0, 0, 0); const n = Math.round((t - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === t.getFullYear() ? undefined : 'numeric' }); };
+  const days = [];
+  for (const e of list) { const d = day(e.at); if (days.at(-1)?.[0] !== d) days.push([d, []]); days.at(-1)[1].push(e); }
+  const n = t => all.filter(e => histInfo(e.k).t === t).length;
+  view().innerHTML = `${pageHead('morning', 'History', `Everything you have opened in Lamplight, the newest first. ${all.length ? `${all.length} ${all.length === 1 ? 'page' : 'pages'} so far.` : ''}`)}<div class="wrap pagebody hist-page">
+    <div class="chips hist-kinds"><button class="chip${histKind ? '' : ' on'}" data-histk="">All <em>${all.length}</em></button>${HIST_KINDS.filter(([t]) => n(t)).map(([t, name, ic]) => `<button class="chip${histKind === t ? ' on' : ''}" data-histk="${t}">${IC[ic]}${name} <em>${n(t)}</em></button>`).join('')}</div>
+    ${days.length ? days.map(([d, es]) => `<section class="hist-day"><h2 class="hist-d"><span>${esc(d)}</span><small>${es.length}</small></h2><ol class="rv hist">${es.map(e => histRow(e, new Date(e.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))).join('')}</ol></section>`).join('')
+      : `<div class="hist-none">${IC.corner}<p>Nothing here yet. Open a chapter, a book or a story and it will be noted here.</p></div>`}
+    ${all.length ? '<p class="hist-foot"><button class="btn" data-l="clearhist">Clear the history</button></p>' : ''}</div>`;
+}
+LACT.clearhist = () => { if (!confirm('Clear your whole history? This cannot be undone.')) return; U.hist = []; U.seen = []; saveUser(); vHistory(); toast('History cleared'); };
+
+/* My Corner holds only what the reader saves to it, with the Save to My Corner button on a
+   chapter, a book, a story, a topic, a quiz, a question or a plan. U.keep lists them as
+   { t: kind, id, at }; each kind keeps its newest ten, so saving an eleventh lets the oldest go. */
+const KEEP_EACH = 10, KEEP_KINDS = 'bible book story topic quiz qa plans'.split(' ');
+const qaId = x => hashOf(x.q).toString(36);
+const qaOf = id => QA.find(x => qaId(x) === id);
+const kept = (t, id) => (U.keep || []).some(x => x.t === t && x.id === id);
+const keptOf = t => (U.keep || []).filter(x => x.t === t);
+function toggleKeep(t, id) {
+  const was = kept(t, id), list = (U.keep || []).filter(x => !(x.t === t && x.id === id)), full = !was && keptOf(t).length >= KEEP_EACH;
+  if (!was) list.unshift({ t, id, at: Date.now() });
+  U.keep = KEEP_KINDS.flatMap(k => list.filter(x => x.t === k).sort((x, y) => y.at - x.at).slice(0, KEEP_EACH));
+  saveUser();
+  toast(was ? 'Taken out of My Corner' : full ? 'Saved to My Corner. The oldest made room for it.' : 'Saved to My Corner');
+}
+function keepBtn(t, id, small) {
+  const on = kept(t, id);
+  return `<button class="keep${on ? ' on' : ''}${small ? ' sm' : ''}" data-keep="${t}|${id}" aria-pressed="${on}" title="${on ? 'Take it out of My Corner' : 'Save it to My Corner'}">${on ? IC.kept : IC.keep}<span>${on ? 'In My Corner' : 'Save to My Corner'}</span></button>`;
+}
+// the book for a page the reader has been to, or nothing when it is no longer open to them
 function seenSpine({ t, id }) {
-  const spine = (title, sub, go, orn) => spineHTML({ title, sub, c: cloth(id), go, orn });
+  const spine = (title, sub, go, orn) => ({ title, sub, c: cloth(id), go, orn });
   if (t === 'bible') { const [bk] = id.split('.'); return BM[bk] && spine(refLabel(id), trShort(readTr()), id, '✠'); }
-  if (t === 'book') { if (!libOpen(id)) return ''; const at = U.bk?.[id]; return spineHTML({ title: LIB[id].s || LIB[id].t, sub: at ? `Ch. ${at.c}` : LIB[id].by.split(',')[0].split(' ').at(-1), label: LIB[id].t, c: LIB[id].c, go: at ? `book.${id}.${at.c}` : `book.${id}`, orn: SHELVES[LIB[id].sh].orn, kid: LIB[id].for === 'kids' }); }
+  if (t === 'book') { if (!libOpen(id)) return ''; const at = U.bk?.[id]; return { ...libItem(id), sub: at ? `Ch. ${at.c}` : libItem(id).sub, go: at ? `book.${id}.${at.c}` : `book.${id}`, mark: false }; }
   if (t === 'story') { const st = STORIES.find(x => x.id === id); return st && spine(st.title, refLabel(st.ref).split(' ')[0], `story.${id}`, '★'); }
   if (t === 'topic') { const g = GUIDES.find(x => x.id === id); return g && topicFor(g, ageGroup()) && spine(g.title, `${Object.keys(U.guide[id] || {}).length}/${g.readings.length}`, `guide.${id}`, '✦'); }
   if (t === 'quiz') {
@@ -4200,45 +4372,79 @@ function seenSpine({ t, id }) {
     return topicOf(a) && levelOf(b) && !lockOf(a, b) && spine(`${topicOf(a).name} (${levelOf(b).name})`, sub, `quiz.${id}`, '✎');
   }
   if (t === 'qa') return ageGroup() !== 'child' && (id === 'all' ? spine('All questions', `${QA.length} Q&A`, 'qa', '❝') : PREACHERS[id] && spine(PREACHERS[id].name, `${QA.filter(x => x.by === id).length} Q&A`, `qa.${id}`, '❝'));
-  if (t === 'plans') return PLANS[U.plan] ? spineHTML({ title: PLANS[U.plan].name, sub: `${Object.keys(U.planDone[U.plan] || {}).length}/${planDays(U.plan).length}`, c: cloth(U.plan), go: 'plans', orn: '❧', mark: true }) : spine('Reading plans', 'Choose', 'plans', '❧');
+  if (t === 'plans') return PLANS[U.plan] ? { title: PLANS[U.plan].name, sub: `${Object.keys(U.planDone[U.plan] || {}).length}/${planDays(U.plan).length}`, c: cloth(U.plan), go: 'plans', orn: '❧', mark: true } : spine('Reading plans', 'Choose', 'plans', '❧');
   return '';
 }
-const CORNER = [['book', 'Books you have opened'], ['bible', 'Bible chapters'], ['story', 'Bible stories'], ['topic', 'Topics'], ['quiz', 'Quizzes'], ['qa', 'Questions and answers'], ['plans', 'Reading plans']];
+// a saved question or plan, which the history's books above do not cover
+function keepSpine(x) {
+  if (x.t === 'qa') { const q = qaOf(x.id); return q && ageGroup() !== 'child' && { title: q.q.length > 34 ? q.q.slice(0, 32).replace(/\s+\S*$/, '') + '…' : q.q, sub: PREACHERS[q.by].name.split(' ').at(-1), label: q.q, c: cloth(q.by), go: `qa.n${x.id}`, orn: '❝' }; }
+  if (x.t === 'plans') { const p = PLANS[x.id]; return p && { title: p.name, sub: `${p.days} days`, c: cloth(x.id), go: 'plans', orn: '❧', mark: U.plan === x.id }; }
+  return seenSpine(x);
+}
+// a bookcase of partitions, one for each kind, every one standing even while empty
+const CORNER = [
+  ['bible', 'Bible chapters', 'Save a chapter from the button under its title.'],
+  ['book', 'Christian books', 'Save a book from its page in the library.'],
+  ['story', 'Bible stories', 'Save a story from the top of its page.'],
+  ['plans', 'Reading plans', 'Save a plan from the Reading plans page.'],
+  ['topic', 'Topics', 'Save a topic from the top of its page.'],
+  ['quiz', 'Quizzes', 'Save a quiz from the top of the quiz.'],
+  ['qa', 'Questions and answers', 'Save a question from under its answer.']];
 function cornerHTML() {
-  const room = roomBooks();
-  const secs = [room.length && ['Your reading room', caseHTML(room), roomDoor()],
-    ...CORNER.map(([t, name]) => { const sp = seenOf(t).map(seenSpine).filter(Boolean); return sp.length && [name, caseOf(sp.join(''))]; })].filter(Boolean);
-  return `${secs.map(([h, ...body]) => `<section class="corner-sec"><h3 class="kick">${esc(h)}</h3>${body.join('')}</section>`).join('')}
-    <p class="lib-line corner-note">${secs.length > 1 ? 'What you open across Lamplight gathers here, the most recent first.' : 'As you read chapters, open books and stories, work through topics, play quizzes and follow a plan, they gather here, each on its own shelf.'}</p>`;
+  const secs = CORNER.filter(([t]) => !(t === 'qa' && ageGroup() === 'child'));
+  return `<div class="bay">${secs.map(([t, name, hint]) => {
+    const items = keptOf(t).map(keepSpine).filter(Boolean);
+    return `<section class="cub"><header class="cub-h"><h3>${esc(name)}</h3><span class="cub-n" title="Up to ${KEEP_EACH}">${items.length}<i>/${KEEP_EACH}</i></span></header>
+      <div class="cub-in shelf tomes">${items.length ? items.map(spineHTML).join('') : `<p class="cub-empty">${esc(hint)}</p>`}</div></section>`;
+  }).join('')}</div>`;
 }
 const SHELF_TABS = [
   { id: 'bible', ic: 'bible', h: 32, name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
-  { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], body: () => caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))) },
-  { id: 'mine', ic: 'corner', h: 190, name: 'My Corner', more: ['room', 'Your reading room'], body: cornerHTML },
-  { id: 'stories', ic: 'stories', h: 46, name: 'Bible Stories', more: ['stories', 'All stories'], body: () => caseOf(STORIES.map(s => spineHTML({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' })).join('')) },
-  { id: 'topics', ic: 'topics', h: 150, name: 'Topics', more: ['topics', 'All topics'], body: () => caseOf(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => spineHTML({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length })).join('')) },
-  { id: 'quiz', ic: 'quiz', h: 268, name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => caseOf(quizSpines()) },
-  { id: 'qa', ic: 'qa', h: 214, name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
-  { id: 'plans', ic: 'plans', h: 14, name: 'Reading Plans', more: ['plans', 'All plans'], body: () => caseOf(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => spineHTML({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id })).join('')) },
+  { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], body: () => rackHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))).map(libItem)) },
+  { id: 'mine', ic: 'corner', h: 190, name: 'My Corner', more: ['history', 'Your history'], body: cornerHTML },
+  { id: 'stories', ic: 'stories', h: 46, name: 'Bible Stories', more: ['stories', 'All stories'], body: () => rackHTML(STORIES.map(s => ({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' }))) },
+  { id: 'topics', ic: 'topics', h: 150, name: 'Topics', more: ['topics', 'All topics'], body: () => rackHTML(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => ({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length }))) },
+  { id: 'quiz', ic: 'quiz', h: 268, name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => rackHTML(quizSpines()) },
+  { id: 'qa', ic: 'qa', h: 214, name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => rackHTML([...new Set(QA.map(x => x.by))].map(k => ({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' }))) },
+  { id: 'plans', ic: 'plans', h: 14, name: 'Reading Plans', more: ['plans', 'All plans'], body: () => rackHTML(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => ({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id }))) },
 ];
 const shelfTabs = () => SHELF_TABS.filter(t => !(t.adult && ageGroup() === 'child'));
 let shelfTab = 'bible';
 const roomDoor = () => { const now = reading()[0]; return `<a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a>`; };
-// ten ways to draw the tabs, chosen with the arrows beside the heading and kept in S.shview.
-// Each tab carries an icon, its first letter and a hue (--h) that every view colours it by.
-const SH_VIEWS = [['folders', 'Folders'], ['drawers', 'Card catalogue'], ['books3d', 'Standing books'], ['glass', 'Stained glass'], ['seals', 'Wax seals'],
-  ['ribbons', 'Ribbons'], ['spines', 'Book spines'], ['illum', 'Illuminated'], ['tiles', 'Glass tiles'], ['plates', 'Brass plates']];
-const shView = () => Math.max(0, SH_VIEWS.findIndex(([k]) => k === S.shview));
+/* each book on the rack is { title, sub, label, c: cloth colour, go, orn: ornament, kid, mark },
+   drawn in one of seven arrangements, chosen in the rack and kept in S.arr. The Bible keeps
+   its own upright shelf. */
+const ARRS = [['face', 'Face out'], ['up', 'Upright'], ['stack', 'Stacked'], ['lean', 'Leaning display'], ['flow', 'Carousel'], ['cards', 'Cards'], ['list', 'Catalogue']];
+const arrAt = () => Math.max(0, ARRS.findIndex(([k]) => k === S.arr));
+const libItem = k => { const b = LIB[k]; return { title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
+const itemCover = o => `<span class="cover${o.kid ? ' kid' : ''}" style="--c:${o.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${o.orn}</span><b class="cv-t">${esc(o.title)}</b><span class="cv-rule"></span><span class="cv-by">${esc(o.sub)}</span></span>${o.mark ? '<i class="rk-mk"></i>' : ''}</span>`;
+const itemBtn = (o, cls, inner) => `<button class="${cls}" style="--c:${o.c}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+function rackHTML(items) {
+  if (!items.length) return '';
+  const a = ARRS[arrAt()][0];
+  if (a === 'up') return `<div class="shelf tomes rk-up">${items.map(spineHTML).join('')}</div>`;
+  if (a === 'stack') {
+    // piles of up to five books lying flat, each a little narrower or wider than the next
+    const piles = [];
+    for (let i = 0; i < items.length; i += 5) piles.push(items.slice(i, i + 5));
+    return `<div class="rk-stack">${piles.map(p => `<div class="rk-pile">${p.map((o, i) => itemBtn(o, `rk-flat${o.kid ? ' kid' : ''}`, `<span class="rk-ft">${esc(o.title)}</span><span class="rk-fs">${esc(o.sub)}</span>${o.mark ? '<i class="rk-mk"></i>' : ''}`).replace('style="', `style="--w:${86 + (hashOf(o.go) % 15)}%;--r:${(hashOf(o.go) % 5) - 2}deg;`)).join('')}</div>`).join('')}</div>`;
+  }
+  if (a === 'cards') return `<div class="rk-cards">${items.map(o => itemBtn(o, 'rk-card', `<span class="rk-co">${o.orn}</span><span class="rk-ct"><b>${esc(o.title)}</b><small>${esc(o.sub)}</small></span>${o.mark ? '<i class="rk-mk"></i>' : ''}`)).join('')}</div>`;
+  if (a === 'list') return `<div class="rk-list">${items.map(o => itemBtn(o, 'rk-row', `<span class="rk-dot">${o.orn}</span><b>${esc(o.title)}</b><small>${esc(o.sub)}</small>${o.mark ? '<em>Started</em>' : ''}${IC.right}`)).join('')}</div>`;
+  return `<div class="rk-${a}">${items.map(o => itemBtn(o, 'rk-it', `${itemCover(o)}<span class="rk-t">${esc(o.title)}</span>`)).join('')}</div>`;
+}
 function homeShelfHTML() {
-  const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0], v = shView();
+  const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0], ti = tabs.indexOf(t), a = arrAt();
   return `<div class="sect-h"><h2>The library</h2><button data-go="${t.more[0]}">${t.more[1]}</button></div>
-    <div class="shsw" aria-label="How the tabs look"><button data-shs="-1" aria-label="Previous look">${IC.left}</button><span><b>${SH_VIEWS[v][1]}</b><small>${v + 1} of ${SH_VIEWS.length}</small></span><button data-shs="1" aria-label="Next look">${IC.right}</button></div>
-    <div class="shtabs v-${SH_VIEWS[v][0]}" role="tablist" aria-label="Shelf">${tabs.map((x, i) => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="st${x === t ? ' on' : ''}" style="--h:${x.h};--i:${i}"><span class="st-x" aria-hidden="true">${esc(x.name[0])}</span><span class="st-ic" aria-hidden="true">${IC[x.ic]}</span><span class="st-l">${esc(x.name)}</span></button>`).join('')}</div>
-    <div class="shpanel shp-${t.id}" role="tabpanel">${t.body()}</div>`;
+    <div class="shfolder">
+    <div class="shtabs" role="tablist" aria-label="Shelf">${tabs.map(x => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="st${x === t ? ' on' : ''}" style="--h:${x.h}"><span class="st-ic" aria-hidden="true">${IC[x.ic]}</span><span class="st-l">${esc(x.name)}</span></button>`).join('')}</div>
+    <div class="rack${ti === 0 ? ' first' : ''}" role="tabpanel">
+      ${t.id === 'bible' || t.id === 'mine' ? '' : `<div class="shsw" aria-label="How the books are arranged"><button data-arr="-1" aria-label="Previous arrangement">${IC.left}</button><span><b>${ARRS[a][1]}</b><small>${a + 1} of ${ARRS.length}</small></span><button data-arr="1" aria-label="Next arrangement">${IC.right}</button></div>`}
+      <div class="shpanel shp-${t.id}">${t.body()}</div></div></div>`;
 }
 // My Corner as a page of its own, for the bar along the bottom on phones
 function vCorner() {
-  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have been through across Lamplight, the most recent first.')}<div class="wrap pagebody corner-page">${cornerHTML()}</div>`;
+  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have saved, ten of each kind. Save an eleventh and the oldest makes room.')}<div class="wrap pagebody corner-page"><div class="rack solo">${cornerHTML()}</div></div>`;
 }
 
 'use strict';
@@ -4264,7 +4470,11 @@ const IC = {
   more: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16.5l-6-4-6 4z"/></svg>',
   menu: '<svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>',
   home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>',
+  pic: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4.5 3.5"/></svg>',
+  nopic: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4.5 3.5M3 3l18 18"/></svg>',
   // the library shelf's tabs
+  keep: '<svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z"/><path d="M12 7.5v5M9.5 10h5"/></svg>',
+  kept: '<svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z" fill="currentColor"/></svg>',
   bible: '<svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M12 6.5v5M9.8 8.5h4.4"/></svg>',
   books: '<svg viewBox="0 0 24 24"><path d="M4 5h4v15H4zM9 5h4v15H9zM14.2 6.2l3.8-1 3.6 13.6-3.8 1z"/><path d="M4 8.5h4M9 8.5h4M4 16.5h4M9 16.5h4"/></svg>',
   corner: '<svg viewBox="0 0 24 24"><path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3"/><path d="M4 12.5a2 2 0 0 1 4 0V15h8v-2.5a2 2 0 0 1 4 0V18H4z"/><path d="M6 18v2M18 18v2"/></svg>',
@@ -4302,8 +4512,13 @@ function artImg(slug, small, eager, keep) {
   return `<img class="art" ${xl} src="art/${slug}${small ? '-s' : ''}.webp" alt="${esc(a[0])} by ${esc(a[1])}" style="object-position:${a[3]}" ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}>`;
 }
 const artCredit = slug => `${esc(ART[slug][1])}, <i>${esc(ART[slug][0])}</i>, ${esc(ART[slug][2])}`;
-function pageHead(slug, title, sub = '', back = '') {
-  return `<header class="phead">${artImg(slug, false, true)}<div class="wrap">${back}<h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div><span class="credit">${artCredit(slug)}</span></header>`;
+// extra goes under the title, such as the button that saves the page to My Corner
+function pageHead(slug, title, sub = '', back = '', extra = '') {
+  return `<header class="phead">${artImg(slug, false, true)}${artSwitch()}<div class="wrap">${back}<h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}${extra}</div><span class="credit">${artCredit(slug)}</span></header>`;
+}
+// a button on the painting itself that hides the paintings, or brings them back
+function artSwitch() {
+  return `<button class="artsw" data-act="toggleart" aria-pressed="${!S.noart}" title="${S.noart ? 'Show the paintings' : 'Hide the paintings'}" aria-label="${S.noart ? 'Show the background paintings' : 'Hide the background paintings'}">${S.noart ? IC.pic : IC.nopic}<span>${S.noart ? 'Show painting' : 'Hide painting'}</span></button>`;
 }
 const TR = { BSB: 'Berean Standard Bible', KJV: 'King James Version', WEB: 'World English Bible' };
 // the Bible itself can also be read in Tamil or Malayalam, in the Indian Revised Version; the rest of the app stays in English
@@ -4324,7 +4539,7 @@ const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
 // owner is the account these marks belong to, '' for a guest's
-const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, seen: [], pass: '', play: '', owner: '', at: 0 };
+const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, seen: [], keep: [], hist: [], pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
 // the defaults changed to Ember, Literata and larger text; every reader moves to them once (dv marks it)
 if ((S.dv || 0) < 2) { Object.assign(S, { theme: 'ember', font: DEF.font, size: DEF.size, dv: 2 }, S.age === 'aged' ? AGED_READING : {}); put('lamp.set', S); }
@@ -4565,13 +4780,14 @@ function route(scroll = true, tok) {
   if (tok === 'library') return vLibrary();
   if (tok === 'room') return vRoom();
   if (tok === 'corner') return vCorner();
+  if (tok === 'history') return vHistory();
   if (a === 'book') { const [k, n] = b.split('.'); return n ? vBookCh(k, Math.max(1, +n || 1)) : vBook(k); }
   if (tok === 'contents') return vContents();
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
   if (tok === 'qa') return vQA();
   // one preacher's answers, from their spine on the Q&A shelf
-  if (a === 'qa') { vQA(); return PREACHERS[b] && qaFilter(b); }
+  if (a === 'qa') { vQA(); return PREACHERS[b] ? qaFilter(b) : qaOpen(b.slice(1)); }
   // quizzes keep scores, so they need an account
   if ((tok === 'quiz' || a === 'quiz' || tok === 'host') && !canSave()) { view().innerHTML = lockedHTML('philosopher', 'Quizzes', 'Quizzes'); return; }
   if (tok === 'quiz') return vQuiz();
@@ -4640,9 +4856,10 @@ function vToday() {
     <div class="glass">
       <div><h3>${U.last ? 'Continue reading' : 'Start reading'}</h3><button class="big" data-go="${last}">${esc(refLabel(last))}</button><small>${readN ? `${readN} of 1,189 chapters read` : U.last ? 'Pick up where you left off' : 'John is a good place to begin'}</small><div class="meter"><i style="width:${readN / 11.89}%"></i></div></div>
       <div><h3>Reading plan</h3>${np ? `<button class="big" data-go="${np.day[0]}">${esc(dayLabel(np.day))}</button><small>Day ${np.i + 1} of ${np.total}</small>` : `<button class="big" data-go="plans">Choose a plan</button><small>The Bible in a year, the Gospels in a month and more</small>`}</div>
-    </div></div><span class="credit" id="herocred">${artCredit(k)}</span></section>
+    </div></div>${artSwitch()}<span class="credit" id="herocred">${artCredit(k)}</span></section>
   <div class="wrap home">
     <section id="homeshelf">${homeShelfHTML()}</section>
+    <section id="recent" class="recent">${recentHTML()}</section>
     ${group === 'child' ? `<section><div class="sect-h"><h2>Bible stories</h2><button data-go="stories">All ${STORIES.length} stories</button></div><div class="tiles">${[story, ...moreStories].map(storyTile).join('')}</div></section>` : ''}
     <section><div class="sect-h"><h2>Where you are today</h2><button data-go="topics">All ${GUIDES.filter(g => topicFor(g, group)).length} topics</button></div><div class="tiles">${picks.map(tileHTML).join('')}</div></section>
     <section class="qz-daily qz-home"><div><h2 class="group-h">Today's quiz</h2><p>${U.quiz.daily[todayKey()] === undefined ? 'Five questions from across the Bible, new every day.' : `You scored ${U.quiz.daily[todayKey()]} of 5 today.`}</p></div><div class="qz-daily-go"><button class="btn solid" data-go="${U.quiz.daily[todayKey()] === undefined ? 'quiz.daily' : 'quiz'}">${U.quiz.daily[todayKey()] === undefined ? 'Start today\'s quiz' : 'More quizzes'}</button></div></section>
@@ -4740,7 +4957,7 @@ async function vRead(tok) {
       ${bmk ? '<div class="ribbon" aria-hidden="true"></div>' : ''}
       <div class="banner"><img src="art/${slug}.webp" alt="${esc(ART[slug][0])} by ${esc(ART[slug][1])}" style="object-position:${ART[slug][3]}" decoding="async"></div>
       <div class="page-in">
-        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1 id="chtitle" lang="${S.lang}">${esc(chTitle(p.b, c, names))}</h1><span class="credit">${artCredit(slug)}</span>${trSwitch()}${c === 1 ? factsHTML(R.sum) : ''}</header>
+        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1 id="chtitle" lang="${S.lang}">${esc(chTitle(p.b, c, names))}</h1><span class="credit">${artCredit(slug)}</span><div class="ch-keep">${keepBtn('bible', chapterKey(p.b, c))}</div>${trSwitch()}${c === 1 ? factsHTML(R.sum) : ''}</header>
         <div class="orn" aria-hidden="true"><i></i></div>
         <div class="text ${S.perverse || S.mode === 'under' ? 'perverse' : ''}" id="text" lang="${S.lang}">${renderText(data, p.b, c, R.st)}</div>
         <div class="endnav">
@@ -5051,7 +5268,7 @@ function vGuide(id) {
   const g = GUIDES.find(x => x.id === id);
   if (!g || !topicFor(g, ageGroup())) return vTopics();
   const dn = U.guide[id] || {};
-  view().innerHTML = `${pageHead(GUIDE_ART[id], g.title, esc(g.line), '<button class="back" data-go="topics">‹ All topics</button>')}<div class="wrap">
+  view().innerHTML = `${pageHead(GUIDE_ART[id], g.title, esc(g.line), '<button class="back" data-go="topics">‹ All topics</button>', keepBtn('topic', id))}<div class="wrap">
   <div class="guide"><div>
     <p class="lede">${esc(g.intro)}</p>
     <blockquote class="keyv" id="keyv">&nbsp;<cite>${esc(refLabel(g.key))}</cite></blockquote>
@@ -5117,7 +5334,7 @@ function vPlans() {
     const n = Object.keys(U.planDone[id] || {}).length, t = planDays(id).length, locked = p.supporter && !has('supporter') && active !== id;
     return `<div class="tile wide plan-t">${artImg(p.art, false)}<h3>${esc(p.name)}</h3><p>${esc(p.d)}${n ? ` ${n} of ${t} days done.` : ''}</p>${locked
       ? (SUPPORT ? '<button class="btn" data-go="support">Supporter plan</button>' : '<button class="btn" disabled>Coming later</button>')
-      : `<button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button>`}</div>`;
+      : `<button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button>`}${keepBtn('plans', id, true)}</div>`;
   };
   const extra = Object.entries(PLANS).filter(([id, p]) => p.supporter && (SELLS || has('supporter') || active === id));
   let h = `${pageHead('wanderer', 'Reading plans', 'Pick one and work through it at your own pace. A missed day stays where you left it.')}<div class="wrap pagebody">`;
@@ -5415,12 +5632,12 @@ function vQA() {
   <div class="tfind"><input id="qf" type="search" placeholder="Find a question: prayer, anger, heaven…" aria-label="Find a question" autocomplete="off"><span class="status" id="qfn">${QA.length} questions</span></div>
   <div class="chips tjump"><button class="chip on" data-qaby="">All preachers</button>${used.map(k => `<button class="chip" data-qaby="${k}">${esc(PREACHERS[k].name)}</button>`).join('')}</div>
   <p class="src qa-note">Every answer is an exact quotation from the preacher's own published work, written in the language of their day. "In plain words" is a short summary added by this app. These are their own views, and faithful Christians sometimes differ.</p>
-  ${groups.map(g => `<section class="block qgroup"><h2 class="group-h">${esc(g)}</h2>${QA.filter(x => x.g === g).map((x, i) => `<details class="qa" data-by="${x.by}" ${g === groups[0] && i === 0 ? 'open' : ''}>
+  ${groups.map(g => `<section class="block qgroup"><h2 class="group-h">${esc(g)}</h2>${QA.filter(x => x.g === g).map((x, i) => `<details class="qa" data-by="${x.by}" data-qid="${qaId(x)}" ${g === groups[0] && i === 0 ? 'open' : ''}>
     <summary>${esc(x.q)}<span class="qa-who">${esc(PREACHERS[x.by].name)}</span></summary>
     <div class="qa-body">${x.a.map(p => `<blockquote>${esc(p.replace(/--/g, '—'))}</blockquote>`).join('')}
     <p class="qa-cite">${esc(PREACHERS[x.by].name)}, <a class="rf" href="https://www.gutenberg.org/ebooks/${x.gid}" target="_blank" rel="noopener"><i>${esc(x.book)}</i></a>, ${esc(x.year)}</p>
     <p class="qa-plain"><b>In plain words:</b> ${esc(x.plain)}</p>
-    <div class="qa-acts"><button class="btn" data-go="${x.ref}">Read ${esc(refLabel(x.ref))}</button><button class="btn" data-go="guide.${x.topic}">Topic: ${esc(GUIDES.find(g2 => g2.id === x.topic).title)}</button></div></div></details>`).join('')}</section>`).join('')}
+    <div class="qa-acts"><button class="btn" data-go="${x.ref}">Read ${esc(refLabel(x.ref))}</button><button class="btn" data-go="guide.${x.topic}">Topic: ${esc(GUIDES.find(g2 => g2.id === x.topic).title)}</button>${keepBtn('qa', qaId(x), true)}</div></div></details>`).join('')}</section>`).join('')}
   <section class="block"><div class="sect-h"><h2>Answers from modern teachers</h2></div>
     <p class="qa-lead">The work of more recent preachers is still under copyright, so it can't be reproduced here. Their ministries publish it free on their own sites.</p>
     <div class="modern">${MODERN.map(([who, name, line, url]) => `<a class="mod" href="${url}" target="_blank" rel="noopener"><b>${esc(who)}</b><span>${esc(name)}</span><small>${esc(line)}</small></a>`).join('')}</div></section>
@@ -5429,6 +5646,15 @@ function vQA() {
   <section class="block"><h2 class="group-h">About these preachers</h2><div class="alpha">${used.map(k => `<p class="qa-bio"><b>${esc(PREACHERS[k].name)}</b> (${esc(PREACHERS[k].dates)}). ${esc(PREACHERS[k].note)}</p>`).join('')}</div></section></div>`;
   showReads();
 }
+// one question from My Corner or the history, opened where it stands
+function qaOpen(id) {
+  const d = $(`details.qa[data-qid="${id}"]`);
+  if (!d) return;
+  $$('details.qa[open]').forEach(x => { x.open = false; });
+  d.open = true; d.scrollIntoView({ block: 'start' });
+}
+// a question opened by hand is noted in the history too
+document.addEventListener('click', e => { const sm = e.target.closest?.('details.qa > summary'); if (sm && !sm.parentElement.open) noteSeen(`qa.n${sm.parentElement.dataset.qid}`); });
 function qaFilter(by) {
   if (by !== undefined) { qaBy = by; $$('[data-qaby]').forEach(b => b.classList.toggle('on', b.dataset.qaby === by)); }
   const q = $('#qf').value.trim().toLowerCase();
@@ -5722,7 +5948,7 @@ async function vQuizPlay(id) {
     title = t === 'mix' ? `Mixed ${lv.name.toLowerCase()} quiz` : topicOf(t).name; sub = `${lv.name} · ${qs.length} questions`; art = t === 'mix' ? 'philosopher' : topicOf(t).art;
   }
   QZ = { id, i: 0, score: 0, missed: [], qs: asked(qs) };
-  view().innerHTML = `${pageHead(art, title, esc(sub), '<button class="back" data-go="quiz">‹ All quizzes</button>').replace('class="phead"', 'class="phead slim"')}<div class="wrap pagebody"><div class="qz" id="qz"></div></div>`;
+  view().innerHTML = `${pageHead(art, title, esc(sub), '<button class="back" data-go="quiz">‹ All quizzes</button>', id === 'ai' ? '' : keepBtn('quiz', id)).replace('class="phead"', 'class="phead slim"')}<div class="wrap pagebody"><div class="qz" id="qz"></div></div>`;
   renderQ();
 }
 function renderQ() {
@@ -5999,6 +6225,7 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Copying is blocked here. Select the text instead.'); }
 }
 const ACT = {
+  toggleart() { S.noart = !S.noart; saveSet(); setTheme(); const y = scrollY; route(false, current); scrollTo(0, y); },
   adminrefresh: () => { vAdmin(); },
   navmenu: navMenu,
   back: () => { if (!$('#overlay').hidden || !$('#drawer').hidden) return closeAll(); if (depth > 0) history.back(); },
@@ -6066,8 +6293,24 @@ document.addEventListener('click', e => {
   if ((el = c('[data-showask]'))) { const a = U.asks[+el.dataset.showask]; $('#hq').value = a.q; return renderAnswer(a.q, a.a); }
   if ((el = c('[data-j]'))) return JACT[el.dataset.j]?.(el);
   if ((el = c('[data-l]'))) return LACT[el.dataset.l]?.(el);
-  if ((el = c('[data-shtab]'))) { shelfTab = el.dataset.shtab; $('#homeshelf').innerHTML = homeShelfHTML(); return; }
-  if ((el = c('[data-shs]'))) { const n = SH_VIEWS.length; S.shview = SH_VIEWS[(shView() + +el.dataset.shs + n) % n][0]; saveSet(); $('#homeshelf').innerHTML = homeShelfHTML(); return; }
+  if ((el = c('[data-keep]'))) {
+    const [t, id] = el.dataset.keep.split('|');
+    toggleKeep(t, id);
+    $$(`[data-keep="${el.dataset.keep}"]`).forEach(b => { b.outerHTML = keepBtn(t, id, b.classList.contains('sm')); });
+    if (current === 'corner' || (current === 'today' && shelfTab === 'mine')) route(false, current);
+    return;
+  }
+  if ((el = c('[data-recent]'))) { S.recent = +el.dataset.recent; saveSet(); $('#recent').innerHTML = recentHTML(); return; }
+  if ((el = c('[data-histk]'))) { histKind = el.dataset.histk; const y = scrollY; vHistory(); scrollTo(0, y); return; }
+  if ((el = c('[data-shtab]'))) {
+    // the row of tabs keeps its place, and the chosen tab is brought into view
+    const x = $('.shtabs')?.scrollLeft || 0;
+    shelfTab = el.dataset.shtab; $('#homeshelf').innerHTML = homeShelfHTML();
+    const row = $('.shtabs'), on = $('.shtabs .on');
+    row.scrollLeft = x; row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+    return;
+  }
+  if ((el = c('[data-arr]'))) { const n = ARRS.length; S.arr = ARRS[(arrAt() + +el.dataset.arr + n) % n][0]; saveSet(); $('#homeshelf').innerHTML = homeShelfHTML(); return; }
   if ((el = c('[data-go]'))) { document.body.style.overflow = ''; return go(el.dataset.go); }
   if ((el = c('[data-pick]'))) { return picker(el.dataset.pick); }
   if ((el = c('[data-picksec]'))) { return picker(null, el.dataset.picksec); }
@@ -6170,7 +6413,7 @@ function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
   const child = ageGroup() === 'child', item = ([k, l, sub, act]) => `<button class="mitem${current === k ? ' on' : ''}" ${act ? `data-act="${act}"` : `data-go="${k}"`}><b>${l}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
   const groups = [
-    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['corner', 'My Corner', 'What you have been reading, the newest first'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
+    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['corner', 'My Corner', 'What you have saved, ten of each kind'], ['history', 'History', 'Everything you have opened, by day'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
     ['Grow', [['journal', 'Journal', 'Your entries by day, week, month and year'], ['topics', 'Topics'], ['help', 'Help', 'Bring a question or a struggle'], ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(child ? [] : [['qa', 'Questions and answers']]), ['people', 'People and nations']]],
     ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SUPPORT && (SELLS || PLAY) ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
   ];

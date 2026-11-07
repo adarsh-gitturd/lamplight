@@ -89,6 +89,10 @@ function mergeMarks(acct, guest) {
   out.room = acct.room || guest.room || null;
   // the pages each has been to, newest first, with each one kept once
   out.seen = [...(acct.seen || []), ...(guest.seen || [])].sort((x, y) => y.at - x.at).filter((x, i, l) => l.findIndex(y => y.t === x.t && y.id === x.id) === i).slice(0, 84);
+  // the history from both, each visit once; what is saved to My Corner from both, ten of each kind
+  out.hist = [...(acct.hist || []), ...(guest.hist || [])].sort((x, y) => y.at - x.at).filter((x, i, l) => !i || x.at !== l[i - 1].at || x.k !== l[i - 1].k).slice(0, 500);
+  const keep = [...(acct.keep || []), ...(guest.keep || [])].sort((x, y) => y.at - x.at).filter((x, i, l) => l.findIndex(y => y.t === x.t && y.id === x.id) === i);
+  out.keep = [...new Set(keep.map(x => x.t))].flatMap(t => keep.filter(x => x.t === t).slice(0, 10));
   out.asks = [...(acct.asks || []), ...(guest.asks || [])].slice(0, 20);
   out.journal = [...(acct.journal || []), ...(guest.journal || []).filter(e => !acct.journal?.some(x => x.id === e.id))];
   return out;
@@ -421,7 +425,7 @@ function vStory(id) {
   const s = storyOf(id);
   if (!s) return vStories();
   const i = STORIES.indexOf(s), next = STORIES[i + 1], best = U.quiz.best[`story.${id}`];
-  view().innerHTML = `${pageHead(s.art, s.title, esc(refLabel(s.ref)), '<button class="back" data-go="stories">‹ All stories</button>')}<div class="wrap pagebody"><div class="story">
+  view().innerHTML = `${pageHead(s.art, s.title, esc(refLabel(s.ref)), '<button class="back" data-go="stories">‹ All stories</button>', keepBtn('story', id))}<div class="wrap pagebody"><div class="story">
     ${s.tell.map(p => `<p>${esc(p)}</p>`).join('')}
     <blockquote class="keyv" id="keyv">&nbsp;<cite>${esc(refLabel(s.verse))}</cite></blockquote>
     <div class="story-think"><h3 class="kick">Talk about it</h3><p>${esc(s.think)}</p></div>
