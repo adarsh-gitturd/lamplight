@@ -1531,31 +1531,32 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
 /* the last row of books needs room below it for its own shelf line */
 .shelf:not(.tomes), .cub-in.shelf { padding-bottom: var(--plank); }
 
-/* outside the Bible each book is one colour (--c) with simple lines across it in two others
-   (--c2, --c3); .rk-v1 to .rk-v7 choose the lines. A soft shine and shadow give it shape. */
-.rack { --pat: linear-gradient(transparent, transparent); --shine: linear-gradient(90deg, rgba(0, 0, 0, .28) 0%, transparent 10%, rgba(255, 255, 255, .2) 30%, transparent 50%, rgba(0, 0, 0, .08) 84%, rgba(0, 0, 0, .3) 100%); }
-.rack .rk-v1 { --pat: linear-gradient(180deg, transparent 9%, var(--c2) 9% 13%, var(--c3) 13% 14%, transparent 14% 86%, var(--c3) 86% 87%, var(--c2) 87% 91%, transparent 91%); }
-.rack .rk-v2 { --pat: linear-gradient(180deg, transparent 0 62%, var(--c3) 62% 63.5%, var(--c2) 63.5%); }
-.rack .rk-v3 { --pat: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--c2) 70%, transparent) 10px 12px); }
-.rack .rk-v4 { --pat: linear-gradient(180deg, transparent 20%, var(--c2) 20% 21.5%, transparent 21.5% 24%, var(--c3) 24% 25.5%, transparent 25.5% 74.5%, var(--c3) 74.5% 76%, transparent 76% 78.5%, var(--c2) 78.5% 80%, transparent 80%); }
-.rack .rk-v5 { --pat: linear-gradient(90deg, transparent 0 16%, var(--c2) 16% 27%, var(--c3) 27% 31%, transparent 31%); }
-.rack .rk-v6 { --pat: repeating-linear-gradient(45deg, transparent 0 13px, color-mix(in srgb, var(--c2) 55%, transparent) 13px 14.5px), repeating-linear-gradient(-45deg, transparent 0 13px, color-mix(in srgb, var(--c3) 55%, transparent) 13px 14.5px); }
-.rack .rk-v7 { --pat: linear-gradient(180deg, var(--c2) 0 24%, var(--c3) 24% 26%, transparent 26% 92%, var(--c2) 92%); }
-.rack .tome, .rack .tome.kid { background: var(--shine), var(--pat), var(--c);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .2), 3px 0 0 -1px color-mix(in srgb, var(--c) 55%, #000), 5px 6px 10px -4px rgba(0, 0, 0, .55); }
-.rack .tome::after, .rack .tome.kid::after { opacity: .55; }
-.rack .tome .tm-t { text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 8px color-mix(in srgb, var(--c) 80%, transparent); }
-.rack .cover, .rack .cover.kid { background: linear-gradient(100deg, rgba(0, 0, 0, .28) 0 4%, rgba(255, 255, 255, .18) 9%, transparent 36%, rgba(0, 0, 0, .12) 100%), var(--pat), var(--c);
-  box-shadow: inset 7px 0 0 -4px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .3), 3px 3px 0 -1px #f2ead8, 4px 4px 0 -1px rgba(0, 0, 0, .25), 6px 6px 0 -2px #e6dcc4, 12px 16px 20px -10px rgba(0, 0, 0, .6); }
-.rack .cover::before { background: linear-gradient(118deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .06) 30%, transparent 31%); }
-.rack .cover .cv-t, .rack .cover .cv-by, .rack .cover .cv-orn { text-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 0 10px color-mix(in srgb, var(--c) 90%, transparent); }
-.rack .rk-flat, .rack .rk-flat.kid { background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, transparent 40%, rgba(0, 0, 0, .18) 100%), linear-gradient(90deg, transparent 0 8%, var(--c2) 8% 11%, var(--c3) 11% 12%, transparent 12% 88%, var(--c3) 88% 89%, var(--c2) 89% 92%, transparent 92%), var(--c);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset -5px 0 0 -2px #f2ead8, 0 3px 4px -1px rgba(0, 0, 0, .5); }
-.rack .rk-card { background: linear-gradient(110deg, var(--c) 0 46px, var(--c2) 46px 50px, var(--c3) 50px 52px, rgba(255, 255, 255, .06) 52px); }
-.rack .rk-card:hover { border-color: var(--c2); }
-.rack .rk-co { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
-.rack .rk-dot { background: var(--c); box-shadow: 0 0 0 2px var(--c2); }
-@media (max-width: 760px) { .rack .rk-card { background: linear-gradient(110deg, var(--c) 0 34px, var(--c2) 34px 37px, var(--c3) 37px 39px, rgba(255, 255, 255, .06) 39px); } }
+/* outside the Bible each book is a hardback in one plain colour (--c): matte cloth over boards,
+   with the hinge groove beside the spine, the boards' edges and the pages showing */
+.rack .tome, .rack .tome.kid { border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .38) 0 5%, rgba(0, 0, 0, .14) 5% 9%, rgba(255, 255, 255, .1) 24%, transparent 46%, rgba(0, 0, 0, .1) 78%, rgba(0, 0, 0, .24) 91% 95%, rgba(0, 0, 0, .42) 95%), var(--c);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .14), inset 0 -3px 0 rgba(0, 0, 0, .3), 3px 0 0 -1px color-mix(in srgb, var(--c) 50%, #000), 5px 6px 9px -4px rgba(0, 0, 0, .6); }
+.rack .tome::before { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px); }
+.rack .tome::after, .rack .tome.kid::after { opacity: .12; }
+.rack .tome .tm-t, .rack .tome.kid .tm-t { color: #f3e2b4; text-shadow: 0 1px 1px rgba(0, 0, 0, .7); }
+.rack .tome .tm-o, .rack .tome.kid .tm-o { color: #e3c278; }
+.rack .tome .tm-a, .rack .tome.kid .tm-a { color: #ecd7a2; }
+.rack .cover, .rack .cover.kid { border-radius: 2px 5px 5px 2px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .4) 0 3%, rgba(255, 255, 255, .08) 3% 7%, rgba(0, 0, 0, .3) 7% 8.2%, rgba(255, 255, 255, .12) 8.2% 9.4%, transparent 9.4% 70%, rgba(0, 0, 0, .14) 100%), var(--c);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .28), inset -2px -2px 0 rgba(0, 0, 0, .18), inset 2px 2px 0 rgba(255, 255, 255, .1), 2px 2px 0 0 color-mix(in srgb, var(--c) 55%, #000), 4px 4px 0 -1px #efe5cd, 5px 5px 0 -1px rgba(0, 0, 0, .25), 6px 6px 0 -1px #e2d6b8, 7px 7px 0 -1px color-mix(in srgb, var(--c) 55%, #000), 12px 16px 18px -10px rgba(0, 0, 0, .7); }
+.rack .cover::before { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px); }
+.rack .cover .cv-t, .rack .cover.kid .cv-t { color: #f3e2b4; text-shadow: 0 1px 1px rgba(0, 0, 0, .55); }
+.rack .cover .cv-orn, .rack .cover.kid .cv-orn { color: #e3c278; }
+.rack .cover .cv-rule, .rack .cover.kid .cv-rule { background: #d9b866; }
+.rack .cover .cv-by, .rack .cover.kid .cv-by { color: #ead3a0; }
+.rack .rk-flat, .rack .rk-flat.kid { color: #f3e2b4; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .12) 0 3px, transparent 3px calc(100% - 3px), rgba(0, 0, 0, .35) calc(100% - 3px)), var(--c);
+  box-shadow: inset -7px 0 0 -3px #efe5cd, inset -8px 0 0 -3px rgba(0, 0, 0, .3), 0 2px 3px rgba(0, 0, 0, .5); }
+.rack .rk-card { background: linear-gradient(110deg, var(--c) 0 50px, rgba(255, 255, 255, .06) 50px); }
+.rack .rk-card:hover { border-color: color-mix(in srgb, var(--gilt) 70%, transparent); }
+.rack .rk-co { color: #e3c278; }
+.rack .rk-dot { background: var(--c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
+@media (max-width: 760px) { .rack .rk-card { background: linear-gradient(110deg, var(--c) 0 36px, rgba(255, 255, 255, .06) 36px); } }
 
 /* the rack's own wood: a teak grain over the theme's colour */
 .rack { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23w)'/%3E%3C/svg%3E"),
@@ -1605,36 +1606,54 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
 @media (max-width: 980px) { .fl-lesson { grid-template-columns: minmax(0, 1fr); gap: 20px; } .fl-side { position: static; } }
 @media (max-width: 760px) { .fl-row { grid-template-columns: auto minmax(0, 1fr); padding: 12px 14px; } .fl-s { grid-column: 2; } .fl-next { padding: 18px; } }
 
-/* Today opens with the verse and the reading cards in the top quarter of the screen, and the
-   library's rack filling the three quarters below it */
-.hero { height: 25vh; height: 25svh; min-height: calc(var(--bar) + 110px); align-items: stretch; }
-.hero .wrap { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); gap: 28px; align-items: center; padding-block: calc(var(--bar) + 6px) 10px; }
-.hero .when { font-size: .8rem; margin-bottom: 3px; }
-.votd { min-height: 0; max-width: 34em; font-size: calc(var(--k) * clamp(17px, 1.75vw, 27px)); line-height: 1.24; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.votd-ref { margin-top: 6px; font-size: .92rem; gap: 6px 8px; }
-.votd-ref .gbtn { padding: 2px 11px; font-size: .84rem; }
-.votd-ref .artsw { position: static; padding: 3px 10px 3px 7px; font-size: .8rem; opacity: .85; }
-.votd-ref .artsw svg { width: 15px; height: 15px; }
-.glass { gap: 6px; padding: 8px 14px; border-radius: 12px; }
-.glass h3 { font-size: .74rem; }
-.glass .big { font-size: 1.05rem; }
-.glass small, .glass .meter { display: none; }
-.hero .credit { bottom: 4px; font-size: .7rem; }
-.home { padding-top: 10px; }
-#homeshelf { display: flex; flex-direction: column; min-height: calc(75vh - 10px - var(--tabs)); min-height: calc(75svh - 10px - var(--tabs)); }
-#homeshelf .shfolder { flex: 1; display: flex; flex-direction: column; margin-bottom: 0; }
+/* Today opens with the verse and the reading cards in the top half of the screen, and the
+   library's almirah standing in the half below it */
+.hero { height: 50vh; height: 50svh; min-height: calc(var(--bar) + 230px); align-items: stretch; }
+.hero .wrap { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: 44px; align-items: end; padding-block: calc(var(--bar) + 16px) 34px; }
+.votd { min-height: 0; max-width: 24em; font-size: calc(var(--k) * clamp(24px, 2.9vw, 44px)); line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.votd-ref { margin-top: 14px; }
+.votd-ref .artsw { position: static; padding: 5px 12px 5px 9px; font-size: .86rem; opacity: .85; }
+.votd-ref .artsw svg { width: 16px; height: 16px; }
+.glass { gap: 14px; padding: 16px 20px; }
+.hero .credit { bottom: 8px; }
+.home { padding-top: 14px; }
+#homeshelf { display: flex; flex-direction: column; min-height: calc(50vh - 14px - var(--tabs)); min-height: calc(50svh - 14px - var(--tabs)); }
+#homeshelf .shfolder { flex: 1; display: flex; flex-direction: column; }
 #homeshelf .rack { flex: 1; }
 @media (max-width: 760px) {
-  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: center; padding-block: calc(var(--bar) + 2px) 8px; }
-  .hero .when, .hero .credit { display: none; }
-  .votd { font-size: calc(var(--k) * 16px); line-height: 1.25; }
-  .votd-ref { margin-top: 4px; font-size: .86rem; }
-  .votd-ref .gbtn { display: none; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: end; padding-block: calc(var(--bar) + 10px) 18px; }
+  .hero .credit { display: none; }
+  .votd { font-size: calc(var(--k) * clamp(18px, 5vw, 22px)); line-height: 1.3; -webkit-line-clamp: 5; line-clamp: 5; }
+  .votd-ref { margin-top: 8px; }
   .votd-ref .artsw span { display: none; }
-  .votd-ref .artsw { padding: 3px; margin-left: auto; }
-  .glass { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 5px 12px; }
-  .glass h3 { font-size: .68rem; }
-  .glass .big { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .votd-ref .artsw { padding: 4px; margin-left: auto; }
+}
+
+/* the rack as an almirah: a thick bevelled frame, lit from above, around a recessed back with
+   shadowed sides, standing on a plinth with two feet. The open tab is its crown. */
+.rack { --fr: color-mix(in srgb, var(--rack) 84%, #fff 14%); border: 16px solid; border-radius: 12px;
+  border-color: color-mix(in srgb, var(--rack) 62%, #f0c890 32%) color-mix(in srgb, var(--rack) 82%, #f0c890 6%) color-mix(in srgb, var(--rack) 55%, #000 45%) color-mix(in srgb, var(--rack) 74%, #f0c890 18%);
+  background-clip: padding-box;
+  padding: 20px 18px 22px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .45), 0 0 0 2px color-mix(in srgb, var(--gilt) 30%, transparent), inset 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 3px color-mix(in srgb, var(--rack) 60%, #fff 14%), inset 0 0 0 4px rgba(0, 0, 0, .4),
+    inset 0 22px 26px -12px rgba(0, 0, 0, .75), inset 18px 0 22px -14px rgba(0, 0, 0, .7), inset -18px 0 22px -14px rgba(0, 0, 0, .7), 0 26px 30px -18px rgba(0, 0, 0, .8); }
+.rack.first { border-top-left-radius: 0; }
+.rack::after { content: ""; position: absolute; left: -22px; right: -22px; bottom: -36px; height: 20px; pointer-events: none; border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(color-mix(in srgb, var(--rack) 72%, #fff 22%) 0 2px, color-mix(in srgb, var(--rack) 84%, #fff 8%) 2px 9px, color-mix(in srgb, var(--rack) 60%, #000 40%) 9px 12px, transparent 12px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(color-mix(in srgb, var(--rack) 60%, #000 40%), color-mix(in srgb, var(--rack) 40%, #000)) 30px 12px / 34px 8px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--rack) 60%, #000 40%), color-mix(in srgb, var(--rack) 40%, #000)) calc(100% - 30px) 12px / 34px 8px no-repeat;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .5)); }
+.shfolder, .rack.solo { margin-bottom: 44px; }
+#homeshelf .shfolder { margin-bottom: 44px; }
+/* the open tab meets the frame's lit top edge */
+.st.on { background: linear-gradient(color-mix(in srgb, var(--rack) 55%, #f0c890 40%), color-mix(in srgb, var(--rack) 62%, #f0c890 32%) 80%); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px color-mix(in srgb, var(--gilt) 30%, transparent); }
+.st.on::after { bottom: -16px; height: 17px; background: color-mix(in srgb, var(--rack) 62%, #f0c890 32%); }
+.st.on .st-l::before, .st.on .st-l::after { background: radial-gradient(circle at var(--cx) 0, transparent 13.5px, color-mix(in srgb, var(--rack) 62%, #f0c890 32%) 14px); }
+.shtabs { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .rack { border-width: 10px; padding: 14px 10px 16px; }
+  .rack::after { left: -14px; right: -14px; bottom: -30px; height: 18px; }
+  .st.on::after { bottom: -10px; height: 11px; }
 }
 
 </style>
@@ -4343,8 +4362,8 @@ const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 
 
 // a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
 // same size, so the ornaments, titles and names line up along the shelf.
-function spineHTML({ title, sub = '', label = title, c, c2, c3, v, go, orn, kid, mark }) {
-  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}${v ? ` rk-v${v}` : ''}" style="--c:${c}${c2 ? `;--c2:${c2};--c3:${c3}` : ''}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+function spineHTML({ title, sub = '', label = title, c, go, orn, kid, mark }) {
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
 }
 function tomeHTML(k) {
   const b = LIB[k];
@@ -4610,13 +4629,11 @@ const ARRS = [['face', 'Face out'], ['up', 'Upright'], ['stack', 'Stacked'], ['l
 const arrAt = () => Math.max(0, ARRS.findIndex(([k]) => k === S.arr));
 const libItem = k => { const b = LIB[k]; return { title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
 const itemCover = o => `<span class="cover${o.kid ? ' kid' : ''}" style="--c:${o.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${o.orn}</span><b class="cv-t">${esc(o.title)}</b><span class="cv-rule"></span><span class="cv-by">${esc(o.sub)}</span></span>${o.mark ? '<i class="rk-mk"></i>' : ''}</span>`;
-const itemBtn = (o, cls, inner) => `<button class="${cls}${o.v ? ` rk-v${o.v}` : ''}" style="--c:${o.c}${o.c2 ? `;--c2:${o.c2};--c3:${o.c3}` : ''}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
-/* outside the Bible each book is a plain colour (c) drawn over with simple lines in one or two
-   others (c2, c3): bands, a split, pinstripes, diagonals, a lattice and so on (v, 1 to 7). The
-   same book gets the same colours and lines every time. */
+const itemBtn = (o, cls, inner) => `<button class="${cls}" style="--c:${o.c}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+/* outside the Bible each book is a hardback in one plain colour of its own, the same colour
+   for the same book every time */
 const BOOK_C = ['#c8414f', '#00798c', '#30638e', '#14466b', '#8e5572', '#5f8c45', '#b0413e', '#4f8a78', '#d8613f', '#23867c', '#2f4f5f', '#8a5a3b', '#53698a', '#6d4c7d', '#3d405b', '#a4557a'];
-const LINE_C = ['#edae49', '#f2d4a0', '#7fc8c0', '#f4a259', '#e9c46a', '#f6ecd6', '#9ad1e8', '#f08c7a', '#b9d88a', '#d9b8e8'];
-const vivid = o => { const h = hashOf(o.go + o.title); return { ...o, c: BOOK_C[h % BOOK_C.length], c2: LINE_C[(h >>> 5) % LINE_C.length], c3: LINE_C[(h >>> 9) % LINE_C.length], v: 1 + (h >>> 13) % 7 }; };
+const vivid = o => ({ ...o, c: BOOK_C[hashOf(o.go + o.title) % BOOK_C.length] });
 function rackHTML(items) {
   if (!items.length) return '';
   items = items.map(vivid);
