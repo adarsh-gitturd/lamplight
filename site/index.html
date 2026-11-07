@@ -672,7 +672,6 @@ body:not(.over) .foot { display: none; }
   .chopen { margin-top: -64px; }
   .trsw { display: flex; }
   .home .trsw { margin: -4px 0 14px; }
-  .shtabs button { padding: 7px 12px 6px; font-size: .95rem; flex: 1; }
   .trsw { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
   .trsw .seg button { padding: 5px 9px; font-size: .86rem; }
   .trsw [lang="ta"], .trsw [lang="ml"] { font-size: .9rem; }
@@ -1086,23 +1085,23 @@ body.welcoming { overflow: hidden; }
 
 /* the library: cloth spines on wooden shelves, gilt covers, and a reading room */
 .tomes { --row: 13.5rem; column-gap: 3px; }
-.tome { --c: #4a2f1d; position: relative; width: var(--w); height: var(--h); border-radius: 3px 3px 1px 1px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 0 12px; overflow: hidden; transition: transform .18s ease, filter .18s;
+.tome { --c: #4a2f1d; position: relative; width: 2.9rem; height: calc(var(--row) - 10px); border-radius: 3px 3px 1px 1px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 0 12px; overflow: hidden; transition: transform .18s ease, filter .18s;
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #000) 0%, var(--c) 14%, color-mix(in srgb, var(--c) 78%, #fff) 40%, var(--c) 64%, color-mix(in srgb, var(--c) 50%, #000) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 2px 0 3px -1px rgba(0, 0, 0, .35); }
 /* cloth: a faint weave over the colour */
 .tome::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px); pointer-events: none; }
-/* gilt bands, in one of three patterns */
+/* gilt bands at the head and foot */
 .tome::after { content: ""; position: absolute; left: 0; right: 0; top: 8px; bottom: 8px; border-block: 2px double #dcb866; opacity: .8; pointer-events: none; }
-.tome.t1::after { top: 26px; bottom: 26px; border-block-width: 1px; border-block-style: solid; box-shadow: 0 -18px 0 -16px #dcb866, 0 18px 0 -16px #dcb866; }
-.tome.t2::after { top: 5px; bottom: auto; height: 22px; border-block: 1px solid #dcb866; background: color-mix(in srgb, var(--c) 70%, #000); }
-.tome .tm-t { position: relative; z-index: 1; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font: 600 1rem/1.08 var(--ui); letter-spacing: .01em; color: #ffecbb; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .45); max-height: calc(100% - 44px); max-width: calc(100% - 6px); overflow: hidden; text-align: center; flex: 0 1 auto; margin-block: auto; }
+.tome .tm-t { position: relative; z-index: 1; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); font: 600 .95rem/1.08 var(--ui); letter-spacing: .01em; color: #ffecbb; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .45); max-height: calc(100% - 46px); max-width: calc(100% - 4px); overflow: hidden; text-align: start; flex: 0 1 auto; margin: auto 0 8px; line-height: 1.15; }
+.tome .tm-o { position: relative; z-index: 1; color: #e3c278; font-size: .72rem; line-height: 1; margin-top: 2px; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
 .tome .tm-a { position: relative; z-index: 1; font-family: var(--ui); font-weight: 600; font-size: .7rem; letter-spacing: .02em; color: #f6dfa0; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); white-space: nowrap; max-width: calc(100% - 4px); overflow: hidden; }
 .tome:hover { transform: translateY(-9px); filter: brightness(1.12); }
 .tome .tm-mark { position: absolute; z-index: 2; top: 0; right: 10%; width: 6px; height: 13px; background: var(--rubric); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
 /* children's books: bright cloth with a paper label */
 .tome.kid { border-radius: 5px 5px 2px 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #000) 0%, var(--c) 12%, color-mix(in srgb, var(--c) 70%, #fff) 42%, var(--c) 70%, color-mix(in srgb, var(--c) 65%, #000) 100%); }
 .tome.kid::after { top: 14%; bottom: 14%; left: 14%; right: 14%; border: 0; border-radius: 4px; background: #f6edd6; opacity: 1; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
-.tome.kid .tm-t { color: #3a2a17; text-shadow: none; font-weight: 700; white-space: nowrap; font-size: .9rem; max-height: 70%; }
+.tome.kid .tm-t { color: #3a2a17; text-shadow: none; font-weight: 700; font-size: .86rem; line-height: 1.1; max-height: 68%; max-width: 70%; margin-bottom: calc(14% + 8px); }
+.tome.kid .tm-o { visibility: hidden; }
 .tome.kid .tm-a { display: none; }
 .lib-case { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 44px 34px; margin-bottom: 30px; }
 .lib-sh { display: flex; flex-direction: column; }
@@ -1126,10 +1125,11 @@ body.welcoming { overflow: hidden; }
 .room-door svg { width: 22px; height: 22px; fill: none; stroke: #f6e2ac; stroke-width: 1.6; flex: none; }
 .room-door:hover { filter: brightness(1.08); }
 /* the tabs above the shelf on Today, like the labelled tabs of a card index */
-.shtabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 2px solid #6a4526; overflow-x: auto; scrollbar-width: none; }
-.shtabs button { padding: 8px 18px 7px; border-radius: 10px 10px 0 0; font-size: 1.02rem; font-weight: 500; white-space: nowrap; color: var(--soft); background: var(--wash); border: 1px solid var(--rule); border-bottom: 0; margin-bottom: -1px; }
-.shtabs button:hover { color: var(--ink); }
-.shtabs button.on { color: #fbe9bd; background: linear-gradient(#8a5e36, #6a4526); border-color: #6a4526; }
+.shtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding: 10px; border-radius: 10px; background: linear-gradient(#6a4526, #54351c); box-shadow: inset 0 1px 0 rgba(255, 220, 160, .25), 0 8px 18px -12px rgba(0, 0, 0, .7); }
+/* each tab a label plate on the rail above the shelf; tabs wrap onto as many rows as they need */
+.shtabs button { flex: 1 1 auto; min-width: 7.5rem; padding: 8px 14px; border-radius: 7px; font-size: 1rem; font-weight: 600; white-space: nowrap; color: #f3e2bb; background: linear-gradient(#4a2e17, #3a2311); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 220, 160, .15); }
+.shtabs button:hover { color: #fff3d6; background: linear-gradient(#563619, #432914); }
+.shtabs button.on { color: #2a1c05; background: linear-gradient(#f4d98f, #d4a84c); box-shadow: 0 0 0 1px #f6e2a8, 0 4px 12px -4px rgba(244, 217, 143, .6); }
 .shpanel .case { margin-bottom: 22px; }
 .shpanel .room-door { margin-bottom: 0; }
 
@@ -1218,10 +1218,12 @@ body.welcoming { overflow: hidden; }
 .lr-nav .btn.solid { margin-left: auto; }
 
 @media (max-width: 760px) {
-  .tomes { --row: 12rem; }
+  .tomes { --row: 13rem; }
+  .shtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+  .shtabs button { min-width: 0; padding: 9px 6px; font-size: .92rem; }
   .case .tomes { padding-inline: 10px 30px; }
   .bookend { right: 9px; width: 12px; }
-  .tome { width: calc(var(--w) * .9); }
+  .tome { width: 2.55rem; }
   .tome .tm-a { font-size: .6rem; letter-spacing: 0; }
   .tome .tm-t { font-size: .9rem; }
   .tome.kid .tm-t { font-size: .84rem; }
@@ -3880,14 +3882,18 @@ const hours = n => { const m = readMins(n); return m < 90 ? `${Math.max(5, Math.
 const reading = () => Object.entries(U.bk || {}).filter(([k]) => libOpen(k)).sort((a, b) => b[1].at - a[1].at);
 const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
+// a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
+// same size, so the ornaments, titles and names line up along the shelf.
+function spineHTML({ title, sub = '', label = title, c, go, orn, kid, mark }) {
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+}
 function tomeHTML(k) {
-  const b = LIB[k], at = U.bk?.[k];
-  const w = (1.75 + Math.min(2.3, Math.log2(b.n / 6 + 1) * .55)).toFixed(2), h = (10.6 + hashOf(k) % 25 / 10).toFixed(2);
-  const by = b.by.split(',')[0].split(' ').at(-1);
-  return `<div class="spine-w"><button class="tome${b.for === 'kids' ? ' kid' : ''} t${hashOf(k) % 3}" style="--c:${b.c};--w:${w}rem;--h:min(${h}rem,calc(var(--row) - 4px))" data-go="book.${k}" title="${esc(b.t)}, ${esc(b.by)}" aria-label="${esc(b.t)}, by ${esc(b.by)}"><span class="tm-t">${esc(b.s || b.t)}</span><span class="tm-a">${esc(by)}</span>${at ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+  const b = LIB[k];
+  return spineHTML({ title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: U.bk?.[k] });
 }
 // a bookcase shelf: books standing on a plank against a dark back, held up by a bookend
-const caseHTML = ks => `<div class="case"><div class="shelf tomes">${ks.map(tomeHTML).join('')}<span class="bookend" aria-hidden="true"></span></div></div>`;
+const caseOf = spines => `<div class="case"><div class="shelf tomes">${spines}<span class="bookend" aria-hidden="true"></span></div></div>`;
+const caseHTML = ks => caseOf(ks.map(tomeHTML).join(''));
 function coverHTML(k, cls = '') {
   const b = LIB[k];
   return `<span class="cover${b.for === 'kids' ? ' kid' : ''} ${cls}" style="--c:${b.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${SHELVES[b.sh].orn}</span><b class="cv-t">${esc(b.t)}</b><span class="cv-rule"></span><span class="cv-by">${esc(b.by)}</span></span></span>`;
@@ -3976,19 +3982,39 @@ const LACT = {
     toast(inRoom ? 'Added to your reading room' : 'Taken off your reading room shelf');
   },
 };
-/* the library on Today: one shelf, with tabs above it for the Bible, the Christian books and
-   the reader's own. It opens on the Bible each visit; the tab chosen holds until the page reloads. */
-const SHELF_TABS = [['bible', 'Bible'], ['christian', 'Christian Books'], ['mine', 'My Books']];
+/* the library on Today: one shelf, with labelled tabs above it, one for each part of Lamplight,
+   so the whole app opens from one place. A tab gives the shelf its spines (or, for the Bible,
+   its own shelf), and the link beside the heading to that part's own page. To add a part, add
+   a tab here. The shelf opens on the Bible each visit; the tab chosen holds until a reload. */
+const CLOTHS = ['#6b1f2a', '#1f3b5c', '#2e4d34', '#4a2f1d', '#3b2a4a', '#24434a', '#5a1d1d', '#5b4a1a', '#2f3d55', '#6a2c3e', '#3f5a3a', '#5d2d4b', '#7a3b1c', '#1d4a63'];
+const cloth = id => CLOTHS[hashOf(id) % CLOTHS.length];
+const quizSpines = () => {
+  const child = ageGroup() === 'child', spine = (id, title, sub, go, mark) => spineHTML({ title, sub, c: cloth(id), go, orn: '✎', mark });
+  return [spine('daily', 'Today’s quiz', 'Daily', 'quiz.daily', U.quiz.daily[todayKey()] !== undefined),
+    ...(child ? STORIES.map(s => spine(s.id, s.title, 'Story', `quiz.story.${s.id}`, U.quiz.best[`story.${s.id}`] !== undefined)) : []),
+    ...quizLevels().filter(l => !lockOf('', l.id)).map(l => spine(l.id, `${l.name} mix`, 'Mixed', `quiz.mix.${l.id}`, U.quiz.best[`mix.${l.id}`] !== undefined)),
+    ...QUIZ_TOPICS.map(t => spine(t.id, t.name, 'Topic', `quiz.${t.id}.beginner`, U.quiz.best[`${t.id}.beginner`] !== undefined)),
+    spine('random', 'Random quiz', 'Shuffle', 'quiz.random.10'),
+    ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])].join('');
+};
+const SHELF_TABS = [
+  { id: 'bible', name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
+  { id: 'christian', name: 'Christian Books', more: ['library', 'The whole library'], body: () => caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))) },
+  { id: 'mine', name: 'My Books', more: ['room', 'Your reading room'], body: () => roomBooks().length ? `${caseHTML(roomBooks())}${roomDoor()}` : '<p class="lib-line">Your shelf is empty. Open any book in Christian Books and add it to your reading room.</p>' },
+  { id: 'stories', name: 'Bible Stories', more: ['stories', 'All stories'], body: () => caseOf(STORIES.map(s => spineHTML({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' })).join('')) },
+  { id: 'topics', name: 'Topics', more: ['topics', 'All topics'], body: () => caseOf(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => spineHTML({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length })).join('')) },
+  { id: 'quiz', name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => caseOf(quizSpines()) },
+  { id: 'qa', name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} answers`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
+  { id: 'plans', name: 'Reading Plans', more: ['plans', 'All plans'], body: () => caseOf(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => spineHTML({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id })).join('')) },
+];
+const shelfTabs = () => SHELF_TABS.filter(t => !(t.adult && ageGroup() === 'child'));
 let shelfTab = 'bible';
 const roomDoor = () => { const now = reading()[0]; return `<a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a>`; };
 function homeShelfHTML() {
-  const t = shelfTab, more = { bible: ['contents', 'View as a list'], christian: ['library', 'The whole library'], mine: ['room', 'Your reading room'] }[t];
-  const body = t === 'bible' ? `${trSwitch()}${shelfHTML()}`
-    : t === 'christian' ? caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))))
-    : roomBooks().length ? `${caseHTML(roomBooks())}${roomDoor()}` : `<p class="lib-line">Your shelf is empty. Open any book in Christian Books and add it to your reading room.</p>`;
-  return `<div class="sect-h"><h2>The library</h2><button data-go="${more[0]}">${more[1]}</button></div>
-    <div class="shtabs" role="tablist" aria-label="Shelf">${SHELF_TABS.map(([k, l]) => `<button role="tab" data-shtab="${k}" aria-selected="${k === t}" class="${k === t ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="shpanel ${t}" role="tabpanel">${body}</div>`;
+  const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0];
+  return `<div class="sect-h"><h2>The library</h2><button data-go="${t.more[0]}">${t.more[1]}</button></div>
+    <div class="shtabs" role="tablist" aria-label="Shelf">${tabs.map(x => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="${x === t ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="shpanel shp-${t.id}" role="tabpanel">${t.body()}</div>`;
 }
 
 'use strict';
@@ -4305,6 +4331,8 @@ function route(scroll = true, tok) {
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
   if (tok === 'qa') return vQA();
+  // one preacher's answers, from their spine on the Q&A shelf
+  if (a === 'qa') { vQA(); return PREACHERS[b] && qaFilter(b); }
   // quizzes keep scores, so they need an account
   if ((tok === 'quiz' || a === 'quiz' || tok === 'host') && !canSave()) { view().innerHTML = lockedHTML('philosopher', 'Quizzes', 'Quizzes'); return; }
   if (tok === 'quiz') return vQuiz();

@@ -70,14 +70,18 @@ const hours = n => { const m = readMins(n); return m < 90 ? `${Math.max(5, Math.
 const reading = () => Object.entries(U.bk || {}).filter(([k]) => libOpen(k)).sort((a, b) => b[1].at - a[1].at);
 const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
+// a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
+// same size, so the ornaments, titles and names line up along the shelf.
+function spineHTML({ title, sub = '', label = title, c, go, orn, kid, mark }) {
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+}
 function tomeHTML(k) {
-  const b = LIB[k], at = U.bk?.[k];
-  const w = (1.75 + Math.min(2.3, Math.log2(b.n / 6 + 1) * .55)).toFixed(2), h = (10.6 + hashOf(k) % 25 / 10).toFixed(2);
-  const by = b.by.split(',')[0].split(' ').at(-1);
-  return `<div class="spine-w"><button class="tome${b.for === 'kids' ? ' kid' : ''} t${hashOf(k) % 3}" style="--c:${b.c};--w:${w}rem;--h:min(${h}rem,calc(var(--row) - 4px))" data-go="book.${k}" title="${esc(b.t)}, ${esc(b.by)}" aria-label="${esc(b.t)}, by ${esc(b.by)}"><span class="tm-t">${esc(b.s || b.t)}</span><span class="tm-a">${esc(by)}</span>${at ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+  const b = LIB[k];
+  return spineHTML({ title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: U.bk?.[k] });
 }
 // a bookcase shelf: books standing on a plank against a dark back, held up by a bookend
-const caseHTML = ks => `<div class="case"><div class="shelf tomes">${ks.map(tomeHTML).join('')}<span class="bookend" aria-hidden="true"></span></div></div>`;
+const caseOf = spines => `<div class="case"><div class="shelf tomes">${spines}<span class="bookend" aria-hidden="true"></span></div></div>`;
+const caseHTML = ks => caseOf(ks.map(tomeHTML).join(''));
 function coverHTML(k, cls = '') {
   const b = LIB[k];
   return `<span class="cover${b.for === 'kids' ? ' kid' : ''} ${cls}" style="--c:${b.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${SHELVES[b.sh].orn}</span><b class="cv-t">${esc(b.t)}</b><span class="cv-rule"></span><span class="cv-by">${esc(b.by)}</span></span></span>`;
@@ -166,17 +170,37 @@ const LACT = {
     toast(inRoom ? 'Added to your reading room' : 'Taken off your reading room shelf');
   },
 };
-/* the library on Today: one shelf, with tabs above it for the Bible, the Christian books and
-   the reader's own. It opens on the Bible each visit; the tab chosen holds until the page reloads. */
-const SHELF_TABS = [['bible', 'Bible'], ['christian', 'Christian Books'], ['mine', 'My Books']];
+/* the library on Today: one shelf, with labelled tabs above it, one for each part of Lamplight,
+   so the whole app opens from one place. A tab gives the shelf its spines (or, for the Bible,
+   its own shelf), and the link beside the heading to that part's own page. To add a part, add
+   a tab here. The shelf opens on the Bible each visit; the tab chosen holds until a reload. */
+const CLOTHS = ['#6b1f2a', '#1f3b5c', '#2e4d34', '#4a2f1d', '#3b2a4a', '#24434a', '#5a1d1d', '#5b4a1a', '#2f3d55', '#6a2c3e', '#3f5a3a', '#5d2d4b', '#7a3b1c', '#1d4a63'];
+const cloth = id => CLOTHS[hashOf(id) % CLOTHS.length];
+const quizSpines = () => {
+  const child = ageGroup() === 'child', spine = (id, title, sub, go, mark) => spineHTML({ title, sub, c: cloth(id), go, orn: '✎', mark });
+  return [spine('daily', 'Today’s quiz', 'Daily', 'quiz.daily', U.quiz.daily[todayKey()] !== undefined),
+    ...(child ? STORIES.map(s => spine(s.id, s.title, 'Story', `quiz.story.${s.id}`, U.quiz.best[`story.${s.id}`] !== undefined)) : []),
+    ...quizLevels().filter(l => !lockOf('', l.id)).map(l => spine(l.id, `${l.name} mix`, 'Mixed', `quiz.mix.${l.id}`, U.quiz.best[`mix.${l.id}`] !== undefined)),
+    ...QUIZ_TOPICS.map(t => spine(t.id, t.name, 'Topic', `quiz.${t.id}.beginner`, U.quiz.best[`${t.id}.beginner`] !== undefined)),
+    spine('random', 'Random quiz', 'Shuffle', 'quiz.random.10'),
+    ...(child ? [] : [spine('host', 'Host a quiz night', 'Groups', 'host')])].join('');
+};
+const SHELF_TABS = [
+  { id: 'bible', name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
+  { id: 'christian', name: 'Christian Books', more: ['library', 'The whole library'], body: () => caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))) },
+  { id: 'mine', name: 'My Books', more: ['room', 'Your reading room'], body: () => roomBooks().length ? `${caseHTML(roomBooks())}${roomDoor()}` : '<p class="lib-line">Your shelf is empty. Open any book in Christian Books and add it to your reading room.</p>' },
+  { id: 'stories', name: 'Bible Stories', more: ['stories', 'All stories'], body: () => caseOf(STORIES.map(s => spineHTML({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' })).join('')) },
+  { id: 'topics', name: 'Topics', more: ['topics', 'All topics'], body: () => caseOf(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => spineHTML({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length })).join('')) },
+  { id: 'quiz', name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => caseOf(quizSpines()) },
+  { id: 'qa', name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => caseOf([...new Set(QA.map(x => x.by))].map(k => spineHTML({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} answers`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' })).join('')) },
+  { id: 'plans', name: 'Reading Plans', more: ['plans', 'All plans'], body: () => caseOf(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => spineHTML({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id })).join('')) },
+];
+const shelfTabs = () => SHELF_TABS.filter(t => !(t.adult && ageGroup() === 'child'));
 let shelfTab = 'bible';
 const roomDoor = () => { const now = reading()[0]; return `<a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a>`; };
 function homeShelfHTML() {
-  const t = shelfTab, more = { bible: ['contents', 'View as a list'], christian: ['library', 'The whole library'], mine: ['room', 'Your reading room'] }[t];
-  const body = t === 'bible' ? `${trSwitch()}${shelfHTML()}`
-    : t === 'christian' ? caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))))
-    : roomBooks().length ? `${caseHTML(roomBooks())}${roomDoor()}` : `<p class="lib-line">Your shelf is empty. Open any book in Christian Books and add it to your reading room.</p>`;
-  return `<div class="sect-h"><h2>The library</h2><button data-go="${more[0]}">${more[1]}</button></div>
-    <div class="shtabs" role="tablist" aria-label="Shelf">${SHELF_TABS.map(([k, l]) => `<button role="tab" data-shtab="${k}" aria-selected="${k === t}" class="${k === t ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <div class="shpanel ${t}" role="tabpanel">${body}</div>`;
+  const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0];
+  return `<div class="sect-h"><h2>The library</h2><button data-go="${t.more[0]}">${t.more[1]}</button></div>
+    <div class="shtabs" role="tablist" aria-label="Shelf">${tabs.map(x => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="${x === t ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="shpanel shp-${t.id}" role="tabpanel">${t.body()}</div>`;
 }

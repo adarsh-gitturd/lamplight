@@ -312,6 +312,8 @@ function route(scroll = true, tok) {
   if (tok === 'about') return vAbout();
   if (tok === 'help') return vHelp();
   if (tok === 'qa') return vQA();
+  // one preacher's answers, from their spine on the Q&A shelf
+  if (a === 'qa') { vQA(); return PREACHERS[b] && qaFilter(b); }
   // quizzes keep scores, so they need an account
   if ((tok === 'quiz' || a === 'quiz' || tok === 'host') && !canSave()) { view().innerHTML = lockedHTML('philosopher', 'Quizzes', 'Quizzes'); return; }
   if (tok === 'quiz') return vQuiz();
