@@ -1674,6 +1674,9 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
 /* in the Android app the verse starts right under the bar and the almirah follows the reading
    cards closely */
 :root.native .hero { min-height: 0; }
-:root.native .hero .wrap { align-content: start; padding-block: calc(var(--bar) + 4px) 12px; gap: 12px; }
+:root.native .hero .wrap { align-content: start; padding-block: calc(var(--bar) + 14px) 22px; gap: 12px; }
+/* the reading plan card is left off in the app; Continue reading takes the whole width */
+:root.native .glass { grid-template-columns: minmax(0, 1fr); }
+:root.native .glass > div:nth-child(2) { display: none; }
 :root.native .hero .when { margin-bottom: 6px; }
 :root.native .home { padding-top: 0; }
