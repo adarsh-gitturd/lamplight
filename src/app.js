@@ -389,8 +389,7 @@ function shelfHTML() {
     const n = b.v.filter((_, i) => U.read[chapterKey(b.id, i + 1)]).length;
     return `<div class="spine-w"><button class="bk c${secs.indexOf(b.sec)}${n === ch ? ' done' : ''}" style="--w:${w.toFixed(2)}rem;--h:min(${h.toFixed(2)}rem,calc(var(--row) - 4px));--fs:${fs}rem" data-pick="${b.id}" title="${esc(nm)}, ${ch} chapter${ch > 1 ? 's' : ''}" aria-label="${esc(nm)}"><span lang="${S.lang}">${esc(nm)}</span><b class="bk-x" aria-hidden="true">✝</b>${n ? `<i style="height:${Math.min(100, n / ch * 100)}%"></i>` : ''}</button></div>`;
   }).join('');
-  return `<div class="tst">Old Testament</div><div class="shelf">${row(true)}</div><div class="tst" style="margin-top:34px">New Testament</div><div class="shelf">${row(false)}</div>
-  <div class="legend">${secs.map((s, i) => `<span class="c${i}"><i></i>${esc(s)}</span>`).join('')}</div>`;
+  return `<div class="tst">Old Testament</div><div class="shelf">${row(true)}</div><div class="tst" style="margin-top:34px">New Testament</div><div class="shelf">${row(false)}</div>`;
 }
 function tileHTML(g) {
   const dn = Object.keys(U.guide[g.id] || {}).length;
