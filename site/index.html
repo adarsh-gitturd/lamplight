@@ -1119,7 +1119,7 @@ body.welcoming { overflow: hidden; }
 /* a bookcase: a dark back, wooden sides and top, and a plank the books stand on */
 .case { position: relative; padding: 16px 0 0; border: 9px solid var(--rack); border-bottom: 0; border-radius: 5px 5px 0 0;
   background: linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 9%, transparent 91%, rgba(0, 0, 0, .45)), radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--gilt) 20%, transparent), transparent 70%), linear-gradient(var(--rack3), var(--rack2));
-  box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7), 0 20px 30px -22px rgba(0, 0, 0, .8); border-image: linear-gradient(var(--pk1), var(--rack3)) 1; }
+  box-shadow: inset 0 12px 18px -6px rgba(0, 0, 0, .7), 0 20px 30px -22px rgba(0, 0, 0, .8); border-image: linear-gradient(color-mix(in srgb, var(--rack) 82%, #fff), var(--rack3)) 1; }
 .case .tomes { --gapr: 16px; padding: 0 34px var(--plank) 20px; min-height: calc(var(--row) + var(--plank)); position: relative; }
 .bookend { position: absolute; right: 12px; bottom: var(--plank); width: 14px; height: 4.2rem; border-radius: 2px 6px 0 0; background: linear-gradient(90deg, #8d6a2c, #e2c06a 40%, #a07a30); box-shadow: 1px 0 3px rgba(0, 0, 0, .5); }
 .library .shelf:not(.tomes) { margin-top: 14px; }
@@ -1268,7 +1268,8 @@ body.welcoming { overflow: hidden; }
 /* the rack takes its wood from the theme: the binding colour, warmed by the theme's glow */
 :root { --rack: color-mix(in srgb, var(--bind2) 76%, var(--glow) 24%); --rack2: color-mix(in srgb, var(--bind2) 55%, var(--bind)); --rack3: color-mix(in srgb, var(--bind) 82%, #000);
   --rack-ink: var(--bind-ink); --rk-soft: color-mix(in srgb, var(--bind-ink) 70%, transparent); --rk-line: color-mix(in srgb, var(--bind-ink) 24%, transparent); --rk-gilt: color-mix(in srgb, var(--gilt) 45%, transparent);
-  --pk1: color-mix(in srgb, var(--rack) 62%, var(--gilt) 38%); --pk2: color-mix(in srgb, var(--rack) 82%, #fff 6%); --pk3: color-mix(in srgb, var(--rack) 62%, #000); }
+  /* the shelf line the books stand on is always teak, whatever the theme */
+  --pk1: #c28a52; --pk2: #9a6434; --pk3: #5c3818; }
 #homeshelf, .shfolder { min-width: 0; }
 .shfolder { position: relative; margin-bottom: 26px; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .35)); }
 .shtabs { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 6px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; margin-bottom: -1px; }
@@ -1429,7 +1430,7 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
    kind; every partition stands even while empty and holds up to ten */
 .bay { display: grid; grid-template-columns: 1fr 1fr; margin: -6px -8px -10px; }
 .cub { position: relative; min-width: 0; padding: 14px 16px 0; }
-.cub:nth-child(odd):not(:last-child)::after { content: ""; position: absolute; z-index: 1; top: 6px; bottom: 0; right: -6px; width: 12px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, var(--pk3), var(--pk1) 35%, var(--pk2) 70%, var(--pk3)); box-shadow: 4px 0 8px -2px rgba(0, 0, 0, .45), -4px 0 8px -2px rgba(0, 0, 0, .45); }
+.cub:nth-child(odd):not(:last-child)::after { content: ""; position: absolute; z-index: 1; top: 6px; bottom: 0; right: -6px; width: 12px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, var(--rack3), color-mix(in srgb, var(--rack) 80%, #fff) 35%, var(--rack) 70%, var(--rack3)); box-shadow: 4px 0 8px -2px rgba(0, 0, 0, .45), -4px 0 8px -2px rgba(0, 0, 0, .45); }
 .cub:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .cub-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px 10px; }
 .cub-h h3 { font: 400 1.22rem/1.15 var(--display); color: var(--rack-ink); }
@@ -1489,8 +1490,6 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
   .rv.hist::before { left: 6px; }
 }
 
-/* My Corner's planks and partitions are mahogany, whatever the theme */
-.bay { --pk1: #a65a37; --pk2: #7a361b; --pk3: #3e170a; }
 
 /* outside the Bible, each book is one plain colour with a glossy, rounded, three-dimensional finish */
 .rack .tome, .rack .tome.kid { border-radius: 4px 4px 2px 2px;
@@ -1515,6 +1514,47 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff) 0%, var(--c) 38%, color-mix(in srgb, var(--c) 72%, #000) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset -5px 0 0 -2px #f2ead8, 0 3px 4px -1px rgba(0, 0, 0, .55); }
 .rack .rk-dot { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000)); color: #fff; }
+
+/* the Bible's books are bound in leather, dyed by section: a pebbled grain, a rounded spine,
+   raised bands ruled in gilt at head and foot, and the name in gold foil */
+.shelf .bk { --lc: color-mix(in srgb, var(--c) 64%, #2a0e05); border-radius: 4px 4px 1px 1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, color-mix(in srgb, var(--lc) 40%, #000) 0%, var(--lc) 13%, color-mix(in srgb, var(--lc) 74%, #ffd9a0) 36%, var(--lc) 58%, color-mix(in srgb, var(--lc) 70%, #000) 84%, color-mix(in srgb, var(--lc) 38%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 222, 160, .3), inset 0 -2px 0 rgba(0, 0, 0, .45), 2px 0 3px rgba(0, 0, 0, .5); }
+.shelf .bk::before, .shelf .bk::after { height: 18px; border: 0; opacity: 1; pointer-events: none;
+  background: linear-gradient(#e9c46a, #e9c46a) 0 0 / 100% 1px no-repeat, linear-gradient(rgba(0, 0, 0, .5), rgba(255, 228, 170, .42) 45%, rgba(0, 0, 0, .55)) 0 3px / 100% 5px no-repeat,
+    linear-gradient(rgba(0, 0, 0, .5), rgba(255, 228, 170, .42) 45%, rgba(0, 0, 0, .55)) 0 10px / 100% 5px no-repeat, linear-gradient(#e9c46a, #e9c46a) 0 17px / 100% 1px no-repeat; }
+.shelf .bk::before { top: 8px; }
+.shelf .bk::after { bottom: 8px; }
+.shelf .bk span { color: transparent; background: linear-gradient(90deg, #8a6320, #f8e2a0 35%, #d6a645 55%, #fff1c2 75%, #a8792a); -webkit-background-clip: text; background-clip: text; text-shadow: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); font-weight: 600; }
+.shelf .bk.done span { background-image: linear-gradient(90deg, #d8d8d8, #fff 40%, #e9e9e9 60%, #fff); }
+/* the last row of books needs room below it for its own shelf line */
+.shelf:not(.tomes), .cub-in.shelf { padding-bottom: var(--plank); }
+
+/* outside the Bible the books are bright: each a pair of vivid colours (--c to --c2), lit
+   from within and casting a soft glow of their own colour; three finishes (.rk-v1, .rk-v2)
+   add a shine spot or a fine diagonal sheen */
+.rack { --pat: linear-gradient(transparent, transparent); }
+.rack .rk-v1 { --pat: radial-gradient(circle at 30% 18%, rgba(255, 255, 255, .45), transparent 42%); }
+.rack .rk-v2 { --pat: repeating-linear-gradient(135deg, rgba(255, 255, 255, .1) 0 5px, transparent 5px 13px); }
+.rack .tome, .rack .tome.kid {
+  background: var(--pat), linear-gradient(90deg, rgba(0, 0, 0, .32) 0%, transparent 10%, rgba(255, 255, 255, .38) 30%, transparent 50%, rgba(0, 0, 0, .1) 84%, rgba(0, 0, 0, .38) 100%), linear-gradient(172deg, var(--c), var(--c2, var(--c)));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .2), 4px 0 0 -1px color-mix(in srgb, var(--c2, var(--c)) 55%, #000), 0 0 18px -2px color-mix(in srgb, var(--c) 75%, transparent), 6px 8px 12px -4px rgba(0, 0, 0, .55); }
+.rack .tome:hover { filter: brightness(1.1) saturate(1.1); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), 4px 0 0 -1px color-mix(in srgb, var(--c2, var(--c)) 55%, #000), 0 0 30px 2px color-mix(in srgb, var(--c) 80%, transparent), 6px 10px 14px -4px rgba(0, 0, 0, .55); }
+.rack .tome .tm-t { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 10px rgba(0, 0, 0, .25); }
+.rack .cover, .rack .cover.kid {
+  background: var(--pat), linear-gradient(100deg, rgba(0, 0, 0, .3) 0 4%, rgba(255, 255, 255, .3) 9%, transparent 38%, rgba(0, 0, 0, .14) 100%), linear-gradient(150deg, var(--c), var(--c2, var(--c)));
+  box-shadow: inset 7px 0 0 -4px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .5), 3px 3px 0 -1px #f7f1e3, 4px 4px 0 -1px rgba(0, 0, 0, .25), 6px 6px 0 -2px #ebe2cc, 0 0 26px -4px color-mix(in srgb, var(--c) 80%, transparent), 12px 16px 20px -10px rgba(0, 0, 0, .6); }
+.rack .rk-it:hover .cover { box-shadow: inset 7px 0 0 -4px rgba(0, 0, 0, .3), 3px 3px 0 -1px #f7f1e3, 6px 6px 0 -2px #ebe2cc, 0 0 40px 0 color-mix(in srgb, var(--c) 85%, transparent), 12px 18px 22px -10px rgba(0, 0, 0, .6); filter: saturate(1.1) brightness(1.06); }
+.rack .cover .cv-t { text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.rack .rk-flat, .rack .rk-flat.kid {
+  background: var(--pat), linear-gradient(180deg, rgba(255, 255, 255, .35) 0%, transparent 40%, rgba(0, 0, 0, .2) 100%), linear-gradient(90deg, var(--c), var(--c2, var(--c)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset -5px 0 0 -2px #f7f1e3, 0 0 14px -3px color-mix(in srgb, var(--c) 75%, transparent), 0 3px 4px -1px rgba(0, 0, 0, .5); }
+.rack .rk-card { background: linear-gradient(110deg, var(--c), var(--c2, var(--c)) 54px, rgba(255, 255, 255, .07) 54px); box-shadow: 0 0 20px -8px color-mix(in srgb, var(--c) 80%, transparent), 0 8px 16px -12px rgba(0, 0, 0, .8); }
+.rack .rk-card:hover { border-color: color-mix(in srgb, var(--c) 70%, #fff); box-shadow: 0 0 26px -4px color-mix(in srgb, var(--c) 85%, transparent); }
+.rack .rk-co { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.rack .rk-dot { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 55%, var(--c2, var(--c))); box-shadow: 0 0 10px -1px color-mix(in srgb, var(--c) 80%, transparent); }
+@media (max-width: 760px) { .rack .rk-card { background: linear-gradient(110deg, var(--c), var(--c2, var(--c)) 40px, rgba(255, 255, 255, .07) 40px); } }
 
 </style>
 <script src="vendor/firebase.js"></script>
@@ -4151,8 +4191,8 @@ const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 
 
 // a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
 // same size, so the ornaments, titles and names line up along the shelf.
-function spineHTML({ title, sub = '', label = title, c, go, orn, kid, mark }) {
-  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+function spineHTML({ title, sub = '', label = title, c, c2, v, go, orn, kid, mark }) {
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}${v ? ` rk-v${v}` : ''}" style="--c:${c}${c2 ? `;--c2:${c2}` : ''}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
 }
 function tomeHTML(k) {
   const b = LIB[k];
@@ -4395,7 +4435,7 @@ function cornerHTML() {
   return `<div class="bay">${secs.map(([t, name, hint]) => {
     const items = keptOf(t).map(keepSpine).filter(Boolean);
     return `<section class="cub"><header class="cub-h"><h3>${esc(name)}</h3><span class="cub-n" title="Up to ${KEEP_EACH}">${items.length}<i>/${KEEP_EACH}</i></span></header>
-      <div class="cub-in shelf tomes">${items.length ? items.map(spineHTML).join('') : `<p class="cub-empty">${esc(hint)}</p>`}</div></section>`;
+      <div class="cub-in shelf tomes">${items.length ? items.map(vivid).map(spineHTML).join('') : `<p class="cub-empty">${esc(hint)}</p>`}</div></section>`;
   }).join('')}</div>`;
 }
 const SHELF_TABS = [
@@ -4418,9 +4458,15 @@ const ARRS = [['face', 'Face out'], ['up', 'Upright'], ['stack', 'Stacked'], ['l
 const arrAt = () => Math.max(0, ARRS.findIndex(([k]) => k === S.arr));
 const libItem = k => { const b = LIB[k]; return { title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
 const itemCover = o => `<span class="cover${o.kid ? ' kid' : ''}" style="--c:${o.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${o.orn}</span><b class="cv-t">${esc(o.title)}</b><span class="cv-rule"></span><span class="cv-by">${esc(o.sub)}</span></span>${o.mark ? '<i class="rk-mk"></i>' : ''}</span>`;
-const itemBtn = (o, cls, inner) => `<button class="${cls}" style="--c:${o.c}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+const itemBtn = (o, cls, inner) => `<button class="${cls}${o.v ? ` rk-v${o.v}` : ''}" style="--c:${o.c}${o.c2 ? `;--c2:${o.c2}` : ''}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+/* outside the Bible each book is dressed in one of these bright pairs, the same pair for the
+   same book every time, with one of three finishes (v) */
+const VIVID = [['#ff3d77', '#ff9a3d'], ['#7b5cff', '#2ec5ff'], ['#00a97a', '#00bfe0'], ['#ff5e3a', '#ffbf2e'], ['#d93df5', '#7c4dff'], ['#1e7bff', '#00cbbd'],
+  ['#ff4f9a', '#a94dff'], ['#15a34a', '#2fcf6e'], ['#ff7a1a', '#ff3d5a'], ['#00a6ff', '#6a5cff'], ['#f59e0b', '#ff5f3d'], ['#14b8a6', '#3d7bff']];
+const vivid = o => { const h = hashOf(o.go + o.title), [c, c2] = VIVID[h % VIVID.length]; return { ...o, c, c2, v: (h >> 4) % 3 }; };
 function rackHTML(items) {
   if (!items.length) return '';
+  items = items.map(vivid);
   const a = ARRS[arrAt()][0];
   if (a === 'up') return `<div class="shelf tomes rk-up">${items.map(spineHTML).join('')}</div>`;
   if (a === 'stack') {
@@ -4435,8 +4481,7 @@ function rackHTML(items) {
 }
 function homeShelfHTML() {
   const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0], ti = tabs.indexOf(t), a = arrAt();
-  return `<div class="sect-h"><h2>The library</h2><button data-go="${t.more[0]}">${t.more[1]}</button></div>
-    <div class="shfolder">
+  return `<div class="shfolder">
     <div class="shtabs" role="tablist" aria-label="Shelf">${tabs.map(x => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="st${x === t ? ' on' : ''}" style="--h:${x.h}"><span class="st-ic" aria-hidden="true">${IC[x.ic]}</span><span class="st-l">${esc(x.name)}</span></button>`).join('')}</div>
     <div class="rack${ti === 0 ? ' first' : ''}" role="tabpanel">
       ${t.id === 'bible' || t.id === 'mine' ? '' : `<div class="shsw" aria-label="How the books are arranged"><button data-arr="-1" aria-label="Previous arrangement">${IC.left}</button><span><b>${ARRS[a][1]}</b><small>${a + 1} of ${ARRS.length}</small></span><button data-arr="1" aria-label="Next arrangement">${IC.right}</button></div>`}

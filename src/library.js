@@ -72,8 +72,8 @@ const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 
 
 // a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
 // same size, so the ornaments, titles and names line up along the shelf.
-function spineHTML({ title, sub = '', label = title, c, go, orn, kid, mark }) {
-  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}" style="--c:${c}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
+function spineHTML({ title, sub = '', label = title, c, c2, v, go, orn, kid, mark }) {
+  return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}${v ? ` rk-v${v}` : ''}" style="--c:${c}${c2 ? `;--c2:${c2}` : ''}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
 }
 function tomeHTML(k) {
   const b = LIB[k];
@@ -316,7 +316,7 @@ function cornerHTML() {
   return `<div class="bay">${secs.map(([t, name, hint]) => {
     const items = keptOf(t).map(keepSpine).filter(Boolean);
     return `<section class="cub"><header class="cub-h"><h3>${esc(name)}</h3><span class="cub-n" title="Up to ${KEEP_EACH}">${items.length}<i>/${KEEP_EACH}</i></span></header>
-      <div class="cub-in shelf tomes">${items.length ? items.map(spineHTML).join('') : `<p class="cub-empty">${esc(hint)}</p>`}</div></section>`;
+      <div class="cub-in shelf tomes">${items.length ? items.map(vivid).map(spineHTML).join('') : `<p class="cub-empty">${esc(hint)}</p>`}</div></section>`;
   }).join('')}</div>`;
 }
 const SHELF_TABS = [
@@ -339,9 +339,15 @@ const ARRS = [['face', 'Face out'], ['up', 'Upright'], ['stack', 'Stacked'], ['l
 const arrAt = () => Math.max(0, ARRS.findIndex(([k]) => k === S.arr));
 const libItem = k => { const b = LIB[k]; return { title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
 const itemCover = o => `<span class="cover${o.kid ? ' kid' : ''}" style="--c:${o.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${o.orn}</span><b class="cv-t">${esc(o.title)}</b><span class="cv-rule"></span><span class="cv-by">${esc(o.sub)}</span></span>${o.mark ? '<i class="rk-mk"></i>' : ''}</span>`;
-const itemBtn = (o, cls, inner) => `<button class="${cls}" style="--c:${o.c}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+const itemBtn = (o, cls, inner) => `<button class="${cls}${o.v ? ` rk-v${o.v}` : ''}" style="--c:${o.c}${o.c2 ? `;--c2:${o.c2}` : ''}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
+/* outside the Bible each book is dressed in one of these bright pairs, the same pair for the
+   same book every time, with one of three finishes (v) */
+const VIVID = [['#ff3d77', '#ff9a3d'], ['#7b5cff', '#2ec5ff'], ['#00a97a', '#00bfe0'], ['#ff5e3a', '#ffbf2e'], ['#d93df5', '#7c4dff'], ['#1e7bff', '#00cbbd'],
+  ['#ff4f9a', '#a94dff'], ['#15a34a', '#2fcf6e'], ['#ff7a1a', '#ff3d5a'], ['#00a6ff', '#6a5cff'], ['#f59e0b', '#ff5f3d'], ['#14b8a6', '#3d7bff']];
+const vivid = o => { const h = hashOf(o.go + o.title), [c, c2] = VIVID[h % VIVID.length]; return { ...o, c, c2, v: (h >> 4) % 3 }; };
 function rackHTML(items) {
   if (!items.length) return '';
+  items = items.map(vivid);
   const a = ARRS[arrAt()][0];
   if (a === 'up') return `<div class="shelf tomes rk-up">${items.map(spineHTML).join('')}</div>`;
   if (a === 'stack') {
@@ -356,8 +362,7 @@ function rackHTML(items) {
 }
 function homeShelfHTML() {
   const tabs = shelfTabs(), t = tabs.find(x => x.id === shelfTab) || tabs[0], ti = tabs.indexOf(t), a = arrAt();
-  return `<div class="sect-h"><h2>The library</h2><button data-go="${t.more[0]}">${t.more[1]}</button></div>
-    <div class="shfolder">
+  return `<div class="shfolder">
     <div class="shtabs" role="tablist" aria-label="Shelf">${tabs.map(x => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="st${x === t ? ' on' : ''}" style="--h:${x.h}"><span class="st-ic" aria-hidden="true">${IC[x.ic]}</span><span class="st-l">${esc(x.name)}</span></button>`).join('')}</div>
     <div class="rack${ti === 0 ? ' first' : ''}" role="tabpanel">
       ${t.id === 'bible' || t.id === 'mine' ? '' : `<div class="shsw" aria-label="How the books are arranged"><button data-arr="-1" aria-label="Previous arrangement">${IC.left}</button><span><b>${ARRS[a][1]}</b><small>${a + 1} of ${ARRS.length}</small></span><button data-arr="1" aria-label="Next arrangement">${IC.right}</button></div>`}
