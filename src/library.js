@@ -166,10 +166,17 @@ const LACT = {
     toast(inRoom ? 'Added to your reading room' : 'Taken off your reading room shelf');
   },
 };
-// a strip for Today: the reader's room, and the way into the library
-function libStripHTML() {
-  const ks = [...new Set([...roomBooks(), ...shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)))])].slice(0, innerWidth < 760 ? 5 : 14), now = reading()[0];
-  return `<section class="lib-home"><div class="sect-h"><h2>Beyond the Bible</h2><button data-go="library">The whole library</button></div>
-    ${caseHTML(ks)}
-    <a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a></section>`;
+/* the library on Today: one shelf, with tabs above it for the Bible, the Christian books and
+   the reader's own. It opens on the Bible each visit; the tab chosen holds until the page reloads. */
+const SHELF_TABS = [['bible', 'Bible'], ['christian', 'Christian Books'], ['mine', 'My Books']];
+let shelfTab = 'bible';
+const roomDoor = () => { const now = reading()[0]; return `<a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a>`; };
+function homeShelfHTML() {
+  const t = shelfTab, more = { bible: ['contents', 'View as a list'], christian: ['library', 'The whole library'], mine: ['room', 'Your reading room'] }[t];
+  const body = t === 'bible' ? `${trSwitch()}${shelfHTML()}`
+    : t === 'christian' ? caseHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))))
+    : roomBooks().length ? `${caseHTML(roomBooks())}${roomDoor()}` : `<p class="lib-line">Your shelf is empty. Open any book in Christian Books and add it to your reading room.</p>`;
+  return `<div class="sect-h"><h2>The library</h2><button data-go="${more[0]}">${more[1]}</button></div>
+    <div class="shtabs" role="tablist" aria-label="Shelf">${SHELF_TABS.map(([k, l]) => `<button role="tab" data-shtab="${k}" aria-selected="${k === t}" class="${k === t ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="shpanel ${t}" role="tabpanel">${body}</div>`;
 }

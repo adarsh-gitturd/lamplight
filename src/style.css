@@ -667,6 +667,7 @@ body:not(.over) .foot { display: none; }
   .chopen { margin-top: -64px; }
   .trsw { display: flex; }
   .home .trsw { margin: -4px 0 14px; }
+  .shtabs button { padding: 7px 12px 6px; font-size: .95rem; flex: 1; }
   .trsw { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
   .trsw .seg button { padding: 5px 9px; font-size: .86rem; }
   .trsw [lang="ta"], .trsw [lang="ml"] { font-size: .9rem; }
@@ -1119,8 +1120,13 @@ body.welcoming { overflow: hidden; }
 .room-door small { color: #e6d5b4; font-size: .98rem; }
 .room-door svg { width: 22px; height: 22px; fill: none; stroke: #f6e2ac; stroke-width: 1.6; flex: none; }
 .room-door:hover { filter: brightness(1.08); }
-.lib-home .case { margin-bottom: 22px; }
-.lib-home .room-door { margin-bottom: 0; }
+/* the tabs above the shelf on Today, like the labelled tabs of a card index */
+.shtabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 2px solid #6a4526; overflow-x: auto; scrollbar-width: none; }
+.shtabs button { padding: 8px 18px 7px; border-radius: 10px 10px 0 0; font-size: 1.02rem; font-weight: 500; white-space: nowrap; color: var(--soft); background: var(--wash); border: 1px solid var(--rule); border-bottom: 0; margin-bottom: -1px; }
+.shtabs button:hover { color: var(--ink); }
+.shtabs button.on { color: #fbe9bd; background: linear-gradient(#8a5e36, #6a4526); border-color: #6a4526; }
+.shpanel .case { margin-bottom: 22px; }
+.shpanel .room-door { margin-bottom: 0; }
 
 /* covers */
 .cover { --c: #4a2f1d; position: relative; display: block; aspect-ratio: 2 / 3; width: 100%; border-radius: 3px 7px 7px 3px; overflow: hidden; color: #f3dfa6;
