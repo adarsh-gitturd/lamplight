@@ -26,11 +26,10 @@ html = f'''<title>Lamplight Study Bible</title>
 </script>
 '''
 site = src.parent / 'site'
-# the Faith and life lessons. The local preview (site/) shows drafts; dist/ and www/, which are
-# published, keep only the lessons a reviewer has signed off
+# the Faith and life lessons, published as they are written; a lesson no theologian has
+# reviewed yet ("reviewed" empty) says so on its page
 lessons = [x for f in sorted((src / 'faith').glob('[a-d].json')) for x in json.loads(f.read_text(encoding='utf-8'))]
-faith = lambda only_reviewed: json.dumps([x for x in lessons if x.get('reviewed') or not only_reviewed], ensure_ascii=False, separators=(',', ':'))
-(site / 'data' / 'faith.json').write_text(faith(False), encoding='utf-8')
+(site / 'data' / 'faith.json').write_text(json.dumps(lessons, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 # accounts use Firebase, bundled once into vendor/firebase.js as window.FB
 subprocess.run(['npx', 'esbuild', 'src/firebase-entry.mjs', '--bundle', '--minify', '--format=iife', '--global-name=FB',
                 '--outfile=site/vendor/firebase.js', '--log-level=warning'], check=True, cwd=src.parent)
@@ -51,7 +50,6 @@ dist.mkdir(exist_ok=True)
 (dist / 'index.html').write_text(page, encoding='utf-8')
 for name in ('art', 'data', 'vendor'):
     shutil.copytree(site / name, dist / name, dirs_exist_ok=True)
-(dist / 'data' / 'faith.json').write_text(faith(True), encoding='utf-8')
 # the privacy policy and account deletion pages, linked from the app and the store listings
 for name in ('privacy.html', 'delete-account.html'):
     shutil.copy(site / name, dist / name)
@@ -86,4 +84,3 @@ for package, family, weights in (
 (www / 'index.html').write_text(page.replace(font_links, '<link rel="stylesheet" href="fonts/fonts.css">'), encoding='utf-8')
 for name in ('art', 'data', 'vendor'):
     shutil.copytree(site / name, www / name, dirs_exist_ok=True)
-(www / 'data' / 'faith.json').write_text(faith(True), encoding='utf-8')

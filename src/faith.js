@@ -1,7 +1,7 @@
 /* Faith and life: the 130 questions of the Faith and Life FAQ as short lessons, each with a
    quiz to check what it taught. The lessons are written in src/faith/*.json and copied by
-   src/build.py into data/faith.json; the public site and the apps only get lessons a
-   reviewer has signed off ("reviewed"), and the local preview shows drafts too. */
+   src/build.py into data/faith.json. Until a theologian has reviewed a lesson ("reviewed"),
+   its page says it is a draft. */
 const FAITH_TRACKS = [
   { id: 'believe', name: 'What Christians believe', line: 'The foundations of the faith, from who God is to the hope of a new creation.', art: 'ghent' },
   { id: 'differ', name: 'Where churches differ', line: 'Baptism, the Holy Spirit, worship and the end times, with each church’s own teaching.', art: 'pentecost' },
@@ -56,7 +56,7 @@ async function vLesson(id) {
   const best = U.quiz.best[`faith.${x.id}`];
   view().innerHTML = `${pageHead(t.art, x.q, `FAQ ${faqNum(x.n)} · ${esc(t.name)}`, `<button class="back" data-go="faith.${t.id}">‹ ${esc(t.name)}</button>`).replace('class="phead"', 'class="phead slim"')}<div class="wrap pagebody">
   <div class="fl-lesson"><article class="prose fl-prose">
-    ${x.reviewed ? '' : '<p class="fl-draft">Draft · waiting for review by theologians before it is published</p>'}
+    ${x.reviewed ? '' : '<p class="fl-draft">Draft · not yet reviewed by theologians</p>'}
     <div class="fl-short"><span class="kick">In short</span><p>${esc(x.short)}</p></div>
     ${x.body.map(s => `<p>${esc(s)}</p>`).join('')}
     ${x.views?.length ? `<section class="fl-views"><h2>Where churches differ</h2>${x.viewsWhy ? `<p class="fl-why">${esc(x.viewsWhy)}</p>` : ''}${x.views.map(v => `<div class="fl-view"><h3>${esc(v.who)}</h3><p>${esc(v.position)}</p><p class="fl-src"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.doc)}, ${esc(v.section)}</a> · ${esc(v.kind)}</p></div>`).join('')}</section>` : ''}
