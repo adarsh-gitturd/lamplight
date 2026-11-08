@@ -1,8 +1,7 @@
 /* The library: Christian classics beside the Bible, from Project Gutenberg's public-domain
-   editions (src/make-library.py turns them into data/lib/<book>/<chapter>.json), and each
-   reader's own reading room. Children see the children's shelves; Foxe's martyrs, told as
-   they died, wait for adults. A reader's place in each book (U.bk) and their room (U.room,
-   or the picks for their age until they choose) are kept with the rest of their marks. */
+   editions (src/make-library.py turns them into data/lib/<book>/<chapter>.json). Children see
+   the children's shelves; Foxe's martyrs, told as they died, wait for adults. A reader's place
+   in each book (U.bk) is kept with the rest of their marks. */
 const SHELVES = {
   fathers: { name: 'Fathers and Reformers', line: 'Augustine’s prayers, Luther’s freedom, Calvin’s Institutes and the martyrs who would not deny Christ.', orn: '✠' },
   puritans: { name: 'Puritans and pilgrims', line: 'Bunyan, Baxter and Edwards, on the long road to the Celestial City.', orn: '❦' },
@@ -53,21 +52,11 @@ const LIB = {
   'morning-bells': { t: 'Morning Bells', by: 'Frances Ridley Havergal', y: '1880', sh: 'young', c: '#c25a7a', n: 12, for: 'kids', about: 'A short thought and a verse for every morning of the month, for little ones to wake up with.' },
   'divine-songs': { t: 'Divine Songs for Children', s: 'Divine Songs', by: 'Isaac Watts', y: '1715', sh: 'young', c: '#7b8a2a', n: 7, for: 'kids', about: 'Songs of praise and good living for children, among them the “Cradle Hymn”, from the father of English hymns.' },
 };
-// what a reading room holds until its reader chooses
-const ROOM_PICKS = {
-  child: ['childs-bible', 'pilgrim-children', 'jessica', 'princess-goblin', 'morning-bells'],
-  teen: ['pilgrims-progress', 'in-his-steps', 'way-to-god', 'christian-life', 'greatest-thing'],
-  adult: ['confessions', 'pilgrims-progress', 'practical-religion', 'power-through-prayer', 'humility', 'in-his-steps'],
-  aged: ['everlasting-rest', 'life-of-trust', 'kept', 'humility', 'wicket-gate', 'pilgrims-progress'],
-};
 const libOpen = k => { const f = LIB[k]?.for, g = ageGroup(); return !!LIB[k] && (g === 'child' ? f === 'kids' : g === 'teen' ? f !== 'grown' : true); };
 const shelfOrder = () => ageGroup() === 'child' ? ['stories', 'young'] : Object.keys(SHELVES);
-const roomBooks = () => (U.room || ROOM_PICKS[ageGroup()]).filter(libOpen);
 const libCat = () => getJSON('lib/catalog.json');
 const readMins = n => n * 1000 / 230;
 const hours = n => { const m = readMins(n); return m < 90 ? `${Math.max(5, Math.round(m / 5) * 5)} minutes` : `${Math.round(m / 60)} hours`; };
-// the book a reader is in the middle of, most recent first
-const reading = () => Object.entries(U.bk || {}).filter(([k]) => libOpen(k)).sort((a, b) => b[1].at - a[1].at);
 const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
 // a spine for anything the shelf holds: a book, a quiz, a topic, a plan. Every spine is the
@@ -75,58 +64,30 @@ const hashOf = s => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 
 function spineHTML({ title, sub = '', label = title, c, ink, v, sans, go, orn, kid, mark }) {
   return `<div class="spine-w"><button class="tome${kid ? ' kid' : ''}${title.length >= 26 ? ' long' : ''}${v ? ` rk-v${v}` : ''}${sans ? ' sans' : ''}" style="--c:${c}${ink ? `;--ink:${ink}` : ''}" data-go="${go}" title="${esc(label)}" aria-label="${esc(label)}"><span class="tm-o" aria-hidden="true">${orn}</span><span class="tm-t">${esc(title)}</span><span class="tm-a${sub.length >= 8 ? ' tight' : ''}">${esc(sub)}</span>${mark ? '<i class="tm-mark"></i>' : ''}</button></div>`;
 }
-function tomeHTML(k) {
-  const b = LIB[k];
-  return spineHTML({ title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: U.bk?.[k] });
-}
-// a bookcase shelf: books standing on a plank against a dark back, held up by a bookend
-const caseOf = spines => `<div class="case"><div class="shelf tomes">${spines}<span class="bookend" aria-hidden="true"></span></div></div>`;
-const caseHTML = ks => caseOf(ks.map(tomeHTML).join(''));
 function coverHTML(k, cls = '') {
   const b = LIB[k];
   return `<span class="cover${b.for === 'kids' ? ' kid' : ''} ${cls}" style="--c:${b.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${SHELVES[b.sh].orn}</span><b class="cv-t">${esc(b.t)}</b><span class="cv-rule"></span><span class="cv-by">${esc(b.by)}</span></span></span>`;
-}
-// a book face out, as on a reading room shelf, with how far its reader has come
-function faceHTML(k, cat) {
-  const at = U.bk?.[k], all = cat?.[k]?.length || 1, pct = at ? Math.round(at.n / all * 100) : 0;
-  return `<button class="face" data-go="${at ? `book.${k}.${at.c}` : `book.${k}`}">${coverHTML(k)}<span class="fc-t">${esc(LIB[k].t)}</span><span class="fc-s">${at ? (at.n >= all ? 'Finished' : `${pct}% read`) : esc(LIB[k].by)}</span>${at ? `<span class="meter"><i style="width:${pct}%"></i></span>` : ''}</button>`;
 }
 
 function vLibrary() {
   const child = ageGroup() === 'child';
   view().innerHTML = `${pageHead('ghent', 'The library', child ? 'The Bible, and the best books for children: Bible stories, brave children and songs to sing.' : `The Bible first, and beside it ${Object.keys(LIB).filter(libOpen).length} of the books Christians have loved most, free to read.`)}<div class="wrap pagebody library">
-    <a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${roomBooks().length} books chosen${reading().length ? ` · reading ${esc(LIB[reading()[0][0]].s || LIB[reading()[0][0]].t)}` : ''}</small></span>${IC.right}</a>
     <section class="lib-sh"><div class="sect-h"><h2>The Holy Bible</h2><button data-go="contents">66 books</button></div>${shelfHTML()}</section>
-    <div class="lib-case">${shelfOrder().map(id => { const ks = Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)); return ks.length ? `<section class="lib-sh"><h2 class="group-h">${esc(SHELVES[id].name)}</h2><p class="lib-line">${esc(SHELVES[id].line)}</p>${caseHTML(ks)}</section>` : ''; }).join('')}</div>
+    <section class="lib-books" id="libchristian"><div class="sect-h"><h2>Christian Books</h2></div>
+      <div class="rack solo"><div class="bay">${shelfOrder().map(id => { const ks = Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)); return ks.length ? `<section class="cub" id="sh-${id}"><header class="cub-h"><h3>${esc(SHELVES[id].name)}</h3><span class="cub-n">${ks.length}</span></header><p class="lib-line">${esc(SHELVES[id].line)}</p>
+        <div class="cub-in shelf tomes">${ks.map(k => spineHTML(vivid(libItem(k)))).join('')}</div></section>` : ''; }).join('')}</div></div></section>
     <p class="src">These books are in the public domain, from the editions kept by <a class="rf" href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>.</p>
   </div>`;
 }
 
-async function vRoom() {
-  const g = ageGroup();
-  view().innerHTML = `${pageHead('philosopher', 'Your reading room', 'A quiet room with the books you have chosen, kept where you left them.')}<div class="loading">Opening…</div>`;
-  const cat = await libCat().catch(() => null);
-  if (current !== 'room') return;
-  const ks = roomBooks(), now = reading()[0];
-  const desk = now && cat?.[now[0]] ? (() => {
-    const [k, at] = now, all = cat[k].length, ch = cat[k][at.c - 1];
-    return `<section class="desk"><div class="desk-in">${coverHTML(k, 'big')}<div><p class="kick">On your desk</p><h2>${esc(LIB[k].t)}</h2><p class="desk-by">${esc(LIB[k].by)}</p><p class="desk-at">Chapter ${at.c} of ${all}${ch ? `: ${esc(ch[0])}` : ''}</p><div class="meter"><i style="width:${Math.round(at.n / all * 100)}%"></i></div><div class="askrow"><button class="btn solid" data-go="book.${k}.${at.c}">Continue reading</button><button class="btn" data-go="book.${k}">Contents</button></div></div></div></section>`;
-  })() : `<section class="desk empty"><div class="desk-in"><div><p class="kick">On your desk</p><h2>Nothing open yet</h2><p class="desk-at">Choose a book from your shelf below and it will wait here for you, open at your page.</p></div></div></section>`;
-  view().innerHTML = `${pageHead('philosopher', 'Your reading room', 'A quiet room with the books you have chosen, kept where you left them.')}<div class="wrap pagebody room">
-    ${desk}
-    <section><div class="sect-h"><h2>Your shelf</h2><button data-go="library">The whole library</button></div>
-    ${U.room ? '' : `<p class="lib-line">We have put out a few books for ${g === 'child' ? 'a young reader' : g === 'teen' ? 'a teenage reader' : g === 'aged' ? 'an older reader' : 'you'} to begin with. Add any book from the library, or take one off its page.</p>`}
-    <div class="faces">${ks.map(k => faceHTML(k, cat)).join('')}<button class="face add" data-go="library"><span class="cover blank"><span class="cv-in"><b>+</b></span></span><span class="fc-t">Add a book</span><span class="fc-s">From the library</span></button></div></section>
-  </div>`;
-}
 
 async function vBook(k) {
   if (!LIB[k]) return vLibrary();
   if (!libOpen(k)) { view().innerHTML = `${pageHead('ghent', LIB[k].t, 'This book is kept for older readers.', '<button class="back" data-go="library">‹ The library</button>')}`; return; }
-  const b = LIB[k], at = U.bk?.[k], inRoom = roomBooks().includes(k);
+  const b = LIB[k], at = U.bk?.[k];
   view().innerHTML = `<header class="bookhead" style="--c:${b.c}"><div class="wrap"><button class="back" data-go="library">‹ The library</button>
     <div class="bh">${coverHTML(k, 'big')}<div class="bh-txt"><p class="kick">${esc(SHELVES[b.sh].name)}</p><h1>${esc(b.t)}</h1><p class="bh-by">${esc(b.by)} · ${esc(b.y)}</p><p class="bh-about">${esc(b.about)}</p>
-    <div class="askrow"><button class="btn solid" data-go="book.${k}.${at?.c || 1}">${at ? `Continue · chapter ${at.c}` : 'Start reading'}</button><button class="btn" data-l="room" data-k="${k}">${inRoom ? 'In your reading room ✓' : 'Add to your reading room'}</button>${keepBtn('book', k)}</div>
+    <div class="askrow"><button class="btn solid" data-go="book.${k}.${at?.c || 1}">${at ? `Continue · chapter ${at.c}` : 'Start reading'}</button>${keepBtn('book', k)}</div>
     <p class="bh-meta">About ${hours(b.n)} of reading${b.tr ? ` · ${esc(b.tr)}` : ''}</p></div></div></div></header>
     <div class="wrap pagebody"><h2 class="group-h">Contents</h2><div class="loading">Opening…</div></div>`;
   const cat = await libCat().catch(() => null);
@@ -154,22 +115,13 @@ async function vBookCh(k, n) {
     <div class="lr-top"><button class="back" data-go="book.${k}">‹ ${esc(b.s || b.t)}</button><span>${n} of ${chs.length}</span></div>
     <header class="lr-head"><p class="kick">${esc(b.t)} · ${esc(b.by)}</p><h1>${esc(title)}</h1><span class="lr-orn">${SHELVES[b.sh].orn}</span></header>
     <div class="ltext">${blocks.map(x => libBlock(k, x)).join('')}</div>
-    <nav class="lr-nav">${prev ? `<button class="btn" data-go="book.${k}.${prev}">‹ ${esc(chs[prev - 1][0])}</button>` : '<span></span>'}${next ? `<button class="btn solid" data-go="book.${k}.${next}">${esc(chs[next - 1][0])} ›</button>` : `<button class="btn solid" data-go="room">You have finished the book · back to your room</button>`}</nav>
+    <nav class="lr-nav">${prev ? `<button class="btn" data-go="book.${k}.${prev}">‹ ${esc(chs[prev - 1][0])}</button>` : '<span></span>'}${next ? `<button class="btn solid" data-go="book.${k}.${next}">${esc(chs[next - 1][0])} ›</button>` : `<button class="btn solid" data-go="library.christian">You have finished the book · back to the library</button>`}</nav>
   </div></article>`;
   const was = U.bk?.[k];
   (U.bk ||= {})[k] = { c: n, n: Math.max(was?.n || 0, n), at: Date.now() };
   saveUser();
 }
-const LACT = {
-  room(el) {
-    const k = el.dataset.k, ks = roomBooks();
-    U.room = ks.includes(k) ? ks.filter(x => x !== k) : [...ks, k];
-    saveUser();
-    const inRoom = U.room.includes(k);
-    el.textContent = inRoom ? 'In your reading room ✓' : 'Add to your reading room';
-    toast(inRoom ? 'Added to your reading room' : 'Taken off your reading room shelf');
-  },
-};
+const LACT = {};
 /* the library on Today: one shelf, with labelled tabs above it, one for each part of Lamplight,
    so the whole app opens from one place. A tab gives the shelf its spines (or, for the Bible,
    its own shelf), and the link beside the heading to that part's own page. To add a part, add
@@ -203,7 +155,7 @@ function noteSeen(tok) {
   if (h.length > HIST_MAX) h.length = HIST_MAX;
   saveUser();
 }
-const PAGE_NAMES = { topics: 'Topics', people: 'People and nations', saved: 'Saved', journal: 'Journal', library: 'The library', room: 'Reading room', corner: 'My Corner', contents: 'Contents', about: 'About', help: 'Help', quiz: 'Quizzes', host: 'Host a quiz night', account: 'Your account', stories: 'Bible stories', contact: 'Contact', search: 'Search' };
+const PAGE_NAMES = { topics: 'Topics', people: 'People and nations', saved: 'Saved', journal: 'Journal', library: 'The library', corner: 'My Corner', contents: 'Contents', about: 'About', help: 'Help', quiz: 'Quizzes', host: 'Host a quiz night', account: 'Your account', stories: 'Bible stories', contact: 'Contact', search: 'Search' };
 const HIST_KINDS = [['bible', 'Bible', 'bible', 'Bible'], ['book', 'Books', 'books', 'Book'], ['story', 'Stories', 'stories', 'Story'], ['topic', 'Topics', 'topics', 'Topic'], ['quiz', 'Quizzes', 'quiz', 'Quiz'], ['qa', 'Q&A', 'qa', 'Q&A'], ['plans', 'Plans', 'plans', 'Plan'], ['page', 'Pages', 'corner', 'Page']];
 // what a page in the history is called, its kind and its colour, or nothing for a page no longer there
 function histInfo(k) {
@@ -321,23 +273,22 @@ function cornerHTML() {
 }
 const SHELF_TABS = [
   { id: 'bible', ic: 'bible', h: 32, name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
-  { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], body: () => rackHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))).map(libItem)) },
+  { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], link: ['library.christian', 'Christian Books'], body: () => rackHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))).map(libItem)) },
   { id: 'mine', ic: 'corner', h: 190, name: 'My Corner', more: ['history', 'Your history'], body: cornerHTML },
-  { id: 'stories', ic: 'stories', h: 46, name: 'Bible Stories', more: ['stories', 'All stories'], body: () => rackHTML(STORIES.map(s => ({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' }))) },
-  { id: 'topics', ic: 'topics', h: 150, name: 'Topics', more: ['topics', 'All topics'], body: () => rackHTML(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => ({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length }))) },
-  { id: 'quiz', ic: 'quiz', h: 268, name: 'Quiz', more: ['quiz', 'All quizzes'], body: () => rackHTML(quizSpines()) },
-  { id: 'qa', ic: 'qa', h: 214, name: 'Q&A', adult: true, more: ['qa', 'All questions'], body: () => rackHTML([...new Set(QA.map(x => x.by))].map(k => ({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' }))) },
-  { id: 'plans', ic: 'plans', h: 14, name: 'Reading Plans', more: ['plans', 'All plans'], body: () => rackHTML(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => ({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id }))) },
+  { id: 'stories', ic: 'stories', h: 46, name: 'Bible Stories', more: ['stories', 'All stories'], link: ['stories', 'Bible Stories'], body: () => rackHTML(STORIES.map(s => ({ title: s.title, sub: refLabel(s.ref).split(' ')[0], c: cloth(s.id), go: `story.${s.id}`, orn: '★', kid: ageGroup() === 'child' }))) },
+  { id: 'topics', ic: 'topics', h: 150, name: 'Topics', more: ['topics', 'All topics'], link: ['topics', 'Topics'], body: () => rackHTML(GUIDES.filter(g => topicFor(g, ageGroup())).map(g => ({ title: g.title, sub: `${g.readings.length} days`, c: cloth(g.id), go: `guide.${g.id}`, orn: '✦', mark: Object.keys(U.guide[g.id] || {}).length }))) },
+  { id: 'quiz', ic: 'quiz', h: 268, name: 'Quiz', more: ['quiz', 'All quizzes'], link: ['quiz', 'Quizzes'], body: () => rackHTML(quizSpines()) },
+  { id: 'qa', ic: 'qa', h: 214, name: 'Q&A', adult: true, more: ['qa', 'All questions'], link: ['qa', 'Q&A'], body: () => rackHTML([...new Set(QA.map(x => x.by))].map(k => ({ title: PREACHERS[k].name, sub: `${QA.filter(x => x.by === k).length} Q&A`, label: `Questions answered by ${PREACHERS[k].name}`, c: cloth(k), go: `qa.${k}`, orn: '❝' }))) },
+  { id: 'plans', ic: 'plans', h: 14, name: 'Reading Plans', more: ['plans', 'All plans'], link: ['plans', 'Reading Plans'], body: () => rackHTML(Object.entries(PLANS).filter(([, p]) => !p.supporter || has('supporter')).map(([id, p]) => ({ title: p.name, sub: `${p.days} days`, c: cloth(id), go: 'plans', orn: '❧', mark: U.plan === id }))) },
 ];
 const shelfTabs = () => SHELF_TABS.filter(t => !(t.adult && ageGroup() === 'child'));
 let shelfTab = 'bible';
-const roomDoor = () => { const now = reading()[0]; return `<a class="room-door" href="#room" data-go="room">${artImg('philosopher', true)}<span><b>Your reading room</b><small>${now ? `Continue ${esc(LIB[now[0]].s || LIB[now[0]].t)}, chapter ${now[1].c}` : `${roomBooks().length} books waiting for you`}</small></span>${IC.right}</a>`; };
 /* each book on the rack is { title, sub, label, c: cloth colour, go, orn: ornament, kid, mark },
    drawn in one of seven arrangements, chosen in the rack and kept in S.arr. The Bible keeps
    its own upright shelf. */
 const ARRS = [['face', 'Face out'], ['up', 'Upright'], ['stack', 'Stacked'], ['lean', 'Leaning display'], ['flow', 'Carousel'], ['cards', 'Cards'], ['list', 'Catalogue']];
 const arrAt = () => Math.max(0, ARRS.findIndex(([k]) => k === S.arr));
-const libItem = k => { const b = LIB[k]; return { title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
+const libItem = k => { const b = LIB[k]; return { key: `book.${k}`, title: b.s || b.t, sub: b.by.split(',')[0].split(' ').at(-1), label: `${b.t}, by ${b.by}`, c: b.c, go: `book.${k}`, orn: SHELVES[b.sh].orn, kid: b.for === 'kids', mark: !!U.bk?.[k] }; };
 const itemCover = o => `<span class="cover${o.kid ? ' kid' : ''}" style="--c:${o.c}" aria-hidden="true"><span class="cv-in"><span class="cv-orn">${o.orn}</span><b class="cv-t">${esc(o.title)}</b><span class="cv-rule"></span><span class="cv-by">${esc(o.sub)}</span></span>${o.mark ? '<i class="rk-mk"></i>' : ''}</span>`;
 const itemBtn = (o, cls, inner) => `<button class="${cls}${o.v ? ` rk-v${o.v}` : ''}${o.sans ? ' sans' : ''}" style="--c:${o.c}${o.ink ? `;--ink:${o.ink}` : ''}" data-go="${o.go}" title="${esc(o.label || o.title)}" aria-label="${esc(o.label || o.title)}">${inner}</button>`;
 /* outside the Bible each book is dressed like a modern trade book: a jacket colour (c) with
@@ -345,7 +296,7 @@ const itemBtn = (o, cls, inner) => `<button class="${cls}${o.v ? ` rk-v${o.v}` :
    a dot, a picture band at the foot, or a rule at the head. The same book looks the same every time. */
 const BOOK_C = [['#efe7d6', '#a3221b'], ['#2b2f36', '#f2efe8'], ['#1f2f4f', '#f4efe4'], ['#e9e2cf', '#2a2a2a'], ['#22403a', '#f3efe2'], ['#e2552d', '#fbefe0'], ['#21456e', '#f4efe4'],
   ['#f2ede2', '#1d1d1d'], ['#8c2330', '#f6e9da'], ['#1e1e22', '#f1e9d8'], ['#ebe6dc', '#8f1f1f'], ['#3c5f8a', '#f6efe3'], ['#6b4e2e', '#f3e6cc'], ['#3f5b3a', '#f1ead8']];
-const vivid = o => { const h = hashOf(o.go + o.title), [c, ink] = BOOK_C[h % BOOK_C.length]; return { ...o, c, ink, v: (h >>> 6) % 4, sans: (h >>> 9) % 2 }; };
+const vivid = o => { const h = hashOf((o.key || o.go) + o.title), [c, ink] = BOOK_C[h % BOOK_C.length]; return { ...o, c, ink, v: (h >>> 6) % 4, sans: (h >>> 9) % 2 }; };
 function rackHTML(items) {
   if (!items.length) return '';
   items = items.map(vivid);
@@ -366,10 +317,15 @@ function homeShelfHTML() {
   return `<div class="shfolder">
     <div class="shtabs" role="tablist" aria-label="Shelf">${tabs.map(x => `<button role="tab" data-shtab="${x.id}" aria-selected="${x === t}" class="st${x === t ? ' on' : ''}" style="--h:${x.h}"><span class="st-ic" aria-hidden="true">${IC[x.ic]}</span><span class="st-l">${esc(x.name)}</span></button>`).join('')}</div>
     <div class="rack${ti === 0 ? ' first' : ''}" role="tabpanel">
+      ${t.link ? `<button class="sh-go" data-go="${t.link[0]}">${esc(t.link[1])}${IC.right}</button>` : ''}
       ${t.id === 'bible' || t.id === 'mine' ? '' : `<div class="shsw" aria-label="How the books are arranged"><button data-arr="-1" aria-label="Previous arrangement">${IC.left}</button><span><b>${ARRS[a][1]}</b><small>${a + 1} of ${ARRS.length}</small></span><button data-arr="1" aria-label="Next arrangement">${IC.right}</button></div>`}
       <div class="shpanel shp-${t.id}">${t.body()}</div></div></div>`;
 }
-// My Corner as a page of its own, for the bar along the bottom on phones
+// My Corner as a page of its own, for the bar along the bottom on phones: the whole almirah
+// from Today, opened at its My Corner tab
 function vCorner() {
-  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have saved, ten of each kind. Save an eleventh and the oldest makes room.')}<div class="wrap pagebody corner-page"><div class="rack solo">${cornerHTML()}</div></div>`;
+  shelfTab = 'mine';
+  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have saved, ten of each kind. Save an eleventh and the oldest makes room.').replace('class="phead"', 'class="phead slim corner-head"')}<div class="wrap pagebody corner-page"><section id="homeshelf">${homeShelfHTML()}</section></div>`;
+  const row = $('.shtabs'), on = $('.shtabs .on');
+  if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
 }

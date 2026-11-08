@@ -8,12 +8,14 @@ const IC = {
   left: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',
   right: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  cmp: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.5"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
   phone: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>',
   profile: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5v6M8 7.6v.1M11.5 16.5v-6M11.5 13.2c0-1.6 1-2.7 2.5-2.7s2.5 1 2.5 2.7v3.3"/></svg>',
   cup: '<svg viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.6.9.6 1.6 0 2.5M12 3.5c-.6.9.6 1.6 0 2.5"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  sound: '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>',
   sun: '<svg viewBox="0 0 24 24"><path d="M12 3c3 3 5 6 5 9.5a5 5 0 0 1-10 0C7 9 9 6 12 3Z"/><path d="M9 21h6"/></svg>',
   book: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5Zm0 0v14"/></svg>',
@@ -89,6 +91,8 @@ const SIZE_R = [.95, 2.1], LH_R = [1.45, 2.1];
 const along = (v, [a, b]) => Math.round((v - a) / (b - a) * 100);
 const fromAlong = (n, [a, b]) => +(a + n / 100 * (b - a)).toFixed(4);
 const S = load('lamp.set', { tr: 'BSB', lang: 'en', theme: 'ember', ...DEF, mode: 'side', panel: true, nums: true, red: true, perverse: false, tab: 'notes' });
+// the study notes always open beside the text, or on tap on phones; the Beneath and Off choices are gone
+S.mode = 'side';
 // owner is the account these marks belong to, '' for a guest's
 const U_DEF = { hl: {}, bm: {}, notes: {}, read: {}, last: '', plan: null, planDone: {}, guide: {}, asks: [], sent: [], quiz: { best: {}, daily: {} }, journal: [], bk: {}, room: null, seen: [], keep: [], hist: [], pass: '', play: '', owner: '', at: 0 };
 let U = load('lamp.user', structuredClone(U_DEF));
@@ -304,12 +308,13 @@ function navButtons() {
 let current = '';
 function route(scroll = true, tok) {
   tok = tok || location.hash.slice(1) || 'today';
+  if (current.startsWith('compare.') && !tok.startsWith('compare.')) landscape(false);
   current = tok;
   stopSpeak();
   navButtons();
   $$('[data-nav]').forEach(b => {
     const n = b.dataset.nav;
-    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (/^(quiz|faith|lesson)\./.test(tok) || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')) || (n === 'library' && (tok === 'room' || tok.startsWith('book.'))));
+    b.classList.toggle('on', n === tok || (n === 'read' && /^[1-3A-Z]{3}(\.|$)/.test(tok)) || (n === 'topics' && tok.startsWith('guide.')) || (n === 'people' && tok.startsWith('person.')) || (n === 'quiz' && (/^(quiz|faith|lesson)\./.test(tok) || tok === 'host')) || (n === 'stories' && tok.startsWith('story.')) || (n === 'library' && (tok.startsWith('library.') || tok.startsWith('book.'))));
   });
   $('#navmore')?.classList.toggle('on', !!$('.bar .nav .spill.on'));
   // the bar settles in one step on a page change; only scrolling fades it
@@ -330,8 +335,12 @@ function route(scroll = true, tok) {
   if (tok === 'plans') return vPlans();
   if (tok === 'saved') return vSaved();
   if (tok === 'journal') return vJournal();
-  if (tok === 'library') return vLibrary();
-  if (tok === 'room') return vRoom();
+  if (tok === 'library' || tok === 'room') return vLibrary();
+  if (tok === 'library.christian') {
+    // to the Christian books, and again once the Bible shelf above has settled
+    vLibrary(); const to = () => { const e = $('#libchristian'); if (current === tok && e) scrollTo(0, e.getBoundingClientRect().top + scrollY - $('.bar').offsetHeight - 12); };
+    to(); return setTimeout(to, 350);
+  }
   if (tok === 'corner') return vCorner();
   if (tok === 'history') return vHistory();
   if (a === 'book') { const [k, n] = b.split('.'); return n ? vBookCh(k, Math.max(1, +n || 1)) : vBook(k); }
@@ -355,6 +364,7 @@ function route(scroll = true, tok) {
   if (tok === 'admin') return vAdmin();
   if (tok === 'contact') return vContact();
   if (a === 'intro') return vIntro(b);
+  if (a === 'compare') return vCompare(b);
   if (tok === 'read') { try { history.replaceState({ d: depth }, '', '#' + (U.last || 'JHN.1')); } catch { /* sandboxed */ } return route(scroll, U.last || 'JHN.1'); }
   if (BM[a]) return vRead(tok);
   vToday();
@@ -497,21 +507,18 @@ async function vRead(tok) {
   const bmk = Object.keys(U.bm).some(k => k.startsWith(`${p.b}.${c}.`));
   const slug = BOOK_ART[p.b] || SECTION_ART[bm.sec];
   view().innerHTML = `
-  <div class="reader ${sheeted ? 'sheeted' : ''} ${S.mode === 'side' && !S.panel && !p.v ? 'shut' : ''} ${S.nums ? '' : 'nonum'} ${S.red ? '' : 'nored'}" id="reader">
+  <div style="${S.sheet ? `--sheet:${S.sheet * 100}dvh;` : ''}${S.side ? `--side:${S.side}px;` : ''}" class="reader ${sheeted ? 'sheeted' : ''} ${S.mode === 'side' && !S.panel && !p.v ? 'shut' : ''} ${S.nums ? '' : 'nonum'} ${S.red ? '' : 'nored'}" id="reader">
     <article class="page">
       <div class="runhead">
         <button class="where" data-pick="${p.b}">${esc(bm.name.replace('Psalms', 'Psalm'))} ${c}</button>
         <span class="pn"><button class="icon" data-go="${prevCh(p.b, c)}" aria-label="Previous chapter">${IC.left}</button><button class="icon" data-go="${nextCh(p.b, c)}" aria-label="Next chapter">${IC.right}</button></span>
-        <div class="seg" role="group" aria-label="Study notes position">
-          ${[['side', '<span class="wide">Beside</span><span class="narrow">On tap</span>'], ['under', 'Beneath'], ['off', 'Off']].map(([m, l]) => `<button data-mode="${m}" class="${S.mode === m ? 'on' : ''}">${l}</button>`).join('')}
-        </div>
         <button class="icon notesbtn" data-act="openstudy" aria-label="Open study notes" title="Study notes">${IC.notes}</button>
-        ${TTS || 'speechSynthesis' in window ? `<button class="icon" id="listen" data-act="listen" aria-label="Listen to this chapter" title="Listen">${IC.play}</button>` : ''}
+        ${TTS || 'speechSynthesis' in window ? `<button class="icon" id="listen" data-act="listen" aria-label="Listen to this chapter" title="Listen">${IC.sound}</button>` : ''}
       </div>
       ${bmk ? '<div class="ribbon" aria-hidden="true"></div>' : ''}
       <div class="banner"><img src="art/${slug}.webp" alt="${esc(ART[slug][0])} by ${esc(ART[slug][1])}" style="object-position:${ART[slug][3]}" decoding="async"></div>
       <div class="page-in">
-        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1 id="chtitle" lang="${S.lang}">${esc(chTitle(p.b, c, names))}</h1><span class="credit">${artCredit(slug)}</span><div class="ch-keep">${keepBtn('bible', chapterKey(p.b, c))}</div>${trSwitch()}${c === 1 ? factsHTML(R.sum) : ''}</header>
+        <header class="chopen"><div class="bk-l">${esc(bm.sec)} <button data-go="intro.${p.b}">About this book</button></div><h1 id="chtitle" lang="${S.lang}">${esc(chTitle(p.b, c, names))}</h1><p class="tap-hint">Tap any verse for its notes, commentary, cross-references, and other translations.</p><span class="credit">${artCredit(slug)}</span><div class="ch-keep">${keepBtn('bible', chapterKey(p.b, c))}<button class="keep" data-go="compare.${p.b}.${c}" title="Compare translations side by side">${IC.cmp}<span>Compare</span></button></div>${trSwitch()}${c === 1 ? factsHTML(R.sum) : ''}</header>
         <div class="orn" aria-hidden="true"><i></i></div>
         <div class="text ${S.perverse || S.mode === 'under' ? 'perverse' : ''}" id="text" lang="${S.lang}">${renderText(data, p.b, c, R.st)}</div>
         <div class="endnav">
@@ -564,6 +571,51 @@ async function retext() {
 const gateway = (b, c, v, ver) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${BM[b].name.replace('Song of Solomon', 'Song of Songs')} ${c}${v ? ':' + v : ''}`)}&version=${ver}`;
 function nextCh(b, c) { if (c < BM[b].v.length) return `${b}.${c + 1}`; const i = BOOKS.indexOf(BM[b]); return `${BOOKS[(i + 1) % 66].id}.1`; }
 function prevCh(b, c) { if (c > 1) return `${b}.${c - 1}`; const i = BOOKS.indexOf(BM[b]), p = BOOKS[(i + 65) % 66]; return `${p.id}.${p.v.length}`; }
+
+/* Compare: a chapter in two or three translations side by side, verse beside verse. Phones turn
+   to landscape while it is open and back to portrait when it closes (the ScreenOrientation plugin
+   in the apps, full screen on the web). */
+const CMP_TRS = [...Object.keys(TR).map(k => [k, k, TR[k]]), ...Object.values(LANGS).filter(l => l.tr).map(l => [l.tr, l.name, l.name])];
+const cmpSet = () => {
+  const c = S.cmp || {}, ok = t => CMP_TRS.some(([k]) => k === t), n = c.n === 3 ? 3 : 2;
+  const trs = (c.trs || []).filter(ok);
+  for (const [k] of CMP_TRS) if (trs.length < 3 && !trs.includes(k)) trs.push(k);
+  return { n, trs: trs.slice(0, 3) };
+};
+const phone = () => matchMedia('(pointer: coarse)').matches;
+async function landscape(on) {
+  const so = window.Capacitor?.isPluginAvailable?.('ScreenOrientation') && Capacitor.Plugins.ScreenOrientation;
+  try {
+    if (so) return await so.lock({ orientation: on ? 'landscape' : 'portrait' });
+    if (!phone()) return;
+    if (on) { await document.documentElement.requestFullscreen?.(); await screen.orientation?.lock?.('landscape'); }
+    else { await screen.orientation?.lock?.('portrait').catch(() => {}); screen.orientation?.unlock?.(); if (document.fullscreenElement) await document.exitFullscreen(); }
+  } catch { /* the device keeps its orientation; the panes still sit side by side */ }
+}
+async function vCompare(ref) {
+  const p = parseRef(ref);
+  if (!p || !BM[p.b] || p.c > BM[p.b].v.length) return go('read', false);
+  const tok = `compare.${p.b}.${p.c}`, cs = cmpSet(), shown = cs.trs.slice(0, cs.n), c = p.c;
+  landscape(true);
+  view().innerHTML = '<div class="loading">Opening…</div>';
+  let texts, names;
+  try { [texts, names] = await Promise.all([Promise.all(shown.map(t => getText(p.b, t))), bookNames(readTr())]); } catch { return current === tok && fail('This chapter could not be opened.'); }
+  if (current !== tok) return;
+  const rows = shown.map(() => ({})), nums = new Set();
+  texts.forEach((tx, i) => { for (const it of tx[c - 1] || []) if (typeof it[0] === 'number') { nums.add(it[0]); rows[i][it[0]] = (rows[i][it[0]] ? rows[i][it[0]] + ' ' : '') + plain(it); } });
+  const lang = t => t === 'IRVTA' ? 'ta' : t === 'IRVML' ? 'ml' : 'en';
+  const pick = (t, i) => `<select class="field cmp-tr" data-cmptr="${i}" aria-label="Translation for pane ${i + 1}">${CMP_TRS.map(([k, short, full]) => `<option value="${k}" ${k === t ? 'selected' : ''}>${esc(short === full ? full : `${short} · ${full}`)}</option>`).join('')}</select>`;
+  view().innerHTML = `<div class="cmp-page" style="--n:${cs.n}">
+    <div class="cmp-top"><button class="back" data-go="${p.b}.${c}">‹ ${esc(chTitle(p.b, c, names))}</button>
+      <span class="pn"><button class="icon" data-go="compare.${prevCh(p.b, c)}" aria-label="Previous chapter">${IC.left}</button><button class="icon" data-go="compare.${nextCh(p.b, c)}" aria-label="Next chapter">${IC.right}</button></span>
+      <div class="seg" role="group" aria-label="Panes">${[2, 3].map(n => `<button data-cmpn="${n}" class="${cs.n === n ? 'on' : ''}">${n} panes</button>`).join('')}</div></div>
+    <h1 class="cmp-h">Compare · ${esc(chTitle(p.b, c, names))}</h1>
+    <div class="cmp-grid" role="table" aria-label="Translations side by side">
+      <div class="cmp-row cmp-head" role="row">${shown.map((t, i) => `<div role="columnheader">${pick(t, i)}</div>`).join('')}</div>
+      ${[...nums].sort((x, y) => x - y).map(n => `<div class="cmp-row" role="row">${shown.map((t, i) => `<div class="cmp-cell" role="cell" lang="${lang(t)}"><sup>${n}</sup> ${esc(rows[i][n] || '')}</div>`).join('')}</div>`).join('')}
+    </div>
+    <p class="src">${shown.map(trCredit).join(' ')}</p></div>`;
+}
 function markSel() {
   $$('.v.sel').forEach(e => e.classList.remove('sel'));
   if (!R.sel) return;
@@ -577,7 +629,7 @@ function renderStudy() {
   const cur = keys.length ? U.hl[keys[0]] : 0;
   const tabs = sel ? [['notes', 'Notes'], ['jfb', 'Commentary'], ['xref', 'Cross-refs'], ['cmp', 'Compare'], ['mine', 'My note']] : [];
   const wasOpen = el.classList.contains('open');
-  el.innerHTML = `<div class="s-head">
+  el.innerHTML = `<div class="s-grab" data-grab role="separator" aria-label="Drag to resize the study notes" title="Drag to resize"><i></i></div><div class="s-head">
     <div class="s-title"><h2>${sel ? esc(selLabel()) : 'In this chapter'}</h2><button class="icon" data-act="closestudy" aria-label="Close study notes">${IC.x}</button></div>
     ${sel ? `${trSwitch()}<div class="s-tools">${[1, 2, 3, 4].map(n => `<button class="dot d${n} ${cur === n ? 'on' : ''}" data-hl="${n}" aria-label="Highlight colour ${n}"></button>`).join('')}
       <button class="t" data-act="nextv">+ Next verse</button><button class="t ${U.bm[keys[0]] ? 'on' : ''}" data-act="bm">${U.bm[keys[0]] ? 'Saved' : 'Save'}</button><button class="t" data-act="copy">Copy</button></div>
@@ -658,7 +710,7 @@ function stopSpeak() {
   if (!speaking) return;
   speaking = false; TTS ? TTS.stop() : speechSynthesis.cancel();
   $$('.v.speak').forEach(e => e.classList.remove('speak'));
-  const l = $('#listen'); if (l) { l.innerHTML = IC.play; l.classList.remove('on'); }
+  const l = $('#listen'); if (l) { l.innerHTML = IC.sound; l.classList.remove('on'); }
 }
 function listen() {
   if (speaking) return stopSpeak();
@@ -928,10 +980,8 @@ const ME_LINKS = [
 ];
 function vAbout() {
   view().innerHTML = `${pageHead('ghent', 'About Lamplight', 'A study Bible for reading, understanding and living God\'s word.')}<div class="wrap"><div class="prose">
-  <!-- set aside for now: shown struck through; remove the class struck to restore it -->
-  <section class="me struck"><p class="kick">About me</p>
-    <p class="me-hi">Hi! I'm Adarsh Wilson, the developer behind Lamplight.</p>
-    <p>I'm based in India and am currently pursuing my master's in Computer Science. If you have any inquiries, kindly reach out to me on any of the following links.</p>
+  <section class="me"><p class="kick">About me</p>
+    <p class="me-hi">Developed by Adarsh Wilson. Comments/feedback are welcome.</p>
     <div class="me-links">${ME_LINKS.map(([ic, label, text, href]) => `<a class="me-link" href="${href}"${href.startsWith('https') ? ' target="_blank" rel="noopener"' : ''}>${IC[ic]}<span><small>${label}</small>${text}</span></a>`).join('')}</div></section>
   <h2>What this is</h2>
   <p>Lamplight puts the whole Bible, verse-by-verse study notes and practical guidance in one place. The name comes from Psalm 119:105: your word is a lamp to my feet.</p>
@@ -1842,6 +1892,7 @@ document.addEventListener('click', e => {
   if (!$('#drawer').hidden && !c('#drawer') && !c('[data-act="drawer"]')) closeDrawer();
   if (!c('#navmore')) closeNavMenu();
   if ((el = c('[data-act]'))) return ACT[el.dataset.act]?.();
+  if ((el = c('[data-cmpn]'))) { S.cmp = { ...cmpSet(), n: +el.dataset.cmpn }; saveSet(); return vCompare(current.slice(8)); }
   if ((el = c('[data-addays]'))) { AD.days = +el.dataset.addays; return vAdmin(); }
   if ((el = c('[data-sq]'))) { $('#sq').value = el.dataset.sq; return runSearch(el.dataset.sq); }
   if ((el = c('[data-qaby]'))) { qaFilter(el.dataset.qaby); return; }
@@ -1877,7 +1928,6 @@ document.addEventListener('click', e => {
   if ((el = c('[data-picksec]'))) { return picker(null, el.dataset.picksec); }
   if ((el = c('.rf[data-ref]'))) { return refPop(el); }
   if ((el = c('.fn'))) { e.stopPropagation(); const p = $('#pop'); p.innerHTML = `<h4>Footnote</h4><p>${linkify(el.dataset.fn, R.b)}</p>`; return placePop(el); }
-  if ((el = c('[data-mode]'))) { S.mode = el.dataset.mode; S.panel = true; saveSet(); return route(false, current); }
   if ((el = c('[data-tab]'))) { R.tab = S.tab = el.dataset.tab; saveSet(); return renderStudy(); }
   if ((el = c('[data-hl]'))) {
     if (!needAccount('save highlights')) return;
@@ -1895,9 +1945,25 @@ document.addEventListener('click', e => {
   if ((el = c('[data-nav]'))) return el.dataset.nav === 'more' ? moreMenu() : go(el.dataset.nav);
   if ((el = c('.v'))) return selectVerse(+el.dataset.v);
 });
+/* the study notes can be resized: drag the top of the sheet on phones, or the edge of the side
+   panel on wider screens; the verses take the rest of the room */
+document.addEventListener('pointerdown', e => {
+  const grab = e.target.closest?.('[data-grab]'), r = $('#reader'), st = $('#study');
+  if (!grab || !r || !st) return;
+  e.preventDefault(); grab.setPointerCapture(e.pointerId);
+  const narrow = innerWidth <= 980, box = st.getBoundingClientRect();
+  const move = ev => {
+    if (narrow) { const h = Math.min(Math.max((box.bottom - ev.clientY) / innerHeight, .22), .85); S.sheet = Math.round(h * 100) / 100; r.style.setProperty('--sheet', `${S.sheet * 100}dvh`); }
+    else { S.side = Math.round(Math.min(Math.max(box.right - ev.clientX, 280), Math.min(760, innerWidth * .6))); r.style.setProperty('--side', `${S.side}px`); }
+  };
+  const up = () => { grab.removeEventListener('pointermove', move); grab.removeEventListener('pointerup', up); grab.removeEventListener('pointercancel', up); saveSet(); };
+  grab.addEventListener('pointermove', move); grab.addEventListener('pointerup', up); grab.addEventListener('pointercancel', up);
+});
 document.addEventListener('change', e => {
   const t = e.target;
   if ((t.dataset.gdone || t.dataset.pday) && !needAccount('keep track of your readings')) { t.checked = !t.checked; return; }
+  // a pane's translation; one already shown elsewhere swaps places with it
+  if (t.dataset.cmptr) { const cs = cmpSet(), i = +t.dataset.cmptr, j = cs.trs.indexOf(t.value); if (j >= 0) cs.trs[j] = cs.trs[i]; cs.trs[i] = t.value; S.cmp = cs; saveSet(); return vCompare(current.slice(8)); }
   if (t.id === 'trsel') { if (LANGS[t.value]) S.lang = t.value; else { S.tr = t.value; S.lang = 'en'; } saveSet(); return retext(); }
   if (t.dataset.gdone) { const [g, i] = t.dataset.gdone.split(':'); U.guide[g] = U.guide[g] || {}; if (t.checked) U.guide[g][i] = 1; else delete U.guide[g][i]; saveUser(); }
   if (t.dataset.pday) { const d = U.planDone[U.plan] = U.planDone[U.plan] || {}; if (t.checked) { d[t.dataset.pday] = 1; planDays(U.plan)[t.dataset.pday].forEach(k => { U.read[k] = 1; }); } else delete d[t.dataset.pday]; saveUser(); }
@@ -1974,7 +2040,7 @@ function moreMenu() {
   const o = $('#overlay'); o.hidden = false; document.body.style.overflow = 'hidden';
   const child = ageGroup() === 'child', item = ([k, l, sub, act]) => `<button class="mitem${current === k ? ' on' : ''}" ${act ? `data-act="${act}"` : `data-go="${k}"`}><b>${l}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
   const groups = [
-    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['corner', 'My Corner', 'What you have saved, ten of each kind'], ['history', 'History', 'Everything you have opened, by day'], ['room', 'Reading room', reading()[0] ? `Continue ${LIB[reading()[0][0]].s || LIB[reading()[0][0]].t}` : 'Your own shelf of books'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
+    ['Read', [['today', 'Home', 'The verse of the day and the library'], ['read', 'Read', U.last ? `Continue at ${refLabel(U.last)}` : 'Start with John'], ['contents', 'Contents', 'All 66 books'], ['library', 'Library', 'Christian classics beside the Bible'], ['corner', 'My Corner', 'What you have saved, ten of each kind'], ['history', 'History', 'Everything you have opened, by day'], ['search', 'Search', 'Every verse, or a reference', 'search'], ['plans', 'Reading plans'], ['saved', 'Saved', 'Highlights, bookmarks and notes']]],
     ['Grow', [['journal', 'Journal', 'Your entries by day, week, month and year'], ['topics', 'Topics'], ['help', 'Help', 'Bring a question or a struggle'], ['stories', 'Bible stories'], ['quiz', 'Quizzes'], ...(child ? [] : [['qa', 'Questions and answers']]), ['people', 'People and nations']]],
     ['Lamplight', [...(accounts() ? [['account', ME ? 'Your account' : 'Sign in', ME ? ME.email : 'Or create a free account']] : []), ['drawer', 'Themes and reading', 'Colours, typeface, text size and language', 'menudrawer'], ...(SUPPORT && (SELLS || PLAY) ? [['support', 'Support Lamplight']] : []), ['about', 'About'], ['contact', 'Contact']]],
   ];
@@ -1994,7 +2060,7 @@ function moreMenu() {
     <button class="icon" data-act="drawer" aria-label="Themes and reading settings">${IC.type}</button>${window.FB && !window.claude?.use ? `<button class="icon acct" id="acctbtn" data-act="account" aria-label="Sign in">${USER_IC}</button>` : ''}</div></header>
   <main id="view"></main>
   <footer class="foot"><div class="wrap"><div><span class="mark">${IC.lamp}<span>Lamp<span>light</span></span></span><p>A study Bible for reading, understanding and living God's word.</p></div>
-    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SUPPORT && (SELLS || PLAY) ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="library">Library</button><button data-go="room">Reading room</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
+    <nav aria-label="More"><button data-go="help">Help</button><button data-go="qa">Q&amp;A</button><button data-go="quiz">Quizzes</button>${SUPPORT && (SELLS || PLAY) ? '<button data-go="support">Support Lamplight</button>' : ''}<button data-go="about">About</button><button data-go="contact">Contact</button><button data-go="contents">Contents</button><button data-go="library">Library</button><button data-go="topics">Topics</button><button data-go="plans">Reading plans</button><button data-go="journal">Journal</button></nav></div></footer>
   <nav class="tabs" aria-label="Main">
     <button data-nav="more" aria-haspopup="dialog">${IC.menu}Menu</button><button data-nav="today">${IC.home}Home</button><button data-nav="corner">${IC.corner}My Corner</button><button id="tabback" data-act="back" aria-label="Back to the previous page" disabled>${IC.left}Back</button><button id="tabfwd" data-act="forward" aria-label="Forward to the next page" disabled>${IC.right}Forward</button>
   </nav>

@@ -185,7 +185,7 @@ async function signOutNow() {
 
 /* the welcome screen: sign in, create an account, or read as a guest */
 // shown in small type on the first screen, so testers know which version they have; update with each release
-const RELEASE = { name: 'Version 7', notes: ['A library beside the Bible: 37 Christian classics, from Augustine and Bunyan to Spurgeon and Murray, free to read', 'Your own reading room, with the book on your desk open where you left it', 'Children\'s shelves with Bible stories, pictures and songs for young readers'] };
+const RELEASE = { name: 'Version 7', notes: ['A library beside the Bible: 37 Christian classics, from Augustine and Bunyan to Spurgeon and Murray, free to read', 'Children\'s shelves with Bible stories, pictures and songs for young readers'] };
 const W = { open: false, screen: 'home', note: '', closable: true };
 const PAINTINGS = ['starry', 'morning', 'sierra'];
 function welcome(screen = 'home', note = '') {
