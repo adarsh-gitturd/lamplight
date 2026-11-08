@@ -431,7 +431,7 @@ function vToday() {
   passage(ref, readTr()).then(v => { const e = $('#votd'); if (e) e.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
 }
 function vContents() {
-  view().innerHTML = `${pageHead('babel', 'Contents', '66 books, 1,189 chapters.')}<div class="wrap pagebody"><div class="block">${contentsHTML()}</div></div>`;
+  view().innerHTML = `${pageHead('babel', ...HEADS.bible().map(esc))}<div class="wrap pagebody"><div class="block">${contentsHTML()}</div></div>`;
 }
 
 /* reader */
@@ -861,7 +861,7 @@ function drawer() {
 /* topics */
 const dayLabel = d => d.length === 1 ? refLabel(d[0]) : `${refLabel(d[0])} + ${d.length - 1} more`;
 function vTopics() {
-  view().innerHTML = `${pageHead('sermon', 'Topics', 'Chapters and passages gathered around what you are going through, with practical steps and a prayer for each.')}<div class="wrap pagebody">
+  view().innerHTML = `${pageHead('sermon', ...HEADS.topics().map(esc))}<div class="wrap pagebody">
   <div class="tfind"><input id="tf" type="search" placeholder="Find a topic: fear, marriage, the cross…" aria-label="Find a topic" autocomplete="off"><span class="status" id="tfn">${GUIDES.filter(g => topicFor(g, ageGroup())).length} topics</span></div>
   <div class="chips tjump">${GUIDE_GROUPS.map(g => `<button class="chip" data-jumpto="grp-${g.id}">${esc(g.name)}</button>`).join('')}</div>
   ${GUIDE_GROUPS.map(g => `<section class="block tgroup" id="grp-${g.id}"><h2 class="group-h">${esc(g.name)}</h2><div class="tiles">${GUIDES.filter(x => x.group === g.id && topicFor(x, ageGroup())).map(tileHTML).join('')}</div></section>`).join('')}
@@ -943,7 +943,7 @@ function vPlans() {
       : `<button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button>`}${keepBtn('plans', id, true)}</div>`;
   };
   const extra = Object.entries(PLANS).filter(([id, p]) => p.supporter && (SELLS || has('supporter') || active === id));
-  let h = `${pageHead('wanderer', 'Reading plans', 'Pick one and work through it at your own pace. A missed day stays where you left it.')}<div class="wrap pagebody">`;
+  let h = `${pageHead('wanderer', ...HEADS.plans().map(esc))}<div class="wrap pagebody">`;
   h += `<section class="block plans">${Object.entries(PLANS).filter(([, p]) => !p.supporter).map(tile).join('')}</section>`;
   if (extra.length) h += `<section class="block"><h2 class="group-h">Supporter plans</h2><p class="qz-lead">${has('supporter') ? 'Thank you for supporting Lamplight.' : 'Shorter plans through single parts of the Bible, included with the supporter plan.'}</p><div class="plans">${extra.map(tile).join('')}</div></section>`;
   if (active) {
@@ -1232,7 +1232,7 @@ function vQA() {
   qaBy = '';
   const groups = [...new Set(QA.map(x => x.g))];
   const used = [...new Set(QA.map(x => x.by))].sort((a, b) => QA.filter(x => x.by === b).length - QA.filter(x => x.by === a).length);
-  view().innerHTML = `${pageHead('thomas', 'Questions and answers', 'Real questions, answered in the actual words of great preachers of the past.')}<div class="wrap pagebody">
+  view().innerHTML = `${pageHead('thomas', ...HEADS.qa().map(esc))}<div class="wrap pagebody">
   <div class="tfind"><input id="qf" type="search" placeholder="Find a question: prayer, anger, heaven…" aria-label="Find a question" autocomplete="off"><span class="status" id="qfn">${QA.length} questions</span></div>
   <div class="chips tjump"><button class="chip on" data-qaby="">All preachers</button>${used.map(k => `<button class="chip" data-qaby="${k}">${esc(PREACHERS[k].name)}</button>`).join('')}</div>
   <p class="src qa-note">Every answer is an exact quotation from the preacher's own published work, written in the language of their day. "In plain words" is a short summary added by this app. These are their own views, and faithful Christians sometimes differ.</p>
@@ -1449,7 +1449,7 @@ function vQuiz() {
   };
   const topicHTML = t => `<div class="qz-topic"><div class="qz-art">${artImg(t.art, true)}</div><div class="qz-body"><h3>${esc(t.name)}</h3><p>${esc(t.line)}</p><div class="qz-lvs">${levels.map(l => levelBtn(t, l)).join('')}</div></div></div>`;
   const storyQuiz = s => { const b = U.quiz.best[`story.${s.id}`]; return `<button class="qz-mix" data-go="quiz.story.${s.id}"><b>${esc(s.title)}</b><span>${esc(refLabel(s.ref))}</span><em>${b === undefined ? 'Start' : `Best ${b} of 4`}</em></button>`; };
-  view().innerHTML = `${pageHead('philosopher', 'Quizzes', 'Test what you know, topic by topic, from Beginner to Scholar. Every answer shows the verse it comes from.')}<div class="wrap pagebody">
+  view().innerHTML = `${pageHead('philosopher', ...HEADS.quiz().map(esc))}<div class="wrap pagebody">
   ${ageGroup() === 'child' ? `<section class="block"><h2 class="group-h">Story quizzes</h2><p class="qz-lead">Four questions about each Bible story. Read the story first, then see what you remember.</p><div class="qz-levels">${STORIES.map(storyQuiz).join('')}</div></section>` : ''}
   <section class="block qz-daily"><div><h2 class="group-h">Today's quiz</h2><p>Five questions from across the Bible, new every day.${st ? ` You are on a ${st}-day streak.` : ''}</p></div>
     <div class="qz-daily-go">${done === undefined ? '' : `<span class="status">Today you scored ${done} of 5</span>`}<button class="btn solid" data-go="quiz.daily">${done === undefined ? 'Start today\'s quiz' : 'Play again'}</button></div></section>
@@ -1918,6 +1918,9 @@ document.addEventListener('click', e => {
     // the row of tabs keeps its place, and the chosen tab is brought into view
     const x = $('.shtabs')?.scrollLeft || 0;
     shelfTab = el.dataset.shtab; $('#homeshelf').innerHTML = homeShelfHTML();
+    // on My Corner's own page the heading becomes the chosen part's
+    const head = current === 'corner' && HEADS[shelfTab]?.();
+    if (head) { $('.corner-head h1').textContent = head[0]; $('.corner-head p').textContent = head[1]; }
     const row = $('.shtabs'), on = $('.shtabs .on');
     row.scrollLeft = x; row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
     return;

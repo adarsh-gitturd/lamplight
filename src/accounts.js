@@ -418,7 +418,7 @@ async function deleteNow() {
 const storyOf = id => STORIES.find(s => s.id === id);
 const storyTile = s => `<button class="tile" data-go="story.${s.id}">${artImg(s.art, true)}<h3>${esc(s.title)}</h3><span class="cnt">${esc(refLabel(s.ref))}</span></button>`;
 function vStories() {
-  view().innerHTML = `${pageHead('eden', 'Bible stories', `${STORIES.length} favourite stories, told simply, to read alone or together. Each one has a passage to read, something to talk about and a short quiz.`)}<div class="wrap pagebody">
+  view().innerHTML = `${pageHead('eden', ...HEADS.stories().map(esc))}<div class="wrap pagebody">
   <div class="tiles">${STORIES.map(storyTile).join('')}</div></div>`;
 }
 function vStory(id) {

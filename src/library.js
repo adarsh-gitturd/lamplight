@@ -74,8 +74,8 @@ function vLibrary() {
   view().innerHTML = `${pageHead('ghent', 'The library', child ? 'The Bible, and the best books for children: Bible stories, brave children and songs to sing.' : `The Bible first, and beside it ${Object.keys(LIB).filter(libOpen).length} of the books Christians have loved most, free to read.`)}<div class="wrap pagebody library">
     <section class="lib-sh"><div class="sect-h"><h2>The Holy Bible</h2><button data-go="contents">66 books</button></div>${shelfHTML()}</section>
     <section class="lib-books" id="libchristian"><div class="sect-h"><h2>Christian Books</h2></div>
-      <div class="rack solo"><div class="bay">${shelfOrder().map(id => { const ks = Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)); return ks.length ? `<section class="cub" id="sh-${id}"><header class="cub-h"><h3>${esc(SHELVES[id].name)}</h3><span class="cub-n">${ks.length}</span></header><p class="lib-line">${esc(SHELVES[id].line)}</p>
-        <div class="cub-in shelf tomes">${ks.map(k => spineHTML(vivid(libItem(k)))).join('')}</div></section>` : ''; }).join('')}</div></div></section>
+      ${shelfOrder().map(id => { const ks = Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)); return ks.length ? `<section class="lib-shelf" id="sh-${id}"><h3>${esc(SHELVES[id].name)}</h3><p class="lib-line">${esc(SHELVES[id].line)}</p>
+        <div class="shelf tomes jackets">${ks.map(k => spineHTML(vivid(libItem(k)))).join('')}</div></section>` : ''; }).join('')}</section>
     <p class="src">These books are in the public domain, from the editions kept by <a class="rf" href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>.</p>
   </div>`;
 }
@@ -271,6 +271,17 @@ function cornerHTML() {
       <div class="cub-in shelf tomes">${items.length ? items.map(vivid).map(spineHTML).join('') : `<p class="cub-empty">${esc(hint)}</p>`}</div></section>`;
   }).join('')}</div>`;
 }
+/* each part's own heading, shared by its page and by My Corner, whose heading follows the tab chosen */
+const HEADS = {
+  bible: () => ['Contents', '66 books, 1,189 chapters.'],
+  christian: () => ['Christian Books', ageGroup() === 'child' ? 'The best books for children: Bible stories, brave children and songs to sing.' : `${Object.keys(LIB).filter(libOpen).length} of the books Christians have loved most, free to read.`],
+  mine: () => ['My Corner', 'What you have saved, ten of each kind. Save an eleventh and the oldest makes room.'],
+  stories: () => ['Bible stories', `${STORIES.length} favourite stories, told simply, to read alone or together. Each one has a passage to read, something to talk about and a short quiz.`],
+  topics: () => ['Topics', 'Chapters and passages gathered around what you are going through, with practical steps and a prayer for each.'],
+  quiz: () => ['Quizzes', 'Test what you know, topic by topic, from Beginner to Scholar. Every answer shows the verse it comes from.'],
+  qa: () => ['Questions and answers', 'Real questions, answered in the actual words of great preachers of the past.'],
+  plans: () => ['Reading plans', 'Pick one and work through it at your own pace. A missed day stays where you left it.'],
+};
 const SHELF_TABS = [
   { id: 'bible', ic: 'bible', h: 32, name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
   { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], link: ['library.christian', 'Christian Books'], body: () => rackHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))).map(libItem)) },
@@ -325,7 +336,8 @@ function homeShelfHTML() {
 // from Today, opened at its My Corner tab
 function vCorner() {
   shelfTab = 'mine';
-  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have saved, ten of each kind. Save an eleventh and the oldest makes room.').replace('class="phead"', 'class="phead slim corner-head"')}<div class="wrap pagebody corner-page"><section id="homeshelf">${homeShelfHTML()}</section></div>`;
+  const [title, sub] = HEADS.mine();
+  view().innerHTML = `${pageHead('philosopher', title, esc(sub)).replace('class="phead"', 'class="phead slim corner-head"')}<div class="wrap pagebody corner-page"><section id="homeshelf">${homeShelfHTML()}</section></div>`;
   const row = $('.shtabs'), on = $('.shtabs .on');
   if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
 }

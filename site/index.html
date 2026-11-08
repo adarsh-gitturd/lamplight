@@ -1488,28 +1488,28 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
 
 
 /* outside the Bible, each book is one plain colour with a glossy, rounded, three-dimensional finish */
-.rack .tome, .rack .tome.kid { border-radius: 4px 4px 2px 2px;
+:is(.rack, .jackets) .tome, :is(.rack, .jackets) .tome.kid { border-radius: 4px 4px 2px 2px;
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #000) 0%, var(--c) 9%, color-mix(in srgb, var(--c) 72%, #fff) 30%, var(--c) 52%, color-mix(in srgb, var(--c) 82%, #000) 84%, color-mix(in srgb, var(--c) 50%, #000) 100%);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -3px 0 rgba(0, 0, 0, .25), 4px 0 0 -1px color-mix(in srgb, var(--c) 45%, #000), 6px 6px 10px -3px rgba(0, 0, 0, .65); }
-.rack .tome::before { background: linear-gradient(180deg, rgba(255, 255, 255, .22), transparent 18%, transparent 86%, rgba(0, 0, 0, .25)); }
-.rack .tome::after, .rack .tome.kid::after { inset: 0 auto 0 17%; width: 16%; border: 0; border-radius: 0; opacity: 1; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .42), transparent); }
-.rack .tome .tm-t, .rack .tome.kid .tm-t { color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); max-height: calc(100% - 46px); max-width: calc(100% - 4px); margin-bottom: auto; font-size: .95rem; }
-.rack .tome.long .tm-t { font-size: .78rem; }
-.rack .tome .tm-o, .rack .tome.kid .tm-o { visibility: visible; color: rgba(255, 255, 255, .85); }
-.rack .tome .tm-a, .rack .tome.kid .tm-a { display: block; color: rgba(255, 255, 255, .9); }
-.rack .cover, .rack .cover.kid { color: #fff; border-radius: 3px 8px 8px 3px;
+:is(.rack, .jackets) .tome::before { background: linear-gradient(180deg, rgba(255, 255, 255, .22), transparent 18%, transparent 86%, rgba(0, 0, 0, .25)); }
+:is(.rack, .jackets) .tome::after, :is(.rack, .jackets) .tome.kid::after { inset: 0 auto 0 17%; width: 16%; border: 0; border-radius: 0; opacity: 1; box-shadow: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .42), transparent); }
+:is(.rack, .jackets) .tome .tm-t, :is(.rack, .jackets) .tome.kid .tm-t { color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); max-height: calc(100% - 46px); max-width: calc(100% - 4px); margin-bottom: auto; font-size: .95rem; }
+:is(.rack, .jackets) .tome.long .tm-t { font-size: .78rem; }
+:is(.rack, .jackets) .tome .tm-o, :is(.rack, .jackets) .tome.kid .tm-o { visibility: visible; color: rgba(255, 255, 255, .85); }
+:is(.rack, .jackets) .tome .tm-a, :is(.rack, .jackets) .tome.kid .tm-a { display: block; color: rgba(255, 255, 255, .9); }
+:is(.rack, .jackets) .cover, :is(.rack, .jackets) .cover.kid { color: #fff; border-radius: 3px 8px 8px 3px;
   background: linear-gradient(100deg, color-mix(in srgb, var(--c) 62%, #000) 0 4%, color-mix(in srgb, var(--c) 80%, #fff) 9%, var(--c) 40%, color-mix(in srgb, var(--c) 78%, #000) 100%);
   box-shadow: inset 7px 0 0 -4px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .35), 3px 3px 0 -1px #f2ead8, 4px 4px 0 -1px rgba(0, 0, 0, .3), 6px 6px 0 -2px #e6dcc4, 12px 16px 20px -10px rgba(0, 0, 0, .75); }
-.rack .cover::before { background: linear-gradient(118deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .14) 30%, transparent 31%, transparent 72%, rgba(255, 255, 255, .08) 100%); z-index: 1; pointer-events: none; }
-.rack .cover .cv-in, .rack .cover.kid .cv-in { border: 0; outline: 0; background: none; box-shadow: none; inset: 9% 10% 9% 14%; }
-.rack .cover .cv-orn, .rack .cover.kid .cv-orn { color: rgba(255, 255, 255, .85); }
-.rack .cover .cv-t, .rack .cover.kid .cv-t { color: #fff; font-weight: 400; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
-.rack .cover .cv-rule, .rack .cover.kid .cv-rule { background: rgba(255, 255, 255, .7); }
-.rack .cover .cv-by, .rack .cover.kid .cv-by { color: rgba(255, 255, 255, .85); }
-.rack .rk-flat, .rack .rk-flat.kid { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); border-radius: 3px 5px 5px 3px;
+:is(.rack, .jackets) .cover::before { background: linear-gradient(118deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .14) 30%, transparent 31%, transparent 72%, rgba(255, 255, 255, .08) 100%); z-index: 1; pointer-events: none; }
+:is(.rack, .jackets) .cover .cv-in, :is(.rack, .jackets) .cover.kid .cv-in { border: 0; outline: 0; background: none; box-shadow: none; inset: 9% 10% 9% 14%; }
+:is(.rack, .jackets) .cover .cv-orn, :is(.rack, .jackets) .cover.kid .cv-orn { color: rgba(255, 255, 255, .85); }
+:is(.rack, .jackets) .cover .cv-t, :is(.rack, .jackets) .cover.kid .cv-t { color: #fff; font-weight: 400; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+:is(.rack, .jackets) .cover .cv-rule, :is(.rack, .jackets) .cover.kid .cv-rule { background: rgba(255, 255, 255, .7); }
+:is(.rack, .jackets) .cover .cv-by, :is(.rack, .jackets) .cover.kid .cv-by { color: rgba(255, 255, 255, .85); }
+:is(.rack, .jackets) .rk-flat, :is(.rack, .jackets) .rk-flat.kid { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); border-radius: 3px 5px 5px 3px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 68%, #fff) 0%, var(--c) 38%, color-mix(in srgb, var(--c) 72%, #000) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset -5px 0 0 -2px #f2ead8, 0 3px 4px -1px rgba(0, 0, 0, .55); }
-.rack .rk-dot { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000)); color: #fff; }
+:is(.rack, .jackets) .rk-dot { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 60%, color-mix(in srgb, var(--c) 70%, #000)); color: #fff; }
 
 /* the Bible's books are bound in leather, dyed by section: a pebbled grain, a rounded spine,
    raised bands ruled in gilt at head and foot, and the name in gold foil */
@@ -1530,42 +1530,42 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
 /* outside the Bible each book is a modern trade book: a matte jacket in one colour (--c), the
    title in the jacket's ink (--ink), in a serif or a bold sans (.sans), the author at the foot,
    and now and then a device: a dot (.rk-v1), a picture band at the foot (.rk-v2) or a rule at the head (.rk-v3) */
-.rack { --ink: #f4efe4; --dev: linear-gradient(transparent, transparent); }
-.rack .rk-v1 { --dev: radial-gradient(circle at 50% calc(100% - 30px), var(--ink) 0 4.5px, transparent 5px); }
-.rack .rk-v1 .cover { --dev: radial-gradient(circle at 50% 72%, var(--ink) 0 5px, transparent 5.5px); }
-.rack .rk-v1 .tm-t { max-height: calc(100% - 46px); }
-.rack .rk-v2 { --dev: linear-gradient(180deg, transparent 72%, color-mix(in srgb, var(--c) 60%, #e9a95a) 72%, color-mix(in srgb, var(--c) 45%, #b5612a) 86%, color-mix(in srgb, var(--c) 50%, #3a1d10)); }
-.rack .rk-v3 { --dev: linear-gradient(180deg, transparent 7%, var(--ink) 7% 7.6%, transparent 7.6% 9%, var(--ink) 9% 9.6%, transparent 9.6%); }
-.rack .tome, .rack .tome.kid { border-radius: 2px 2px 1px 1px;
+:is(.rack, .jackets) { --ink: #f4efe4; --dev: linear-gradient(transparent, transparent); }
+:is(.rack, .jackets) .rk-v1 { --dev: radial-gradient(circle at 50% calc(100% - 30px), var(--ink) 0 4.5px, transparent 5px); }
+:is(.rack, .jackets) .rk-v1 .cover { --dev: radial-gradient(circle at 50% 72%, var(--ink) 0 5px, transparent 5.5px); }
+:is(.rack, .jackets) .rk-v1 .tm-t { max-height: calc(100% - 46px); }
+:is(.rack, .jackets) .rk-v2 { --dev: linear-gradient(180deg, transparent 72%, color-mix(in srgb, var(--c) 60%, #e9a95a) 72%, color-mix(in srgb, var(--c) 45%, #b5612a) 86%, color-mix(in srgb, var(--c) 50%, #3a1d10)); }
+:is(.rack, .jackets) .rk-v3 { --dev: linear-gradient(180deg, transparent 7%, var(--ink) 7% 7.6%, transparent 7.6% 9%, var(--ink) 9% 9.6%, transparent 9.6%); }
+:is(.rack, .jackets) .tome, :is(.rack, .jackets) .tome.kid { border-radius: 2px 2px 1px 1px;
   background: linear-gradient(90deg, rgba(0, 0, 0, .22) 0%, transparent 8%, rgba(255, 255, 255, .08) 30%, transparent 55%, rgba(0, 0, 0, .1) 88%, rgba(0, 0, 0, .25) 100%), var(--dev), var(--c);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .12), inset 0 -2px 0 rgba(0, 0, 0, .18), 2px 0 0 -1px color-mix(in srgb, var(--c) 60%, #000), 4px 5px 8px -4px rgba(0, 0, 0, .55); }
-.rack .tome::before { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .02) 0 1px, transparent 1px 2px); }
-.rack .tome::after, .rack .tome.kid::after { display: none; }
-.rack .tome .tm-o, .rack .tome.kid .tm-o { display: none; }
-.rack .tome .tm-t, .rack .tome.kid .tm-t { color: var(--ink); text-shadow: none; font: 400 1rem/1.05 var(--display); letter-spacing: 0; margin: 4px auto auto; max-height: calc(100% - 34px); }
-.rack .tome.sans .tm-t { font: 700 .92rem/1.05 var(--ui); letter-spacing: -.01em; text-transform: none; }
-.rack .tome.long .tm-t { font-size: .8rem; }
-.rack .tome .tm-a, .rack .tome.kid .tm-a { display: block; color: var(--ink); opacity: .8; text-shadow: none; font: 500 .56rem var(--ui); letter-spacing: .02em; }
-.rack .tome.rk-v2 .tm-a { color: #fff; opacity: .95; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
-.rack .cover, .rack .cover.kid { border-radius: 2px 4px 4px 2px; color: var(--ink);
+:is(.rack, .jackets) .tome::before { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .02) 0 1px, transparent 1px 2px); }
+:is(.rack, .jackets) .tome::after, :is(.rack, .jackets) .tome.kid::after { display: none; }
+:is(.rack, .jackets) .tome .tm-o, :is(.rack, .jackets) .tome.kid .tm-o { display: none; }
+:is(.rack, .jackets) .tome .tm-t, :is(.rack, .jackets) .tome.kid .tm-t { color: var(--ink); text-shadow: none; font: 400 1rem/1.05 var(--display); letter-spacing: 0; margin: 4px auto auto; max-height: calc(100% - 34px); }
+:is(.rack, .jackets) .tome.sans .tm-t { font: 700 .92rem/1.05 var(--ui); letter-spacing: -.01em; text-transform: none; }
+:is(.rack, .jackets) .tome.long .tm-t { font-size: .8rem; }
+:is(.rack, .jackets) .tome .tm-a, :is(.rack, .jackets) .tome.kid .tm-a { display: block; color: var(--ink); opacity: .8; text-shadow: none; font: 500 .56rem var(--ui); letter-spacing: .02em; }
+:is(.rack, .jackets) .tome.rk-v2 .tm-a { color: #fff; opacity: .95; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+:is(.rack, .jackets) .cover, :is(.rack, .jackets) .cover.kid { border-radius: 2px 4px 4px 2px; color: var(--ink);
   background: linear-gradient(90deg, rgba(0, 0, 0, .2) 0 2.5%, rgba(255, 255, 255, .1) 2.5% 4%, transparent 9%, rgba(0, 0, 0, .06) 100%), var(--dev), var(--c);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12), 2px 2px 0 -1px #efe7d4, 3px 3px 0 -1px rgba(0, 0, 0, .2), 10px 14px 16px -10px rgba(0, 0, 0, .65); }
-.rack .cover::before { background: none; }
-.rack .cover .cv-in, .rack .cover.kid .cv-in { inset: 10% 10% 8% 12%; justify-content: space-between; gap: .3em; padding: 0; }
-.rack .cover .cv-orn, .rack .cover.kid .cv-orn, .rack .cover .cv-rule, .rack .cover.kid .cv-rule { display: none; }
-.rack .cover .cv-t, .rack .cover.kid .cv-t { color: var(--ink); text-shadow: none; font: 400 1.35em/1.08 var(--display); margin-top: 6%; }
-.rack .sans .cover .cv-t { font: 700 1.25em/1.05 var(--ui); letter-spacing: -.01em; }
-.rack .cover .cv-by, .rack .cover.kid .cv-by { color: var(--ink); opacity: .85; font: 500 .8em var(--ui); letter-spacing: .04em; text-transform: none; }
-.rack .rk-v2 .cover .cv-by { color: #fff; opacity: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
-.rack .rk-flat, .rack .rk-flat.kid { color: var(--ink); text-shadow: none; border-radius: 2px;
+:is(.rack, .jackets) .cover::before { background: none; }
+:is(.rack, .jackets) .cover .cv-in, :is(.rack, .jackets) .cover.kid .cv-in { inset: 10% 10% 8% 12%; justify-content: space-between; gap: .3em; padding: 0; }
+:is(.rack, .jackets) .cover .cv-orn, :is(.rack, .jackets) .cover.kid .cv-orn, :is(.rack, .jackets) .cover .cv-rule, :is(.rack, .jackets) .cover.kid .cv-rule { display: none; }
+:is(.rack, .jackets) .cover .cv-t, :is(.rack, .jackets) .cover.kid .cv-t { color: var(--ink); text-shadow: none; font: 400 1.35em/1.08 var(--display); margin-top: 6%; }
+:is(.rack, .jackets) .sans .cover .cv-t { font: 700 1.25em/1.05 var(--ui); letter-spacing: -.01em; }
+:is(.rack, .jackets) .cover .cv-by, :is(.rack, .jackets) .cover.kid .cv-by { color: var(--ink); opacity: .85; font: 500 .8em var(--ui); letter-spacing: .04em; text-transform: none; }
+:is(.rack, .jackets) .rk-v2 .cover .cv-by { color: #fff; opacity: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+:is(.rack, .jackets) .rk-flat, :is(.rack, .jackets) .rk-flat.kid { color: var(--ink); text-shadow: none; border-radius: 2px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .1) 0 2px, transparent 2px calc(100% - 2px), rgba(0, 0, 0, .25) calc(100% - 2px)), var(--c);
   box-shadow: inset -6px 0 0 -3px #efe7d4, 0 2px 3px rgba(0, 0, 0, .45); }
-.rack .rk-flat .rk-ft { font: 400 .9rem/1.1 var(--display); }
-.rack .sans.rk-flat .rk-ft { font: 700 .84rem/1.1 var(--ui); }
-.rack .rk-card { background: linear-gradient(110deg, var(--c) 0 50px, rgba(255, 255, 255, .06) 50px); }
-.rack .rk-card:hover { border-color: color-mix(in srgb, var(--gilt) 70%, transparent); }
-.rack .rk-co { color: var(--ink); text-shadow: none; }
-.rack .rk-dot { background: var(--c); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+:is(.rack, .jackets) .rk-flat .rk-ft { font: 400 .9rem/1.1 var(--display); }
+:is(.rack, .jackets) .sans.rk-flat .rk-ft { font: 700 .84rem/1.1 var(--ui); }
+:is(.rack, .jackets) .rk-card { background: linear-gradient(110deg, var(--c) 0 50px, rgba(255, 255, 255, .06) 50px); }
+:is(.rack, .jackets) .rk-card:hover { border-color: color-mix(in srgb, var(--gilt) 70%, transparent); }
+:is(.rack, .jackets) .rk-co { color: var(--ink); text-shadow: none; }
+:is(.rack, .jackets) .rk-dot { background: var(--c); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
 @media (max-width: 760px) { .rack .rk-card { background: linear-gradient(110deg, var(--c) 0 36px, rgba(255, 255, 255, .06) 36px); } }
 
 /* the rack's own wood: a teak grain over the theme's colour */
@@ -1717,6 +1717,15 @@ details.qa { scroll-margin-top: calc(var(--bar) + 16px); }
 .s-grab:hover i { background: var(--gilt); }
 @media (min-width: 981px) { .s-grab { left: -6px; top: 0; bottom: 0; width: 12px; cursor: ew-resize; } .s-grab i { left: 5px; top: 50%; width: 3px; height: 44px; transform: translateY(-50%); } }
 @media (max-width: 980px) { .s-grab { left: 0; right: 0; top: 0; height: 22px; cursor: ns-resize; } .s-grab i { left: 50%; top: 8px; width: 44px; height: 5px; transform: translateX(-50%); } .reader .study .s-head { padding-top: 22px; } }
+
+/* the library's Christian books: plain shelves, like the Bible's, in their trade-book jackets */
+.lib-shelf { margin-bottom: 30px; }
+.lib-shelf h3 { font: 400 1.3rem/1.2 var(--display); margin-bottom: 2px; }
+.jackets.shelf { --row: 11.5rem; padding-bottom: var(--plank); }
+
+/* My Corner's heading: a little smaller, the line under it set like the reader's tap hint */
+.corner-head h1 { font-size: calc(var(--k) * clamp(32px, 4.6vw, 52px)); }
+.corner-head p { font-style: italic; color: var(--soft); font-size: .92rem; margin-top: 6px; text-shadow: 0 0 14px var(--paper), 0 0 4px var(--paper); }
 
 </style>
 <script src="vendor/firebase.js"></script>
@@ -4208,7 +4217,7 @@ async function deleteNow() {
 const storyOf = id => STORIES.find(s => s.id === id);
 const storyTile = s => `<button class="tile" data-go="story.${s.id}">${artImg(s.art, true)}<h3>${esc(s.title)}</h3><span class="cnt">${esc(refLabel(s.ref))}</span></button>`;
 function vStories() {
-  view().innerHTML = `${pageHead('eden', 'Bible stories', `${STORIES.length} favourite stories, told simply, to read alone or together. Each one has a passage to read, something to talk about and a short quiz.`)}<div class="wrap pagebody">
+  view().innerHTML = `${pageHead('eden', ...HEADS.stories().map(esc))}<div class="wrap pagebody">
   <div class="tiles">${STORIES.map(storyTile).join('')}</div></div>`;
 }
 function vStory(id) {
@@ -4426,8 +4435,8 @@ function vLibrary() {
   view().innerHTML = `${pageHead('ghent', 'The library', child ? 'The Bible, and the best books for children: Bible stories, brave children and songs to sing.' : `The Bible first, and beside it ${Object.keys(LIB).filter(libOpen).length} of the books Christians have loved most, free to read.`)}<div class="wrap pagebody library">
     <section class="lib-sh"><div class="sect-h"><h2>The Holy Bible</h2><button data-go="contents">66 books</button></div>${shelfHTML()}</section>
     <section class="lib-books" id="libchristian"><div class="sect-h"><h2>Christian Books</h2></div>
-      <div class="rack solo"><div class="bay">${shelfOrder().map(id => { const ks = Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)); return ks.length ? `<section class="cub" id="sh-${id}"><header class="cub-h"><h3>${esc(SHELVES[id].name)}</h3><span class="cub-n">${ks.length}</span></header><p class="lib-line">${esc(SHELVES[id].line)}</p>
-        <div class="cub-in shelf tomes">${ks.map(k => spineHTML(vivid(libItem(k)))).join('')}</div></section>` : ''; }).join('')}</div></div></section>
+      ${shelfOrder().map(id => { const ks = Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k)); return ks.length ? `<section class="lib-shelf" id="sh-${id}"><h3>${esc(SHELVES[id].name)}</h3><p class="lib-line">${esc(SHELVES[id].line)}</p>
+        <div class="shelf tomes jackets">${ks.map(k => spineHTML(vivid(libItem(k)))).join('')}</div></section>` : ''; }).join('')}</section>
     <p class="src">These books are in the public domain, from the editions kept by <a class="rf" href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>.</p>
   </div>`;
 }
@@ -4623,6 +4632,17 @@ function cornerHTML() {
       <div class="cub-in shelf tomes">${items.length ? items.map(vivid).map(spineHTML).join('') : `<p class="cub-empty">${esc(hint)}</p>`}</div></section>`;
   }).join('')}</div>`;
 }
+/* each part's own heading, shared by its page and by My Corner, whose heading follows the tab chosen */
+const HEADS = {
+  bible: () => ['Contents', '66 books, 1,189 chapters.'],
+  christian: () => ['Christian Books', ageGroup() === 'child' ? 'The best books for children: Bible stories, brave children and songs to sing.' : `${Object.keys(LIB).filter(libOpen).length} of the books Christians have loved most, free to read.`],
+  mine: () => ['My Corner', 'What you have saved, ten of each kind. Save an eleventh and the oldest makes room.'],
+  stories: () => ['Bible stories', `${STORIES.length} favourite stories, told simply, to read alone or together. Each one has a passage to read, something to talk about and a short quiz.`],
+  topics: () => ['Topics', 'Chapters and passages gathered around what you are going through, with practical steps and a prayer for each.'],
+  quiz: () => ['Quizzes', 'Test what you know, topic by topic, from Beginner to Scholar. Every answer shows the verse it comes from.'],
+  qa: () => ['Questions and answers', 'Real questions, answered in the actual words of great preachers of the past.'],
+  plans: () => ['Reading plans', 'Pick one and work through it at your own pace. A missed day stays where you left it.'],
+};
 const SHELF_TABS = [
   { id: 'bible', ic: 'bible', h: 32, name: 'Bible', more: ['contents', 'View as a list'], body: () => `${trSwitch()}${shelfHTML()}` },
   { id: 'christian', ic: 'books', h: 352, name: 'Christian Books', more: ['library', 'The whole library'], link: ['library.christian', 'Christian Books'], body: () => rackHTML(shelfOrder().flatMap(id => Object.keys(LIB).filter(k => LIB[k].sh === id && libOpen(k))).map(libItem)) },
@@ -4677,7 +4697,8 @@ function homeShelfHTML() {
 // from Today, opened at its My Corner tab
 function vCorner() {
   shelfTab = 'mine';
-  view().innerHTML = `${pageHead('philosopher', 'My Corner', 'What you have saved, ten of each kind. Save an eleventh and the oldest makes room.').replace('class="phead"', 'class="phead slim corner-head"')}<div class="wrap pagebody corner-page"><section id="homeshelf">${homeShelfHTML()}</section></div>`;
+  const [title, sub] = HEADS.mine();
+  view().innerHTML = `${pageHead('philosopher', title, esc(sub)).replace('class="phead"', 'class="phead slim corner-head"')}<div class="wrap pagebody corner-page"><section id="homeshelf">${homeShelfHTML()}</section></div>`;
   const row = $('.shtabs'), on = $('.shtabs .on');
   if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
 }
@@ -5115,7 +5136,7 @@ function vToday() {
   passage(ref, readTr()).then(v => { const e = $('#votd'); if (e) e.textContent = sentence(v.map(x => x.t).join(' ')); }).catch(() => {});
 }
 function vContents() {
-  view().innerHTML = `${pageHead('babel', 'Contents', '66 books, 1,189 chapters.')}<div class="wrap pagebody"><div class="block">${contentsHTML()}</div></div>`;
+  view().innerHTML = `${pageHead('babel', ...HEADS.bible().map(esc))}<div class="wrap pagebody"><div class="block">${contentsHTML()}</div></div>`;
 }
 
 /* reader */
@@ -5545,7 +5566,7 @@ function drawer() {
 /* topics */
 const dayLabel = d => d.length === 1 ? refLabel(d[0]) : `${refLabel(d[0])} + ${d.length - 1} more`;
 function vTopics() {
-  view().innerHTML = `${pageHead('sermon', 'Topics', 'Chapters and passages gathered around what you are going through, with practical steps and a prayer for each.')}<div class="wrap pagebody">
+  view().innerHTML = `${pageHead('sermon', ...HEADS.topics().map(esc))}<div class="wrap pagebody">
   <div class="tfind"><input id="tf" type="search" placeholder="Find a topic: fear, marriage, the cross…" aria-label="Find a topic" autocomplete="off"><span class="status" id="tfn">${GUIDES.filter(g => topicFor(g, ageGroup())).length} topics</span></div>
   <div class="chips tjump">${GUIDE_GROUPS.map(g => `<button class="chip" data-jumpto="grp-${g.id}">${esc(g.name)}</button>`).join('')}</div>
   ${GUIDE_GROUPS.map(g => `<section class="block tgroup" id="grp-${g.id}"><h2 class="group-h">${esc(g.name)}</h2><div class="tiles">${GUIDES.filter(x => x.group === g.id && topicFor(x, ageGroup())).map(tileHTML).join('')}</div></section>`).join('')}
@@ -5627,7 +5648,7 @@ function vPlans() {
       : `<button class="btn ${active === id ? '' : 'solid'}" data-plan="${id}">${active === id ? 'Current plan' : 'Follow this plan'}</button>`}${keepBtn('plans', id, true)}</div>`;
   };
   const extra = Object.entries(PLANS).filter(([id, p]) => p.supporter && (SELLS || has('supporter') || active === id));
-  let h = `${pageHead('wanderer', 'Reading plans', 'Pick one and work through it at your own pace. A missed day stays where you left it.')}<div class="wrap pagebody">`;
+  let h = `${pageHead('wanderer', ...HEADS.plans().map(esc))}<div class="wrap pagebody">`;
   h += `<section class="block plans">${Object.entries(PLANS).filter(([, p]) => !p.supporter).map(tile).join('')}</section>`;
   if (extra.length) h += `<section class="block"><h2 class="group-h">Supporter plans</h2><p class="qz-lead">${has('supporter') ? 'Thank you for supporting Lamplight.' : 'Shorter plans through single parts of the Bible, included with the supporter plan.'}</p><div class="plans">${extra.map(tile).join('')}</div></section>`;
   if (active) {
@@ -5916,7 +5937,7 @@ function vQA() {
   qaBy = '';
   const groups = [...new Set(QA.map(x => x.g))];
   const used = [...new Set(QA.map(x => x.by))].sort((a, b) => QA.filter(x => x.by === b).length - QA.filter(x => x.by === a).length);
-  view().innerHTML = `${pageHead('thomas', 'Questions and answers', 'Real questions, answered in the actual words of great preachers of the past.')}<div class="wrap pagebody">
+  view().innerHTML = `${pageHead('thomas', ...HEADS.qa().map(esc))}<div class="wrap pagebody">
   <div class="tfind"><input id="qf" type="search" placeholder="Find a question: prayer, anger, heaven…" aria-label="Find a question" autocomplete="off"><span class="status" id="qfn">${QA.length} questions</span></div>
   <div class="chips tjump"><button class="chip on" data-qaby="">All preachers</button>${used.map(k => `<button class="chip" data-qaby="${k}">${esc(PREACHERS[k].name)}</button>`).join('')}</div>
   <p class="src qa-note">Every answer is an exact quotation from the preacher's own published work, written in the language of their day. "In plain words" is a short summary added by this app. These are their own views, and faithful Christians sometimes differ.</p>
@@ -6133,7 +6154,7 @@ function vQuiz() {
   };
   const topicHTML = t => `<div class="qz-topic"><div class="qz-art">${artImg(t.art, true)}</div><div class="qz-body"><h3>${esc(t.name)}</h3><p>${esc(t.line)}</p><div class="qz-lvs">${levels.map(l => levelBtn(t, l)).join('')}</div></div></div>`;
   const storyQuiz = s => { const b = U.quiz.best[`story.${s.id}`]; return `<button class="qz-mix" data-go="quiz.story.${s.id}"><b>${esc(s.title)}</b><span>${esc(refLabel(s.ref))}</span><em>${b === undefined ? 'Start' : `Best ${b} of 4`}</em></button>`; };
-  view().innerHTML = `${pageHead('philosopher', 'Quizzes', 'Test what you know, topic by topic, from Beginner to Scholar. Every answer shows the verse it comes from.')}<div class="wrap pagebody">
+  view().innerHTML = `${pageHead('philosopher', ...HEADS.quiz().map(esc))}<div class="wrap pagebody">
   ${ageGroup() === 'child' ? `<section class="block"><h2 class="group-h">Story quizzes</h2><p class="qz-lead">Four questions about each Bible story. Read the story first, then see what you remember.</p><div class="qz-levels">${STORIES.map(storyQuiz).join('')}</div></section>` : ''}
   <section class="block qz-daily"><div><h2 class="group-h">Today's quiz</h2><p>Five questions from across the Bible, new every day.${st ? ` You are on a ${st}-day streak.` : ''}</p></div>
     <div class="qz-daily-go">${done === undefined ? '' : `<span class="status">Today you scored ${done} of 5</span>`}<button class="btn solid" data-go="quiz.daily">${done === undefined ? 'Start today\'s quiz' : 'Play again'}</button></div></section>
@@ -6602,6 +6623,9 @@ document.addEventListener('click', e => {
     // the row of tabs keeps its place, and the chosen tab is brought into view
     const x = $('.shtabs')?.scrollLeft || 0;
     shelfTab = el.dataset.shtab; $('#homeshelf').innerHTML = homeShelfHTML();
+    // on My Corner's own page the heading becomes the chosen part's
+    const head = current === 'corner' && HEADS[shelfTab]?.();
+    if (head) { $('.corner-head h1').textContent = head[0]; $('.corner-head p').textContent = head[1]; }
     const row = $('.shtabs'), on = $('.shtabs .on');
     row.scrollLeft = x; row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
     return;
